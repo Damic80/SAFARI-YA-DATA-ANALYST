@@ -43,37 +43,37 @@ export const SYSTEM_AUDIO: Record<string, SystemAudioItem> = {
     id: 'intro',
     filename: 'audio/intro-welcome.mp3',
     speech:
-      'Habari yako rafiki yangu! Karibu sana katika darasa letu maalum la Data Analysis. Mimi naitwa Mr. Michael Jibulika, mwanafunzi wa Shahada ya Kwanza ya Hisabati na Takwimu, yaani Bachelor of Science in Mathematics and Statistics, katika Chuo Kikuu cha Dodoma, UDOM, na pia mwanzilishi wa DAMIC Global Services. Nimekuandalia mwongozo huu wa kisasa kwa mtindo wa picha na mifano halisi ya maisha yetu ili kukutoa hatua ya mwanzo kabisa hadi uwe mchambuzi bora wa data anayeaminika popote duniani. Lakini kabla hatujaanza somo letu, naomba nifahamu jina lako kwanza! Jaza jina lako hapo kwenye skrini ili tuweze kushirikiana vizuri darasani na nisije nikakuacha nyuma. Karibu sana!'
+      'Habari yako rafiki yangu! Karibu sana darasani. Mimi naitwa Michael Jibulika, mwanafunzi wa Shahada ya Kwanza ya Hisabati na Takwimu, yaani Bachelor of Science in Mathematics and Statistics, katika Chuo Kikuu cha Dodoma, UDOM, na pia mwanzilishi wa DAMIC Global Services. Leo tutapita pamoja safari kamili ya uchambuzi wa data kuanzia misingi ya awali mpaka ngazi ya wataalamu wanaotegemewa kazini, tukitumia picha wazi na mifano halisi ya maisha yetu ya Tanzania. Kabla hatujaanza somo letu la kwanza, ningependa nikufahamu kwa jina lako kwanza ili tuweze kushirikiana kama mwalimu na mwanafunzi wake darasani. Je, unaitwa nani rafiki yangu?'
   },
   ready: {
     id: 'ready',
     filename: 'audio/ready-to-start.mp3',
     speech:
-      'Asante sana rafiki yangu, nimefurahi sana kukufahamu! Sasa tuko tayari kabisa kuanza safari yetu ya kuwa wachambuzi mahiri wa data. Naomba ukae vizuri, uwe na daftari na kalamu pembeni kwa sababu tutachora pamoja kama tuko ubaoni. Fuatilia alama ya mwanga mwekundu inayokuonyesha sehemu ninayoielezea kwa wakati huo. Twende moja kwa moja kwenye somo la kwanza!'
+      'Asante sana rafiki yangu, nimefurahi sana kukufahamu! Kaa vizuri, chukua daftari na kalamu yako pembeni kwa sababu tutakwenda pamoja hatua kwa hatua kama tuko ubaoni, tukielewa kila kipengele kwa undani mpaka kikae kabisa kichwani. Twende moja kwa moja kwenye somo letu la kwanza!'
   },
   check: {
     id: 'check',
     filename: 'audio/check-understood.mp3',
     speech:
-      'Mpaka hapo tulipomaliza somo hili, je umelipata vizuri na kulielewa kwa undani, au kuna sehemu bado ina ukungu kidogo? Usione aibu hata kidogo rafiki yangu, chagua hapo chini kama tuendelee sehemu inayofuata au nikufafanulie tena kwa njia nyepesi zaidi na kwa kirefu.'
+      'Mpaka hapo tulipofika, je somo hili umelipata vizuri na kulielewa kwa undani, au kuna mahali bado pana ukungu kidogo? Niambie ukweli rafiki yangu — kama umelielewa vizuri tuendelee mbele, na kama kuna sehemu bado inakutatiza nikuelezee tena kwa mfano mwepesi wa maisha ya kila siku.'
   },
   checkAfterSimple: {
     id: 'checkAfterSimple',
     filename: 'audio/check-after-simple.mp3',
     speech:
-      'Vipi rafiki yangu, baada ya mfano huo mwepesi wa maisha ya kila siku, je sasa somo limekaa vizuri na umeelewa, au bado kuna mahali panakutatiza?'
+      'Vipi rafiki yangu, baada ya mfano huo wa maisha ya kawaida, je sasa picha imefunguka na umeelewa vizuri, au bado kuna mahali panakupa shida?'
   },
   contactMichael: {
     id: 'contactMichael',
     filename: 'audio/contact-michael.mp3',
     speech:
-      'Usijali kabisa rafiki yangu! Kwa kuwa bado kuna sehemu haijaka vizuri, tafadhali mtafute Michael aweze kukuelezea kwa undani hadharani mpaka uelewe kila kitu bila shaka yoyote. Unaweza kuwasiliana naye kwa simu au WhatsApp namba sifuri saba saba nne, tatu sifuri tatu, mbili tisa nne, au kwa barua pepe jibulikamichael@gmail.com. Asante sana! Sasa endelea sehemu nyingine.'
+      'Usijali hata kidogo rafiki yangu! Kama bado kuna jambo halijaingia vizuri, nitafute mimi mwenyewe Michael ili nikuelezee ana kwa ana mpaka uelewe kila kitu bila wasiwasi. Unaweza kunipigia au kunitumia ujumbe WhatsApp kwa namba sifuri saba saba nne, tatu sifuri tatu, mbili tisa nne, au ukaniandikia kwenye barua pepe jibulikamichael@gmail.com. Usikate tamaa — sasa tuendelee pamoja na somo linalofuata!'
   },
   praise: {
     id: 'praise',
     filename: 'audio/praise-continue.mp3',
     speech:
-      'Hongera sana! Hiyo ndiyo roho ya mchambuzi makini wa data. Umefanya vizuri sana. Sasa tuendelee somo linalofuata!'
+      'Hongera sana rafiki yangu! Hiyo ndiyo roho ya mchambuzi makini wa data. Umefanya kazi nzuri sana — sasa tuendelee kwenye somo linalofuata!'
   }
 };
 
@@ -119,7 +119,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Kwa nini coding pekee haitoshi kupata kazi ya uchambuzi',
         audio: 'audio/cues/picha-kubwa-0.mp3',
         speech:
-          'Karibu sana kwenye somo letu la kwanza, Picha Kubwa ya Data Analyst! Angalia kwanza boksi hili lenye rangi nyekundu linaloitwa Dhana Potofu dhidi ya Ukweli. Watu wengi sana wanaoanza kujifunza uchambuzi wa data hufanya kosa moja kubwa: wanakimbilia kujifunza kuandika code za Python au R siku ya kwanza, halafu baada ya miezi sita wanashangaa kwa nini hawapati kazi au wakipewa data za kampuni wanashindwa kutoa jibu. Sikiliza ukweli huu muhimu: kampuni na taasisi hazikulipi kwa uzuri wa code zako; zinakulipa kwa majibu sahihi yanayosaidia kufanya maamuzi! Ndiyo maana mtu anayejua kuuliza swali sahihi na kutumia Excel pekee ni bora kuliko mtu anayejua code lakini anafanya uchambuzi usiojibu tatizo.'
+          'Karibu sana kwenye somo letu la kwanza, Picha Kubwa ya Data Analyst! Tuanze kwa kuvunja dhana moja potofu inayowapoteza watu wengi wanaoingia kwenye ulimwengu wa data. Watu wengi sana wanaoanza kujifunza uchambuzi wa data hufanya kosa moja kubwa: wanakimbilia kujifunza kuandika code za Python au R siku ya kwanza, halafu baada ya miezi sita wanashangaa kwa nini hawapati kazi au wakipewa data za kampuni wanashindwa kutoa jibu. Sikiliza ukweli huu muhimu: kampuni na taasisi hazikulipi kwa uzuri wa code zako; zinakulipa kwa majibu sahihi yanayosaidia kufanya maamuzi! Ndiyo maana mtu anayejua kuuliza swali sahihi na kutumia Excel pekee ni bora kuliko mtu anayejua code lakini anafanya uchambuzi usiojibu tatizo.'
       },
       {
         startPct: 20,
@@ -159,7 +159,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Excel, SQL, Python na Power BI ni vyombo vya kutekeleza',
         audio: 'audio/cues/picha-kubwa-4.mp3',
         speech:
-          'Na mwisho tazama pale chini kabisa kwenye boksi la Zana: Excel, SQL, Power BI na Python. Hivi vyote ni vyombo vya kutekeleza mawazo yako tu! Kumbuka msemo huu wa dhahabu kila siku: Zana ni gari, lakini nguzo saba ndizo dereva! Hata ukiwa na gari jipya la kifahari, kama hujui unaenda wapi na hujui sheria za barabarani, utapotea.'
+          'Mwisho, tuzungumzie zana tunazozitumia kazini kama Excel, SQL, Power BI na Python. Hivi vyote ni vyombo vya kutekeleza mawazo yako tu! Kumbuka msemo huu wa dhahabu kila siku: Zana ni gari, lakini nguzo saba ndizo dereva! Hata ukiwa na gari jipya la kifahari, kama hujui unaenda wapi na hujui sheria za barabarani, utapotea.'
       }
     ]
   },
@@ -322,7 +322,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Chora, Kifupi, Fundisha tena, Rudia kwa vipindi, Jenga mradi',
         audio: 'audio/cues/ngazi-12-3.mp3',
         speech:
-          'Na ili usisahau unayojifunza, angalia kisanduku hiki cha chini chenye Mbinu Tano za Kukumbuka. Kwanza, chora picha na ramani kwenye daftari kwa mkono bila kuchungulia. Pili, tumia vifupi vya SAFARI na S-T-D-O-H-F-M. Tatu, mfundishe mtu mwingine kwa dakika tano bila kusoma notes. Nne, rudia kwa vipindi siku ya kwanza, ya tatu, ya saba na ya kumi na nne. Na tano, jenga mradi halisi wenye data chafu — kosa unalolitatua mwenyewe linabaki kichwani milele!'
+          'Na ili usisahau unayoyajifunza, chukua mbinu hizi tano za kujenga kumbukumbu imara. Kwanza, chora picha na ramani kwenye daftari kwa mkono bila kuchungulia. Pili, tumia vifupi vya SAFARI na S-T-D-O-H-F-M. Tatu, mfundishe mtu mwingine kwa dakika tano bila kusoma notes. Nne, rudia kwa vipindi siku ya kwanza, ya tatu, ya saba na ya kumi na nne. Na tano, jenga mradi halisi wenye data chafu — kosa unalolitatua mwenyewe linabaki kichwani milele!'
       }
     ]
   },
@@ -452,7 +452,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Ukubwa halisi wa athari na wigo wa uhakika',
         audio: 'audio/cues/nguzo-2-2.mp3',
         speech:
-          'Hapa kwenye kisanduku cha buluu kuna kanuni muhimu inayowashinda wachambuzi wengi: p-value ndogo haimaanishi athari ni kubwa! Ukiwa na sampuli kubwa sana ya watu laki moja, tofauti ndogo ya shilingi hamsini inaweza kutoa p ndogo sana. Ndiyo maana lazima uripoti Effect Size kama Cohen d kuonyesha ukubwa wa faida au tofauti kivitendo, pamoja na wigo wa uhakika yaani 95% Confidence Interval.'
+          'Kuna kanuni nyingine muhimu sana inayowashinda wachambuzi wengi: p-value ndogo haimaanishi athari ni kubwa! Ukiwa na sampuli kubwa sana ya watu laki moja, tofauti ndogo ya shilingi hamsini inaweza kutoa p ndogo sana. Ndiyo maana lazima uripoti Effect Size kama Cohen d kuonyesha ukubwa wa faida au tofauti kivitendo, pamoja na wigo wa uhakika yaani 95% Confidence Interval.'
       },
       {
         startPct: 80,
@@ -462,7 +462,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Angalia outlier anavyovuta Mean huku Median ikibaki imara',
         audio: 'audio/cues/nguzo-2-3.mp3',
         speech:
-          'Na sasa tazama hapa chini kwenye Jaribio Hai la Mean na Median! Jaribu kubofya kitufe chekundu cha Ongeza Bilionea wa Shilingi Milioni Hamsini uone kitakachotokea: Mean itaruka ghafla juu na kutoa taswira ya uongo kuhusu mishahara ya wafanyakazi wa kawaida, wakati Median itabaki imara katikati na kusema ukweli! Daima kagua histogram au boxplot kabla ya kuchagua wastani gani utumie.'
+          'Sasa hebu tuangalie mfano halisi unaotofautisha Mean na Median katika maisha ya kila siku! Fikiria wafanyakazi watano wenye mishahara ya kawaida kati ya laki tano hadi laki saba kwa mwezi — wote wako karibu na laki sita. Lakini akiingia bilionea mmoja tu mwenye mshahara wa shilingi milioni hamsini, wastani yaani Mean utaruka ghafla juu na kutoa taswira ya uongo kwamba kila mtu analipwa mamilioni, wakati Median itabaki imara katikati na kusema ukweli! Daima kagua histogram au boxplot kabla ya kuchagua kipimo cha wastani utakachotumia.'
       }
     ]
   },
@@ -564,7 +564,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Panga kuanzia kubwa kwenda ndogo na anza na sifuri',
         audio: 'audio/cues/nguzo-4-0.mp3',
         speech:
-          'Tunafika kwenye nguzo ya nne: Kuona na Kuchora, yaani Data Visualization. Chati bora inaanza na swali la mtazamaji, si na chati unayoipenda! Angalia kadi ya kwanza: ukijiuliza "Kipi ni kikubwa zaidi kati ya makundi?", tumia Bar Chart iliyopangwa kutoka kubwa kwenda ndogo, na hakikisha axis yake inaanza kwenye sifuri ili usidanganye macho ya msomaji.'
+          'Tunafika kwenye nguzo ya nne: Kuona na Kuchora, yaani Data Visualization. Chati bora inaanza na swali la mtazamaji, si na chati unayoipenda! Tuanze na swali la kwanza: ukijiuliza "Kipi ni kikubwa zaidi kati ya makundi?", tumia Bar Chart iliyopangwa kutoka kubwa kwenda ndogo, na hakikisha axis yake inaanza kwenye sifuri ili usidanganye macho ya msomaji.'
       },
       {
         startPct: 24,
@@ -574,7 +574,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Inaonyesha kupanda na kushuka kwa wiki, miezi au miaka',
         audio: 'audio/cues/nguzo-4-1.mp3',
         speech:
-          'Kadi ya pili inajibu swali la muda: "Hali imebadilikaje kwa wiki, miezi au miaka?" Hapa tumia Line Chart! Weka nukta na namba kwenye mwanzo na mwisho wa mstari ili jicho lione mara moja kama mwenendo unapanda au unashuka.'
+          'Swali la pili linahusu mabadiliko kwa muda: "Hali imebadilikaje kwa wiki, miezi au miaka?" Hapa tumia Line Chart! Weka nukta na namba kwenye mwanzo na mwisho wa mstari ili jicho lione mara moja kama mwenendo unapanda au unashuka.'
       },
       {
         startPct: 46,
@@ -584,7 +584,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Uhusiano wa numeric mbili na mtawanyiko wa data',
         audio: 'audio/cues/nguzo-4-2.mp3',
         speech:
-          'Kadi mbili zinazofuata zinaonyesha uhusiano na mtawanyiko. Ukijiuliza "Je, vitu viwili vya namba vinahusiana?", kama gharama za matangazo na kiasi cha mauzo, tumia Scatter Plot pamoja na trend line. Na ukijiuliza "Data zangu zimetawanyikaje?", kama umri wa wateja au mishahara, tumia Histogram au Boxplot kuona uwingi na outliers.'
+          'Sasa tuangalie maswali ya uhusiano na mtawanyiko. Ukijiuliza "Je, vitu viwili vya namba vinahusiana?", kama gharama za matangazo na kiasi cha mauzo, tumia Scatter Plot pamoja na trend line. Na ukijiuliza "Data zangu zimetawanyikaje?", kama umri wa wateja au mishahara, tumia Histogram au Boxplot kuona uwingi na outliers.'
       },
       {
         startPct: 72,
@@ -666,7 +666,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
     audioSimple: 'audio/slide-09-simple.mp3',
     mainSpeech: '',
     simpleSpeech:
-      'Usiogope kabisa kuona majina mengi ya Kiingereza kama Welch, Mann-Whitney, Kruskal-Wallis au Chi-square! Chukua mti huu kama unavyoenda dukani kununua viatu: kwanza muuzaji anakuuliza, "Unataka viatu vya michezo, vya ofisini, au vya mvua?" Ndivyo mti wetu unavyoanzia juu! Uliza kwanza: je, nalinganisha vikundi (mfano mauzo ya Dodoma dhidi ya Arusha), au natafuta uhusiano wa vitu viwili (mfano joto na mauzo ya soda), au natabiri namba ya kesho? Ukishachagua njia yako moja kati ya hizo tatu, unaangalia kama vikundi ni viwili au vitatu au zaidi, na kama data yako ina umbo la kawaida la kengele au ina outliers. Na hapa ubaoni tumekuwekea Mchaguaji wa Test unaojibu papo hapo ukiubofya — jaribu kubofya vitufe vyake uone jinsi unavyokupatia test sahihi bila kubahatisha!',
+      'Usiogope kabisa kuona majina mengi ya Kiingereza kama Welch, Mann-Whitney, Kruskal-Wallis au Chi-square! Chukua mti huu kama unavyoenda dukani kununua viatu: kwanza muuzaji anakuuliza, "Unataka viatu vya michezo, vya ofisini, au vya mvua?" Ndivyo mti wetu unavyoanzia juu! Uliza kwanza: je, nalinganisha vikundi (mfano mauzo ya Dodoma dhidi ya Arusha), au natafuta uhusiano wa vitu viwili (mfano joto na mauzo ya soda), au natabiri namba ya kesho? Ukishachagua njia yako moja kati ya hizo tatu, unaangalia kama vikundi ni viwili au vitatu au zaidi, na kama data yako ina umbo la kawaida la kengele au ina outliers. Ukifuata hatua hizo tatu kwa utaratibu, hutabahatisha statistical test hata siku moja!',
     simpleAnalogyTitle: 'Maswali 3 Yanayoongoza Mti Mzima',
     simpleAnalogyPoints: [
       '1. Lengo: Linganisha vikundi? Pima uhusiano? Au Tabiri?',
@@ -769,7 +769,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Confounding variables (Joto/Mvua) & Simpson Paradox',
         audio: 'audio/cues/eda-1.mp3',
         speech:
-          'Sasa tazama kisanduku chekundu cha kulia: mtego mkubwa kabisa wa kudai kuwa kitu kimoja kimesababisha kingine — Correlation is NOT Causation! Ukiangalia data utaona mauzo ya Ice Cream yanapanda wakati mmoja na matukio ya watu kuzama baharini. Je, Ice Cream inasababisha watu wazame? Hapana! Kuna kigezo cha tatu kilichojificha kinachoitwa Confounding Variable, nacho ni Joto la Kiangazi — joto likipanda, watu wananunua Ice Cream na wengi wanaenda kuogelea! Pia jihadhari na Simpson Paradox, ambapo mwenendo wa jumla unageuka kabisa ukitenganisha makundi madogo kama mkoa au umri.'
+          'Sasa tuangalie mtego mkubwa kabisa wa kudai kuwa kitu kimoja kimesababisha kingine — Correlation is NOT Causation! Ukiangalia data utaona mauzo ya Ice Cream yanapanda wakati mmoja na matukio ya watu kuzama baharini. Je, Ice Cream inasababisha watu wazame? Hapana! Kuna kigezo cha tatu kilichojificha kinachoitwa Confounding Variable, nacho ni Joto la Kiangazi — joto likipanda, watu wananunua Ice Cream na wengi wanaenda kuogelea! Pia jihadhari na Simpson Paradox, ambapo mwenendo wa jumla unageuka kabisa ukitenganisha makundi madogo kama mkoa au umri.'
       },
       {
         startPct: 70,
@@ -1011,7 +1011,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'NBS Tanzania, World Bank, Our World in Data, Kaggle',
         audio: 'audio/cues/miradi-1.mp3',
         speech:
-          'Usihangaike wapi utapata data halisi za kufanyia mazoezi! Angalia kisanduku hiki cha njano: unaweza kupakua data safi na za bure kutoka Ofisi ya Taifa ya Takwimu Tanzania NBS, Benki ya Dunia yaani World Bank Open Data, Our World in Data, pamoja na Kaggle Datasets — ukihakikisha tu leseni inaruhusu matumizi.'
+          'Usihangaike wapi utapata data halisi za kufanyia mazoezi! Unaweza kupakua data safi na za bure kutoka Ofisi ya Taifa ya Takwimu Tanzania NBS, Benki ya Dunia yaani World Bank Open Data, Our World in Data, pamoja na Kaggle Datasets — ukihakikisha tu leseni inaruhusu matumizi.'
       },
       {
         startPct: 70,
@@ -1021,7 +1021,7 @@ export const LESSON_SLIDES: LessonSlide[] = [
         hint: 'Onyesha → Fanya Pamoja → Afanye Mwenyewe → Afundishe Tena',
         audio: 'audio/cues/miradi-2.mp3',
         speech:
-          'Na chini kabisa ni ratiba ya Kikao cha Saa Mbili kama nawe unamfundisha mwenzako leo: dakika kumi picha kubwa, dakika ishirini SAFARI na mfano, dakika thelathini mnafanya pamoja, dakika thelathini anafanya mwenyewe, dakika ishirini anakufundisha tena bila kuangalia, na dakika kumi kazi ya nyumbani! Pia pakua notes zako za PowerPoint juu kulia na tumia Mshauri wa SAFARI na Ramani Yako Binafsi. Asante sana kwa kuwa mwanafunzi bora!'
+          'Na mwisho kabisa, hapa kuna ratiba ya Kikao cha Saa Mbili kama nawe unamfundisha mwenzako leo: dakika kumi picha kubwa, dakika ishirini SAFARI na mfano, dakika thelathini mnafanya pamoja, dakika thelathini anafanya mwenyewe, dakika ishirini anakufundisha tena bila kuangalia, na dakika kumi kazi ya nyumbani! Ukifundisha wengine na kufanya mazoezi haya kila siku, maarifa yote yatakaa akilini mwako milele. Hongera sana kwa kuwa mwanafunzi bora, rafiki yangu!'
       }
     ]
   }
