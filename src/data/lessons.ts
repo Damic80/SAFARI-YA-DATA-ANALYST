@@ -4,6 +4,8 @@ export interface SlideCue {
   targetId: string;
   label: string;
   hint: string;
+  audio: string;
+  speech: string;
 }
 
 export interface LessonSlide {
@@ -16,15 +18,11 @@ export interface LessonSlide {
   accent: 'teal' | 'blue' | 'gold' | 'coral';
   audioMain: string;
   audioSimple: string;
-  /** Optional natural midpoint pause percentage (at a clean sentence break) to check student comprehension live */
-  midCheckpointPct?: number;
-  midCheckQuestion?: string;
   mainSpeech: string;
   simpleSpeech: string;
   simpleAnalogyTitle: string;
   simpleAnalogyPoints: string[];
   checkQuestion: string;
-  /** Interactive mini-question asked at end/mid to test understanding actively */
   quickQuiz?: {
     question: string;
     options: string[];
@@ -51,19 +49,31 @@ export const SYSTEM_AUDIO: Record<string, SystemAudioItem> = {
     id: 'ready',
     filename: 'audio/ready-to-start.mp3',
     speech:
-      'Asante sana rafiki yangu, nimefurahi sana kukufahamu! Sasa tuko tayari kabisa kuanza safari yetu ya kuwa wachambuzi mahiri wa data. Naomba ukae vizuri, uwe na daftari na kalamu pembeni kwa sababu tutachora pamoja kama tuko ubaoni. Sikiliza kwa makini na fuatilia alama za mwanga zinazokuonyesha sehemu ninayoielezea. Twende moja kwa moja kwenye somo la kwanza!'
+      'Asante sana rafiki yangu, nimefurahi sana kukufahamu! Sasa tuko tayari kabisa kuanza safari yetu ya kuwa wachambuzi mahiri wa data. Naomba ukae vizuri, uwe na daftari na kalamu pembeni kwa sababu tutachora pamoja kama tuko ubaoni. Fuatilia alama ya mwanga mwekundu inayokuonyesha sehemu ninayoielezea kwa wakati huo. Twende moja kwa moja kwenye somo la kwanza!'
   },
   check: {
     id: 'check',
     filename: 'audio/check-understood.mp3',
     speech:
-      'Mpaka hapo tuliposimama, je umelipata somo hili vizuri na kulielewa kwa undani, au kuna sehemu bado ina ukungu kidogo? Usione aibu hata kidogo rafiki yangu, chagua hapo chini kama tuendelee mbele au nirudie kukuelezea kwa mfano mwepesi zaidi wa maisha yetu ya kila siku.'
+      'Mpaka hapo tulipomaliza somo hili, je umelipata vizuri na kulielewa kwa undani, au kuna sehemu bado ina ukungu kidogo? Usione aibu hata kidogo rafiki yangu, chagua hapo chini kama tuendelee sehemu inayofuata au nikufafanulie tena kwa njia nyepesi zaidi na kwa kirefu.'
+  },
+  checkAfterSimple: {
+    id: 'checkAfterSimple',
+    filename: 'audio/check-after-simple.mp3',
+    speech:
+      'Vipi rafiki yangu, baada ya mfano huo mwepesi wa maisha ya kila siku, je sasa somo limekaa vizuri na umeelewa, au bado kuna mahali panakutatiza?'
+  },
+  contactMichael: {
+    id: 'contactMichael',
+    filename: 'audio/contact-michael.mp3',
+    speech:
+      'Usijali kabisa rafiki yangu! Kwa kuwa bado kuna sehemu haijaka vizuri, tafadhali mtafute Michael aweze kukuelezea kwa undani hadharani mpaka uelewe kila kitu bila shaka yoyote. Unaweza kuwasiliana naye kwa simu au WhatsApp namba sifuri saba saba nne, tatu sifuri tatu, mbili tisa nne, au kwa barua pepe jibulikamichael@gmail.com. Asante sana! Sasa endelea sehemu nyingine.'
   },
   praise: {
     id: 'praise',
     filename: 'audio/praise-continue.mp3',
     speech:
-      'Hongera sana! Hiyo ndiyo roho ya mchambuzi makini wa data. Umefanya vizuri sana. Sasa tuendelee hatua inayofuata!'
+      'Hongera sana! Hiyo ndiyo roho ya mchambuzi makini wa data. Umefanya vizuri sana. Sasa tuendelee somo linalofuata!'
   }
 };
 
@@ -79,17 +89,14 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'teal',
     audioMain: 'audio/slide-01-main.mp3',
     audioSimple: 'audio/slide-01-simple.mp3',
-    midCheckpointPct: 48,
-    midCheckQuestion: 'Kabla hatujaangalia nguzo za buluu na njano, je, umeelewa kwa nini coding pekee haitoshi na nguzo tatu za kufikiri zinafanya nini?',
-    mainSpeech:
-      'Karibu sana kwenye somo letu la kwanza! Angalia ubaoni hapo kwenye mchoro wetu wa picha kubwa. Watu wengi sana wanaoanza kujifunza uchambuzi wa data hufanya kosa moja kubwa: wanakimbilia kujifunza kuandika code za Python au R siku ya kwanza, halafu baada ya miezi sita wanashangaa kwa nini hawapati kazi au wanapewa dataset ya kampuni wanashindwa kutoa jibu. Sikiliza ukweli huu muhimu: kampuni na taasisi hazikulipi kwa uzuri wa code zako; zinakulipa kwa majibu sahihi yanayosaidia kufanya maamuzi! Ndiyo maana katikati ya ramani yetu kuna Data Analyst, akizungukwa na nguzo saba kuu. Hebu tuzitazame kwa makini. Nguzo za kijani ni za kufikiri: kwanza ni kuuliza swali sahihi, yaani Problem Framing. Pili ni fikra za takwimu, yaani Statistical Thinking. Tatu ni kuelewa data, yaani Data Literacy. Halafu chini kuna nguzo za buluu za kuwasilisha: ya nne ni kuona na kuchora chati, yaani Visualization, na ya tano ni kusimulia hadithi ya data, yaani Storytelling. Kushoto kuna nguzo za njano za muktadha na uadilifu: ya sita ni kujua fani au biashara unayoichambua, na ya saba ni maadili na nidhamu ya kazi. Na pale chini kabisa kwenye boksi la mistari iliyokatika, ndipo tunapoona zana kama Excel, SQL, Python na Power BI. Kumbuka msemo huu: Zana ni gari, lakini nguzo saba ndizo dereva! Hata ukiwa na gari jipya la kifahari, kama hujui unaenda wapi na hujui sheria za barabarani, utapotea.',
+    mainSpeech: '',
     simpleSpeech:
-      'Usijali kabisa rafiki yangu! Hebu tuweke pembeni maneno yote ya kitaalamu na tuifikirie hii picha kama dereva wa bodaboda au gari la abiria pale Dodoma. Ukitaka kufanya biashara ya usafiri, pikipiki au gari ndiyo Excel, SQL na Python. Lakini je, kununua pikipiki peke yake kunakufanya uwe dereva bora? Hapana! Lazima ujue ramani ya mji, ujue wapi kuna wateja, ujue sheria za usalama barabarani, na ujue kuongea vizuri na abiria. Katika Data Analysis, vile vitu vya kufikiri vizuri, kuuliza swali sahihi, kuelewa takwimu, na kuelezea majibu kwa lugha rahisi kwa bosi wako, ndivyo vinavyokufanya uwe mtaalamu wa kweli. Hata ukitumia Excel pekee yake lakini ukajibu swali la biashara kwa uaminifu, wewe tayari ni Data Analyst mzuri kuliko mtu anayejua Python lakini hajui anachokitafuta!',
-    simpleAnalogyTitle: 'Mfano Mwepesi: Gari na Dereva',
+      'Usijali kabisa rafiki yangu! Hebu tuweke pembeni maneno yote magumu ya kitaalamu na tuchukue muda wetu kuelewa somo hili kwa picha rahisi sana ya maisha yetu ya kila siku pale Dodoma au Dar es Salaam. Fikiria unataka kuanzisha biashara ya usafiri wa bodaboda au bajaji. Katika mfano huu, pikipiki au gari ndiyo zana zako — yaani Excel, SQL, Python na Power BI. Sasa jiulize kwa makini: je, kwenda dukani kununua pikipiki mpya pekee yake kunakufanya uwe dereva bora anayeingiza faida? Hapana kabisa! Unaweza kuwa na pikipiki nzuri kuliko zote mjini, lakini kama hujui ramani ya mitaa, hujui wapi kuna abiria asubuhi na jioni, hujui sheria za usalama barabarani, na hujui kuongea kwa heshima na wateja wako, utapata hasara siku ya kwanza tu! Ndivyo ilivyo katika uchambuzi wa data. Vile vitu saba vinavyomzunguka Data Analyst katikati ya ubao wetu ndivyo vinavyokufanya uwe dereva hodari. Kwanza unajua kuuliza swali sahihi: mteja anataka kujua nini hasa? Pili unajua kutumia akili ya takwimu kupima kama tofauti unayoiona ni ya kweli au ni bahati tu. Tatu unaelewa asili ya data yako na ubora wake. Nne unachora chati safi isiyodanganya macho. Tano unasimulia hadithi fupi inayoeleweka na bosi ndani ya dakika moja. Sita unaelewa biashara unayoichambua, iwe hospitali, duka au kilimo. Na saba unakuwa na maadili na uaminifu wa kutohamisha au kuharibu data za siri. Kwa hiyo rafiki yangu, hata ukianza na Excel peke yake lakini ukajibu swali la biashara kwa uaminifu na uhakika, wewe tayari una thamani kubwa sokoni kuliko mtu anayejua kuandika mistari mia tano ya Python lakini hajui anachokitafuta!',
+    simpleAnalogyTitle: 'Mfano wa Kina: Gari na Dereva',
     simpleAnalogyPoints: [
       'Zana (Excel, SQL, Python, Power BI) ni kama gari au bodaboda — ni chombo cha kukufikisha.',
       'Nguzo 7 (Swali, Takwimu, Data, Chati, Hadithi, Biashara, Maadili) ndizo dereva anayejua njia.',
-      'Anza kujenga uwezo wa kufikiri pamoja na zana moja baada ya nyingine.'
+      'Hata kwa Excel pekee, ukijibu swali la biashara kwa uaminifu tayari unatoa thamani kubwa.'
     ],
     checkQuestion:
       'Je, umeelewa tofauti kati ya Zana (kama Excel na Python) na Nguzo Saba za Data Analyst?',
@@ -106,38 +113,53 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 24,
+        endPct: 20,
         targetId: 'picha-myth',
         label: 'Dhana Potofu vs Ukweli',
-        hint: 'Kwa nini coding pekee haitoshi kupata kazi ya uchambuzi'
+        hint: 'Kwa nini coding pekee haitoshi kupata kazi ya uchambuzi',
+        audio: 'audio/cues/picha-kubwa-0.mp3',
+        speech:
+          'Karibu sana kwenye somo letu la kwanza, Picha Kubwa ya Data Analyst! Angalia kwanza boksi hili lenye rangi nyekundu linaloitwa Dhana Potofu dhidi ya Ukweli. Watu wengi sana wanaoanza kujifunza uchambuzi wa data hufanya kosa moja kubwa: wanakimbilia kujifunza kuandika code za Python au R siku ya kwanza, halafu baada ya miezi sita wanashangaa kwa nini hawapati kazi au wakipewa data za kampuni wanashindwa kutoa jibu. Sikiliza ukweli huu muhimu: kampuni na taasisi hazikulipi kwa uzuri wa code zako; zinakulipa kwa majibu sahihi yanayosaidia kufanya maamuzi! Ndiyo maana mtu anayejua kuuliza swali sahihi na kutumia Excel pekee ni bora kuliko mtu anayejua code lakini anafanya uchambuzi usiojibu tatizo.'
       },
       {
-        startPct: 24,
-        endPct: 48,
+        startPct: 20,
+        endPct: 44,
         targetId: 'picha-green',
-        label: 'Nguzo za Kijani · Kufikiri',
-        hint: 'Kuuliza swali, takwimu na kuelewa data'
+        label: 'Nguzo za Kijani · Kufikiri (S-T-D)',
+        hint: 'Kuuliza swali, takwimu na kuelewa data',
+        audio: 'audio/cues/picha-kubwa-1.mp3',
+        speech:
+          'Sasa tazama nguzo tatu za rangi ya kijani upande wa juu na kulia mwa mchoro wetu, ambazo ni nguzo za kufikiri. Ya kwanza ni Kuuliza swali sahihi, yaani Problem Framing — kabla hujashika kompyuta, jua swali la biashara ni lipi. Ya pili ni Fikra za takwimu, yaani Statistical Thinking — uwezo wa kupima kama tofauti unayoiona ni ya kweli au ni bahati mbaya tu. Na ya tatu ni Kuelewa data, yaani Data Literacy — kujua aina za data, mapengo, na ubora wa meza zako kabla ya kufanya hesabu yoyote.'
       },
       {
-        startPct: 48,
-        endPct: 68,
+        startPct: 44,
+        endPct: 64,
         targetId: 'picha-blue',
-        label: 'Nguzo za Buluu · Kuwasilisha',
-        hint: 'Kuona kwa chati na kusimulia hadithi'
+        label: 'Nguzo za Buluu · Kuwasilisha (O-H)',
+        hint: 'Kuona kwa chati na kusimulia hadithi',
+        audio: 'audio/cues/picha-kubwa-2.mp3',
+        speech:
+          'Chini ya duara letu la katikati tunaona nguzo mbili za rangi ya buluu zinazohusu kuwasilisha matokeo yako kwa watu wengine. Nguzo ya nne ni Kuona na kuchora chati, yaani Visualization — kuchagua chati safi inayompa mtazamaji jibu ndani ya sekunde tatu bila kelele za rangi. Na nguzo ya tano ni Kusimulia hadithi ya data, yaani Storytelling — kugeuza namba ngumu kuwa ujumbe mfupi na pendekezo ambalo mkurugenzi anaweza kulitekeleza mara moja.'
       },
       {
-        startPct: 68,
-        endPct: 84,
+        startPct: 64,
+        endPct: 82,
         targetId: 'picha-gold',
-        label: 'Nguzo za Njano · Muktadha',
-        hint: 'Kujua biashara na maadili ya kazi'
+        label: 'Nguzo za Njano · Muktadha & Maadili (F-M)',
+        hint: 'Kujua biashara na maadili ya kazi',
+        audio: 'audio/cues/picha-kubwa-3.mp3',
+        speech:
+          'Upande wa kushoto tunaona nguzo mbili za njano zinazohusu muktadha na uadilifu. Nguzo ya sita ni Kujua fani au biashara unayoichambua, yaani Domain Knowledge — ukiwa hospitalini ujue viashiria vya afya, ukiwa benki ujue viashiria vya mikopo. Na nguzo ya saba ni Maadili na nidhamu ya kazi — kulinda faragha ya watu, kutoharibu faili halisi la raw data, na kuandika kila mabadiliko ili kazi yako iweze kukaguliwa na mtu mwingine.'
       },
       {
-        startPct: 84,
+        startPct: 82,
         endPct: 100,
         targetId: 'picha-tools',
-        label: 'Zana ni Gari, Nguzo ni Dereva',
-        hint: 'Excel, SQL, Python na Power BI ni vyombo vya kutekeleza'
+        label: 'Zana ni Gari, Nguzo 7 ni Dereva',
+        hint: 'Excel, SQL, Python na Power BI ni vyombo vya kutekeleza',
+        audio: 'audio/cues/picha-kubwa-4.mp3',
+        speech:
+          'Na mwisho tazama pale chini kabisa kwenye boksi la Zana: Excel, SQL, Power BI na Python. Hivi vyote ni vyombo vya kutekeleza mawazo yako tu! Kumbuka msemo huu wa dhahabu kila siku: Zana ni gari, lakini nguzo saba ndizo dereva! Hata ukiwa na gari jipya la kifahari, kama hujui unaenda wapi na hujui sheria za barabarani, utapotea.'
       }
     ]
   },
@@ -152,20 +174,17 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'blue',
     audioMain: 'audio/slide-02-main.mp3',
     audioSimple: 'audio/slide-02-simple.mp3',
-    midCheckpointPct: 54,
-    midCheckQuestion: 'Tumeshamaliza S, A, na F (Swali, Angalia, Fanya Usafi). Je, tuendelee na A, R, I?',
-    mainSpeech:
-      'Sasa twende kwenye moyo wa mfumo wetu mzima: neno moja fupi lenye herufi sita — SAFARI! Ukikumbuka neno SAFARI, hutapotea kamwe kwenye uchambuzi wowote wa data, uwe mkubwa au mdogo. Hebu tupite kituo kimoja baada ya kingine kwenye mchoro wetu, na uangalie pia visanduku vyekundu vilivyo juu vinavyoitwa Mitego. Herufi ya kwanza S ni Swali. Kabla hujafungua Excel au SQL, andika swali moja wazi na uamuzi unaotegemea jibu hilo. Mtego wake ni kuanza kuchokonoa data bila swali. Herufi ya pili A ni Angalia data. Hapa unakagua muundo wa meza yako, idadi ya mistari yaani rows, aina za columns, na kusoma maana ya kila safu. Mtego ni kuamini data moja kwa moja bila kuikagua. Herufi ya tatu F ni Fanya usafi. Unashughulikia data zilizopotea yaani missing values, nakala zinazojirudia yaani duplicates, na namba zisizo za kawaida yaani outliers. Mtego mkubwa hapa ni kufuta outlier bila kuchunguza, kumbe pengine ni mteja halisi aliyenunua mzigo mkubwa! Herufi ya nne A ni Analiza. Hapa unachora chati za awali, unakagua masharti ya takwimu, na kufanya test sahihi. Mtego ni kuchagua test isiyoendana na aina ya data yako. Herufi ya tano R ni Rudia na hakiki. Angalia kama ukibadilisha njia kidogo majibu yanabaki palepale, na hakikisha code au fomula zako zinaendeshwa upya vizuri. Mtego ni kutorudia uhakiki. Na herufi ya sita I ni Isimulie. Tengeneza chati safi na pendekezo linalotekelezeka. Mtego mkubwa ni kudai kuwa kitu kimoja kimesababisha kingine, yaani causation, bila ushahidi wa kutosha. Na angalia mshale wa chini: matokeo mazuri huzaa swali jipya, na safari inaanza tena!',
+    mainSpeech: '',
     simpleSpeech:
-      'Sawa rafiki yangu, tuweke SAFARI kwenye mfano halisi wa kawaida kabisa: tuseme una duka la nafaka na mchele, unataka kujua kwa nini faida mwezi huu imeshuka. S, Swali: unauliza, ni bidhaa gani ilishuka mauzo wiki tatu zilizopita? A, Angalia data: unafungua daftari lako la mauzo kuona kama tarehe zote na bei zimeandikwa. F, Fanya usafi: unagundua karani aliandika debe moja kwa shilingi elfu mbili badala ya ishirini elfu, na siku ya Jumanne iliandikwa mara mbili; unarekebisha na kuandika pembeni ulichokirekebisha. A, Analiza: unajumlisha mauzo ya maharagwe, mchele na mahindi kwa kila wiki kuona wapi palipungua. R, Rudia: unahakikisha hesabu zako kwa kupiga jumla mara ya pili ili usidanganye bosi. I, Isimulie: unamwambia mwenye duka kwa lugha rahisi kwamba mchele ulishuka kwa asilimia thelathini kwa sababu bei ya jumla ilipanda, hivyo tubadilishe msambazaji. Hiyo ndiyo SAFARI yote!',
-    simpleAnalogyTitle: 'Mfano wa Duka la Nafaka: SAFARI kwa Vitendo',
+      'Sawa rafiki yangu, tuweke pembeni nadharia na tuweke neno SAFARI kwenye mfano halisi kabisa wa maisha ya mtaani: tuseme una duka la nafaka na mchele, halafu unagundua faida mwezi huu imeshuka na hujui kwa nini. Hebu tupite kituo kimoja baada ya kingine bila haraka. Herufi ya kwanza S ni Swali: badala ya kuanza kupekua madaftari bila mpango, unaandika swali moja wazi: ni bidhaa gani ilishuka mauzo wiki tatu zilizopita, na uamuzi gani tutachukua tukipata jibu? Herufi ya pili A ni Angalia data: unafungua daftari lako la mauzo kuona kama tarehe zote zimeandikwa sawa, kama safu ya bei iko kwa shilingi, na kama idadi ya kurasa inalingana na risiti za benki. Herufi ya tatu F ni Fanya usafi: ukikagua vizuri, unagundua karani aliandika debe moja la mchele kwa shilingi elfu mbili badala ya ishirini elfu, pia mauzo ya siku ya Jumanne yaliandikwa mara mbili, na siku moja bei iliachwa wazi. Hapa unarekebisha makosa hayo kwa umakini, lakini hauchani ukurasa wa daftari la zamani — unatengeneza ukurasa mpya safi na kuandika pembeni ulichokirekebisha! Herufi ya nne A ni Analiza: unajumlisha mauzo ya maharagwe, mchele na mahindi kwa kila wiki na kuona mchele ndio ulishuka. Herufi ya tano R ni Rudia na hakiki: unapiga hesabu zako kwa njia ya pili kuhakikisha hujakosea jumla ili usije ukadanganya mwenye duka. Na herufi ya sita I ni Isimulie: unamwambia bosi wako kwa sentensi fupi na chati safi kwamba mauzo ya mchele yalishuka kwa asilimia thelathini kwa sababu bei ya jumla ilipanda, hivyo tupunguze gharama kwa kubadilisha msambazaji. Na kesho tatizo jipya likitokea, SAFARI inaanza tena!',
+    simpleAnalogyTitle: 'Mfano wa Kina: Duka la Nafaka Kwa Hatua za SAFARI',
     simpleAnalogyPoints: [
-      'S (Swali): Kwa nini faida ya duka imeshuka mwezi huu?',
-      'A (Angalia): Kagua daftari la mauzo kama tarehe na bei zote zipo.',
-      'F (Fanya usafi): Ondoa mauzo yaliyoandikwa mara mbili na rekebisha bei iliyokosewa.',
-      'A (Analiza): Linganisha mauzo ya mchele, mahindi na maharagwe.',
+      'S (Swali): Kwa nini faida ya duka imeshuka? Andika swali moja lenye muda na kipimo.',
+      'A (Angalia): Kagua daftari la mauzo kama tarehe, bei na safu zote zimekamilika.',
+      'F (Fanya usafi): Ondoa nakala zilizojirudia na rekebisha bei iliyokosewa bila kuharibu raw data.',
+      'A (Analiza): Linganisha mchele, mahindi na maharagwe kwa vipimo sahihi.',
       'R (Rudia): Hakiki jumla zako zinalingana na risiti za benki.',
-      'I (Isimulie): Toa ripoti fupi yenye ushauri wa kuchukua hatua.'
+      'I (Isimulie): Toa ripoti fupi yenye chati safi na ushauri wa kuchukua hatua.'
     ],
     checkQuestion:
       'Je, umeelewa hatua sita za SAFARI na kwa nini kila hatua ina mtego wake?',
@@ -182,45 +201,63 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 22,
+        endPct: 16,
         targetId: 'safari-s',
         label: 'S · Swali (Mtego: Kuanza bila swali)',
-        hint: 'Andika swali moja na uamuzi unaotegemea jibu'
+        hint: 'Andika swali moja na uamuzi unaotegemea jibu',
+        audio: 'audio/cues/safari-0.mp3',
+        speech:
+          'Sasa twende kwenye moyo wa mfumo wetu mzima: neno moja fupi lenye herufi sita — SAFARI! Ukikumbuka neno SAFARI, hutapotea kamwe kwenye uchambuzi wowote wa data. Anza kwa kuangalia herufi ya kwanza pale kushoto, S, yaani Swali. Kabla hujafungua Excel au SQL, andika swali moja wazi, tambua uamuzi wa biashara utakaotegemea jibu hilo, na weka dhana zako za awali mapema. Mtego mwekundu unaomuangusha mtu hapa ni kuanza kuchokonoa data bila swali la msingi!'
       },
       {
-        startPct: 22,
-        endPct: 37,
+        startPct: 16,
+        endPct: 33,
         targetId: 'safari-a1',
-        label: 'A · Angalia Data',
-        hint: 'Kagua rows, types na data dictionary'
+        label: 'A · Angalia Data (Mtego: Kuamini data tu)',
+        hint: 'Kagua rows, types na data dictionary',
+        audio: 'audio/cues/safari-1.mp3',
+        speech:
+          'Tukishaandika swali, tunahamia kituo cha pili: herufi A, yaani Angalia data. Hapa unakagua muundo mzima wa jedwali lako: unaangalia idadi ya mistari yaani rows, idadi ya columns, aina za data kama tarehe zimesomwa kama maandishi au tarehe halisi, na kusoma data dictionary ili ujue kila safu inamaanisha nini. Mtego wa hapa ni kuamini data moja kwa moja bila kuikagua!'
       },
       {
-        startPct: 37,
-        endPct: 54,
+        startPct: 33,
+        endPct: 52,
         targetId: 'safari-f',
-        label: 'F · Fanya Usafi',
-        hint: 'Shughulikia missing values, duplicates na outliers kwa umakini'
+        label: 'F · Fanya Usafi (Mtego: Kufuta outlier halisi)',
+        hint: 'Shughulikia missing values, duplicates na outliers kwa umakini',
+        audio: 'audio/cues/safari-2.mp3',
+        speech:
+          'Kituo cha tatu ni herufi F, yaani Fanya usafi. Hapa unakagua data zilizopotea yaani missing values, nakala zinazojirudia yaani duplicates, na namba zisizo za kawaida yaani outliers — kama unavyoona kwenye mfano wa daftari la mauzo la Kariakoo pale chini. Kumbuka mtego mkubwa wa hatua hii: usiwahi kufuta outlier bila kuchunguza, kumbe pengine ni mteja halisi aliyenunua mzigo mkubwa! Na kila marekebisho unayofanya, yaandike kwenye Cleaning Log na usiguse raw data.'
       },
       {
-        startPct: 54,
+        startPct: 52,
         endPct: 68,
         targetId: 'safari-a2',
-        label: 'A · Analiza',
-        hint: 'Chagua uchambuzi na statistical test sahihi'
+        label: 'A · Analiza (Mtego: Test isiyo sahihi)',
+        hint: 'Chagua uchambuzi na statistical test sahihi',
+        audio: 'audio/cues/safari-3.mp3',
+        speech:
+          'Data ikiwa safi, tunaingia kwenye kituo cha nne: herufi A ya pili, yaani Analiza. Hapa unafanya uchunguzi wa awali kwa chati na muhtasari wa namba, unakagua masharti ya takwimu yaani assumptions, kisha unafanya test sahihi na kuripoti p-value, Effect Size pamoja na Confidence Interval. Mtego mkubwa hapa ni kuchagua test isiyoendana na aina ya data yako.'
       },
       {
         startPct: 68,
-        endPct: 82,
+        endPct: 84,
         targetId: 'safari-r',
-        label: 'R · Rudia na Hakiki',
-        hint: 'Thibitisha matokeo kwa njia ya pili na endesha upya'
+        label: 'R · Rudia na Hakiki (Mtego: Kutorudia code)',
+        hint: 'Thibitisha matokeo kwa njia ya pili na endesha upya',
+        audio: 'audio/cues/safari-4.mp3',
+        speech:
+          'Baada ya kuchambua, usiwe na haraka ya kutuma ripoti! Pitia kituo cha tano: herufi R, yaani Rudia na hakiki. Hapa unafanya sensitivity analysis kuona kama majibu yanabaki palepale ukibadilisha njia au ukiondoa outliers, unakokotoa namba muhimu kwa njia ya pili, na unahakikisha code au fomula zako zinaweza kuendeshwa upya kuanzia mwanzo. Mtego hapa ni kutorudia kuhakiki kazi yako.'
       },
       {
-        startPct: 82,
+        startPct: 84,
         endPct: 100,
         targetId: 'safari-i',
-        label: 'I · Isimulie & Mzunguko',
-        hint: 'Chati safi, pendekezo, na kuzaliwa kwa swali jipya'
+        label: 'I · Isimulie & Mzunguko (Mtego: Kudai causation ovyo)',
+        hint: 'Chati safi, pendekezo, na kuzaliwa kwa swali jipya',
+        audio: 'audio/cues/safari-5.mp3',
+        speech:
+          'Na kituo cha sita cha mwisho ni herufi I, yaani Isimulie. Tengeneza executive summary fupi, chati moja kwa ujumbe mmoja, na pendekezo linalotekelezeka. Mtego hatari hapa ni kudai kuwa kitu kimoja kimesababisha kingine bila ushahidi wa kutosha. Na angalia mshale wa chini unaorudi nyuma: matokeo mazuri huzaa swali jipya, na safari inaanza tena!'
       }
     ]
   },
@@ -235,12 +272,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'gold',
     audioMain: 'audio/slide-03-main.mp3',
     audioSimple: 'audio/slide-03-simple.mp3',
-    midCheckpointPct: 48,
-    midCheckQuestion: 'Umeona ngazi za wiki 1 hadi 8 (Misingi, Excel, SQL, Takwimu). Je, tuendelee na Wiki 9–12 na Mbinu 5 za Kukumbuka?',
-    mainSpeech:
-      'Moja ya sababu kubwa zinazowafanya wanafunzi wengi wakate tamaa mapema ni kujaribu kujifunza Excel, SQL, Python, Power BI na Takwimu zote kwa wiki moja! Huko ni kuchanganya ubongo. Angalia ngazi yetu ya wiki kumi na mbili iliyopangwa vizuri kama mtindo wa walimu bora duniani kama Data With Baraa. Hatua ya kwanza, Wiki ya kwanza na ya pili, unaanza na Misingi: kuelewa aina za data, kuunda swali zuri, na takwimu za maelezo kama wastani. Hatua ya pili, Wiki ya tatu na ya nne, unaingia kwenye Excel: kusafisha data, kutumia Pivot Tables, na kuchora chati za msingi. Hatua ya tatu, Wiki ya tano na ya sita, unajifunza SQL ili uweze kuuliza maswali moja kwa moja kwenye database za kampuni kwa SELECT, JOIN na GROUP BY. Hatua ya nne, Wiki ya saba na ya nane, unaimarisha Takwimu za Kuthibitisha: Hypothesis tests, Confidence Intervals, na Effect Size. Hatua ya tano, Wiki ya tisa na ya kumi, unaingia kwenye Visualization na Power BI au Tableau kujenga dashboards zenye hadithi. Hatua ya sita, Wiki ya kumi na moja na ya kumi na mbili, unafanya Mradi Kamili wa SAFARI na kuuweka kwenye portfolio yako! Baada ya hapo ndipo unaongeza Python na Git kwa urahisi. Na ili usisahau unayojifunza, tumia mbinu tano za kukumbuka: chora picha ubaoni au daftarini kwa mkono, tumia vifupi vya SAFARI na S-T-D-O-H-F-M, fundisha mtu mwingine kwa dakika tano, rudia siku ya kwanza, ya tatu, ya saba na ya kumi na nne, na jenga mradi halisi wenye data chafu.',
+    mainSpeech: '',
     simpleSpeech:
-      'Rafiki yangu, fikiri kama unajenga nyumba ya ghorofa. Huwezi kupaka rangi kabla hujamwaga msingi na kuinua kuta! Ngazi ya wiki kumi na mbili inakupa utaratibu tulivu: wiki mbili za kwanza unazoea kufikiri kama mchambuzi, kisha wiki mbili unashika Excel tu mpaka unaiweza, halafu SQL, halafu Takwimu, halafu Power BI, halafu mradi wako mwenyewe. Kila siku chukua dakika thelathini tu! Rudia ulichosoma jana, fanya zoezi moja dogo, na ukiwa na rafiki yako mwelezee kwa mdomo ulichojifunza. Ukiona huwezi kumuelezea kwa urahisi, hapo ndipo ujue bado panahitaji kurudiwa.',
+      'Rafiki yangu, usichanganye ubongo kwa kujaribu kumeza chakula chote cha wiki moja kwa kijiko kimoja! Fikiri kama unajenga nyumba nzuri ya ghorofa. Huwezi kupanda paa na kupaka rangi sebuleni kabla hujachimba msingi imara, ukamwaga zege, na kuinua kuta za chini! Ndivyo Ngazi ya Wiki 12 inavyokupangia maisha yako kwa utulivu. Kila wiki mbili unashika kitu kimoja tu mpaka ukizoeze. Wiki mbili za kwanza unajifunza kufikiri kama mchambuzi; wiki mbili zinazofuata unashika Excel tu mpaka Pivot Tables zikae mkononi; kisha wiki mbili za SQL, kisha Takwimu, kisha Power BI, na mwisho unafanya mradi wako mwenyewe. Na siri kubwa ya kutokisahau ulichosoma ni kutumia dakika thelathini tu kila siku badala ya kulazimisha saa sita Jumapili pekee! Chora picha kwenye daftari lako bila kuchungulia, na umuelezee rafiki yako kwa mdomo ulichojifunza. Ukiona unashindwa kumuelezea kwa lugha rahisi, basi ujue sehemu hiyo ndiyo ya kurudia kesho!',
     simpleAnalogyTitle: 'Kujenga Nyumba Hatua kwa Hatua',
     simpleAnalogyPoints: [
       'Usiruke ngazi: maliza wiki 2 za Excel kabla ya kuhamia SQL.',
@@ -255,28 +289,40 @@ export const LESSON_SLIDES: LessonSlide[] = [
         endPct: 26,
         targetId: 'ngazi-step-1',
         label: 'Wiki 1–4 · Misingi & Excel',
-        hint: 'Aina za data, maswali sahihi, usafishaji na Pivot Tables'
+        hint: 'Aina za data, maswali sahihi, usafishaji na Pivot Tables',
+        audio: 'audio/cues/ngazi-12-0.mp3',
+        speech:
+          'Moja ya sababu kubwa zinazowafanya wanafunzi wakate tamaa mapema ni kujaribu kujifunza Excel, SQL, Python na Takwimu zote kwa wiki moja! Angalia ngazi yetu ya wiki kumi na mbili iliyochorwa ubaoni. Tunaanzia chini kabisa kwenye ngazi ya kwanza na ya pili: Wiki ya kwanza na ya pili unajifunza Misingi ya Data — aina za data, kuunda swali zuri, na takwimu za maelezo kama wastani. Kisha Wiki ya tatu na ya nne unaingia kwenye Excel: kusafisha data chafu, kutumia XLOOKUP, Pivot Tables, na kuchora chati za msingi.'
       },
       {
         startPct: 26,
-        endPct: 48,
+        endPct: 50,
         targetId: 'ngazi-step-2',
         label: 'Wiki 5–8 · SQL & Takwimu',
-        hint: 'Kuuliza database na kupima uthabiti wa matokeo'
+        hint: 'Kuuliza database na kupima uthabiti wa matokeo',
+        audio: 'audio/cues/ngazi-12-1.mp3',
+        speech:
+          'Ukimaliza Excel, unapanda ngazi ya tatu na ya nne. Wiki ya tano na ya sita unajifunza SQL ili uweze kuuliza maswali moja kwa moja kwenye database za kampuni kwa kutumia SELECT, WHERE, JOINs na GROUP BY. Baada ya hapo, Wiki ya saba na ya nane unaimarisha Takwimu za Kuthibitisha: Hypothesis tests, p-value, Confidence Intervals, na Effect Size ili usitoe maamuzi ya kubahatisha.'
       },
       {
-        startPct: 48,
-        endPct: 72,
+        startPct: 50,
+        endPct: 74,
         targetId: 'ngazi-step-3',
         label: 'Wiki 9–12 · BI & Mradi Kamili',
-        hint: 'Dashboards, portfolio na kisha Python/Git'
+        hint: 'Dashboards, portfolio na kisha Python/Git',
+        audio: 'audio/cues/ngazi-12-2.mp3',
+        speech:
+          'Sasa tazama kilele cha ngazi zetu: Wiki ya tisa na ya kumi unaingia kwenye Power BI au Tableau — kujenga Star Schema, kuandika DAX, na kutengeneza dashboards zenye hadithi. Na Wiki ya kumi na moja hadi kumi na mbili unafanya Mradi Kamili wa SAFARI na kuuweka kwenye GitHub portfolio yako! Baada ya kumaliza ngazi hizo sita, ndipo unaongeza Python na Git kwa urahisi kabisa.'
       },
       {
-        startPct: 72,
+        startPct: 74,
         endPct: 100,
         targetId: 'ngazi-memory',
         label: 'Mbinu 5 za Kukumbuka',
-        hint: 'Chora, Kifupi, Fundisha tena, Rudia kwa vipindi, Jenga mradi'
+        hint: 'Chora, Kifupi, Fundisha tena, Rudia kwa vipindi, Jenga mradi',
+        audio: 'audio/cues/ngazi-12-3.mp3',
+        speech:
+          'Na ili usisahau unayojifunza, angalia kisanduku hiki cha chini chenye Mbinu Tano za Kukumbuka. Kwanza, chora picha na ramani kwenye daftari kwa mkono bila kuchungulia. Pili, tumia vifupi vya SAFARI na S-T-D-O-H-F-M. Tatu, mfundishe mtu mwingine kwa dakika tano bila kusoma notes. Nne, rudia kwa vipindi siku ya kwanza, ya tatu, ya saba na ya kumi na nne. Na tano, jenga mradi halisi wenye data chafu — kosa unalolitatua mwenyewe linabaki kichwani milele!'
       }
     ]
   },
@@ -291,12 +337,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'teal',
     audioMain: 'audio/slide-04-main.mp3',
     audioSimple: 'audio/slide-04-simple.mp3',
-    midCheckpointPct: 52,
-    midCheckQuestion: 'Umeona funeli ya kuchuja tatizo la biashara kuwa Swali la Data. Je, tuendelee kwenye Metric na Uamuzi?',
-    mainSpeech:
-      'Tunaanza kuchambua nguzo zetu saba moja baada ya nyingine. Nguzo ya kwanza ni Kuuliza Swali Sahihi, yaani Problem Framing. Angalia mchoro wa funeli ubaoni. Mara nyingi bosi au mteja atakufuata na tatizo kubwa lisilo na mipaka, kwa mfano: "Mauzo yanashuka na hatujui kwa nini!" Hili si swali la data bado, ni malalamiko ya biashara. Kazi yako kama Data Analyst ni kulichuja kupitia funeli hii yenye ngazi nne. Ngazi ya kwanza ni Tatizo la Biashara: "Mauzo yanashuka." Ngazi ya pili, unalitafsiri kuwa Swali la Data: "Je, wastani wa mauzo ya kila wiki katika Mkoa wa Dodoma ulishuka kwa kiasi gani kati ya robo ya pili na robo ya tatu ya mwaka?" Hapo sasa kuna mahali, kuna kipimo, na kuna muda! Ngazi ya tatu ni Metric na Data: kipimo chako ni mauzo ya wiki kwa Shilingi za Kitanzania, na data inatoka kwenye jedwali rasmi la mauzo. Ngazi ya nne, na muhimu kuliko zote, ni Uamuzi: "Baada ya kupata jibu, je tuongeze matangazo Mkoa wa Dodoma au tubadilishe bei?" Kumbuka kanuni ya SMART: swali liwe Specific, Measurable, Achievable, Relevant, na Time-bound. Pia hakikisha neno kama "mteja hai" yaani active customer lina maana moja tu isiyokanganya.',
+    mainSpeech: '',
     simpleSpeech:
-      'Hebu tufanye iwe rahisi sana. Fikiria unaenda hospitali unamwambia daktari, "Naumwa mwili mzima!" Daktari hawezi kukuandikia dawa hapo hapo. Lazima aulize maswali yenye mipaka: homa ilianza lini? Inauma kichwani au tumboni? Joto limefika nyuzi ngapi? Hiyo ndiyo funeli tunayoiona hapa! "Biashara inadorora" ni sawa na kusema "naumwa". Lakini ukisema "Mauzo ya vinywaji tawi la Mwanza yalishuka kwa asilimia kumi na tano mwezi wa nane ukilinganisha na mwezi wa saba", hapo daktari wa data anaweza kupima na kutoa dawa sahihi!',
+      'Hebu tufanye nguzo hii ya kwanza iwe nyepesi kama maji! Fikiria unaenda hospitalini kumuona daktari, halafu unamwambia tu: "Daktari, naumwa mwili mzima!" Je, daktari anaweza kukuandikia sindano au vidonge hapo hapo? Hawezi! Lazima alichuje tatizo lako hatua kwa hatua: homa ilianza lini? Inauma kichwani au tumboni? Joto limefika nyuzi ngapi? Ndivyo funeli yetu ya ubaoni inavyofanya kazi kwa Data Analyst! Bosi wako akija ofisini na kusema "Mauzo yetu mabaya sana miezi hii!", hayo ni malalamiko mapana yasiyopimika. Lakini ukigeuza na kusema: "Je, wastani wa mauzo ya vinywaji katika tawi la Mwanza ulishuka kwa kiasi gani kati ya mwezi wa sita na mwezi wa nane, na je tuongeze matangazo au tupunguze bei?" — hapo tayari una kipimo, una mahali, una muda, na una uamuzi wa kuchukua baada ya kupata jibu! Pia kumbuka: kabla ya kupiga hesabu, andika fasili moja ya kila neno — mfano "mteja hai" ni yule aliyenunua ndani ya siku thelathini zilizopita, si mtu aliyefungua akaunti miaka miwili iliyopita akanyamaza!',
     simpleAnalogyTitle: 'Daktari Haandiki Dawa Bila Vipimo',
     simpleAnalogyPoints: [
       'Malalamiko ("Mauzo mabaya") hayapimiki.',
@@ -311,28 +354,40 @@ export const LESSON_SLIDES: LessonSlide[] = [
         endPct: 26,
         targetId: 'funnel-1',
         label: 'Ngazi 1 · Tatizo la Biashara',
-        hint: 'Kauli pana isiyopimika moja kwa moja'
+        hint: 'Kauli pana isiyopimika moja kwa moja',
+        audio: 'audio/cues/nguzo-1-0.mp3',
+        speech:
+          'Tunaanza kuchambua nguzo zetu saba kwa undani. Nguzo ya kwanza ni Kuuliza Swali Sahihi, yaani Problem Framing. Tazama ngazi ya kwanza juu ya funeli yetu ya ubaoni: Tatizo la Biashara. Mara nyingi mkurugenzi au mteja atakufuata na kauli kubwa isiyo na mipaka, kwa mfano: "Mauzo yanashuka na hatujui kwa nini!" Hili bado si swali la data — ni tatizo la jumla ambalo huwezi kuliandikia formula wala SQL query moja kwa moja.'
       },
       {
         startPct: 26,
         endPct: 52,
         targetId: 'funnel-2',
         label: 'Ngazi 2 · Swali la Data (SMART)',
-        hint: 'Swali mahususi lenye kulinganisha na muda kamili'
+        hint: 'Swali mahususi lenye kulinganisha na muda kamili',
+        audio: 'audio/cues/nguzo-1-1.mp3',
+        speech:
+          'Sasa unashuka ngazi ya pili ya funeli na kulibadilisha lile tatizo kuwa Swali la Data lenye kanuni ya SMART — Specific, Measurable, Achievable, Relevant, na Time-bound. Kwa mfano unauliza: "Je, wastani wa mauzo ya kila wiki katika Mkoa wa Dodoma ulishuka kwa kiasi gani kati ya robo ya pili na robo ya tatu ya mwaka?" Angalia tofauti: sasa kuna eneo maalum, kipimo maalum, na muda kamili wa kulinganisha!'
       },
       {
         startPct: 52,
-        endPct: 75,
+        endPct: 76,
         targetId: 'funnel-3',
-        label: 'Ngazi 3 · Metric na Data',
-        hint: 'Kufafanua kipimo halisi na jedwali husika'
+        label: 'Ngazi 3 · Metric & KPI Dictionary',
+        hint: 'Kufafanua kipimo halisi na jedwali husika',
+        audio: 'audio/cues/nguzo-1-2.mp3',
+        speech:
+          'Kwenye ngazi ya tatu ya funeli unafafanua Metric na chanzo cha data. Kipimo chetu ni mauzo ya wiki kwa Shilingi za Kitanzania kutoka kwenye jedwali rasmi la mauzo. Pia unatengeneza KPI Dictionary yaani maana moja isiyokanganya: je, mauzo yanajumuisha VAT na marejesho au la? Na je, "mteja hai" maana yake nini? Hapa unazuia mabishano ofisini!'
       },
       {
-        startPct: 75,
+        startPct: 76,
         endPct: 100,
         targetId: 'funnel-4',
         label: 'Ngazi 4 · Uamuzi wa Hatua',
-        hint: 'Kila uchambuzi lazima uongoze maamuzi ya kweli'
+        hint: 'Kila uchambuzi lazima uongoze maamuzi ya kweli',
+        audio: 'audio/cues/nguzo-1-3.mp3',
+        speech:
+          'Na chini kabisa kwenye ncha ya funeli yetu kuna ngazi ya nne, nayo ndiyo lengo kuu: Uamuzi wa kuchukua hatua! Jiulize: "Tukishapata jibu, je tuongeze matangazo Mkoa wa Dodoma au tubadilishe bei?" Kama swali halina uamuzi wowote unaotegemea jibu lake, usipoteze muda kulichambua — na kamwe usibadilishe swali baada ya kuona matokeo!'
       }
     ]
   },
@@ -347,12 +402,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'teal',
     audioMain: 'audio/slide-05-main.mp3',
     audioSimple: 'audio/slide-05-simple.mp3',
-    midCheckpointPct: 58,
-    midCheckQuestion: 'Umeelewa eneo la 95% na mikia ya p-value kwenye mchoro? Je, tuingie kwenye Effect Size na Jaribio la Bilionea?',
-    mainSpeech:
-      'Karibu kwenye nguzo ya pili, somo linalonivutia sana kama mwanafunzi wa Mathematics and Statistics pale UDOM: Fikra za Takwimu! Watu wengi wanaogopa takwimu kwa sababu wanadhani ni kukariri fomula ngumu. Hapana! Takwimu ni chombo cha kujibu swali moja kuu: Je, tofauti ninayoiona kwenye data yangu ni ya kweli, au imetokea tu kwa bahati mbaya? Angalia mkunjo huu wa Normal Distribution ubaoni. Katikati kabisa kuna eneo jeupe lenye asilimia tisini na tano ya matokeo ya kawaida ikiwa dhana ya awali, yaani Null Hypothesis H-zero, ni kweli — kwamba hakuna tofauti. Sasa tazama mikia miwili myekundu pembeni, zaidi ya alama ya plus au minus moja nukta tisa sita. Kila mkia una asilimia mbili nukta tano. Matokeo yako yakianguka mbali kwenye mkia mwekundu, kama nukta yetu ya zed sawa na mbili nukta nne, maana yake p-value ni ndogo chini ya sifuri nukta sifuri tano! Hii inatuambia kuwa ingekuwa nadra sana kupata matokeo haya kama H-zero ingekuwa kweli, hivyo tunakataa H-zero. Lakini tahadhari kubwa: p-value ndogo haimaanishi athari ni kubwa! Ukiwa na sampuli kubwa sana, tofauti ndogo ya shilingi mia moja inaweza kutoa p ndogo. Ndiyo maana lazima uripoti Effect Size ili kuonyesha ukubwa wa tofauti, pamoja na Confidence Interval. Pia chini kwenye kisanduku cha majaribio, jaribu kuongeza outlier mmoja mkubwa uone jinsi Mean inavyovutwa juu huku Median ikibaki imara!',
+    mainSpeech: '',
     simpleSpeech:
-      'Tulia rafiki yangu, tuielewe p-value kwa mchezo wa sarafu ya shilingi mia tano! Fikiria rafiki yako anakwambia sarafu yake ni ya haki. Unairusha mara kumi; ikija kichwa mara tano au sita, huo ni ule mlima wa katikati wa kawaida — huna shaka. Lakini fikiria ukiirusha mara kumi na zote kumi zikaja kichwa! Hilo ni tukio nadra sana liko kule kwenye mkia mwekundu. Utashuku kuwa hii sarafu ina hila! Ndivyo p-value inavyofanya kazi: inapima kama matokeo uliyoyaona ni ya kawaida au ni nadra sana kutokea kwa bahati. Na kuhusu Mean na Median: ukikaa na watu wanne wenye mshahara wa laki tano kila mmoja, halafu akaingia bilionea mmoja mwenye bilioni moja, wastani wa Mean utasema kila mtu ana milioni mia mbili — huo ni uongo! Median ndiyo inayobaki katikati na kusema ukweli.',
+      'Tulia kabisa rafiki yangu, usitishwe na maneno ya Kiingereza kama p-value au Confidence Interval! Tuielewe p-value kwa mchezo rahisi wa sarafu ya shilingi mia tano. Fikiria rafiki yako anakwambia sarafu yake ni ya haki kabisa, haina ujanja. Unachukua ile sarafu na kuirusha hewani mara kumi. Ikija kichwa mara tano au sita, huo ni ule mlima wa katikati wa kawaida — huna sababu yoyote ya kumshuku rafiki yako. Lakini fikiria ukiirusha mara kumi na zote kumi zikaja kichwa mfululizo! Hilo ni tukio nadra sana — liko mbali kule kwenye mkia mwekundu wa picha yetu! Ubongo wako utakuambia papo hapo: "Hii sarafu ina hila, si bahati tu!" Hivyo ndivyo p-value inavyofanya kazi: inapima kama matokeo uliyoyaona ni ya kawaida au ni nadra sana kutokea kwa bahati pekee. Na kuhusu Mean dhidi ya Median, fikiria mko watu wanne mnakunywa chai na kila mmoja ana mshahara wa laki tano kwa mwezi. Ghafla akaingia bilionea mmoja mwenye mshahara wa shilingi milioni hamsini! Ukiuliza Mean, yaani wastani wa kawaida, itasema kila mtu mezani ana mshahara wa zaidi ya milioni nane — huo ni uongo mkubwa! Lakini Median, inayopanga namba na kuchukua ya katikati, itasema laki tano na nusu — ukweli mtupu!',
     simpleAnalogyTitle: 'Sarafu ya Haki & Bilionea Kwenye Kikundi',
     simpleAnalogyPoints: [
       'p-value ndogo (< 0.05) = matokeo ni nadra kutokea kwa bahati pekee.',
@@ -374,31 +426,43 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 30,
+        endPct: 28,
         targetId: 'stats-center',
-        label: '95% ya Kawaida (H₀ ni Kweli)',
-        hint: 'Matokeo yanayotokea kwa bahati ya kawaida bila tofauti halisi'
+        label: '1. Eneo la Kati (95% · H₀ ni Kweli)',
+        hint: 'Matokeo yanayotokea kwa bahati ya kawaida bila tofauti halisi',
+        audio: 'audio/cues/nguzo-2-0.mp3',
+        speech:
+          'Karibu kwenye nguzo ya pili, somo linalonivutia sana kama mwanafunzi wa Mathematics and Statistics pale UDOM: Fikra za Takwimu! Takwimu si kukariri fomula ngumu; ni chombo cha kujibu swali moja kuu: Je, tofauti ninayoiona kwenye data yangu ni ya kweli, au imetokea tu kwa bahati mbaya? Angalia eneo la kati la mkunjo huu wa Normal Distribution ubaoni. Katikati kabisa kuna asilimia tisini na tano ya matokeo ya kawaida ikiwa dhana ya awali — Null Hypothesis H-zero — ni kweli, kwamba hakuna tofauti yoyote.'
       },
       {
-        startPct: 30,
-        endPct: 60,
+        startPct: 28,
+        endPct: 58,
         targetId: 'stats-tails',
-        label: 'Mikia ya p-value (< 0.05)',
-        hint: 'Matokeo nadra yanayotupa ushahidi wa kukataa H₀'
+        label: '2. Mikia ya p-value (< 0.05)',
+        hint: 'Matokeo nadra yanayotupa ushahidi wa kukataa H₀',
+        audio: 'audio/cues/nguzo-2-1.mp3',
+        speech:
+          'Sasa tazama mikia miwili myekundu pembeni mwa mkunjo, zaidi ya alama ya plus au minus moja nukta tisa sita, ambapo kila mkia una asilimia mbili nukta tano. Matokeo yako yakianguka mbali kwenye mkia mwekundu — kama nukta yetu ya zed sawa na mbili nukta nne — maana yake p-value ni ndogo chini ya sifuri nukta sifuri tano! Hii inatuambia kuwa ingekuwa nadra sana kupata matokeo haya kama H-zero ingekuwa kweli, hivyo tuna ushahidi wa kukataa H-zero. Lakini tahadhari na p-hacking: usifanye tests ishirini ukachagua ile moja iliyoanguka chini ya sifuri nukta sifuri tano!'
       },
       {
-        startPct: 60,
-        endPct: 82,
+        startPct: 58,
+        endPct: 80,
         targetId: 'stats-effect',
-        label: 'Effect Size & Confidence Interval',
-        hint: 'Ukubwa halisi wa athari na wigo wa uhakika'
+        label: '3. Effect Size & 95% Confidence Interval',
+        hint: 'Ukubwa halisi wa athari na wigo wa uhakika',
+        audio: 'audio/cues/nguzo-2-2.mp3',
+        speech:
+          'Hapa kwenye kisanduku cha buluu kuna kanuni muhimu inayowashinda wachambuzi wengi: p-value ndogo haimaanishi athari ni kubwa! Ukiwa na sampuli kubwa sana ya watu laki moja, tofauti ndogo ya shilingi hamsini inaweza kutoa p ndogo sana. Ndiyo maana lazima uripoti Effect Size kama Cohen d kuonyesha ukubwa wa faida au tofauti kivitendo, pamoja na wigo wa uhakika yaani 95% Confidence Interval.'
       },
       {
-        startPct: 82,
+        startPct: 80,
         endPct: 100,
         targetId: 'stats-sandbox',
         label: 'Jaribio Hai: Mean vs Median',
-        hint: 'Angalia outlier anavyovuta Mean huku Median ikibaki imara'
+        hint: 'Angalia outlier anavyovuta Mean huku Median ikibaki imara',
+        audio: 'audio/cues/nguzo-2-3.mp3',
+        speech:
+          'Na sasa tazama hapa chini kwenye Jaribio Hai la Mean na Median! Jaribu kubofya kitufe chekundu cha Ongeza Bilionea wa Shilingi Milioni Hamsini uone kitakachotokea: Mean itaruka ghafla juu na kutoa taswira ya uongo kuhusu mishahara ya wafanyakazi wa kawaida, wakati Median itabaki imara katikati na kusema ukweli! Daima kagua histogram au boxplot kabla ya kuchagua wastani gani utumie.'
       }
     ]
   },
@@ -413,12 +477,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'teal',
     audioMain: 'audio/slide-06-main.mp3',
     audioSimple: 'audio/slide-06-simple.mp3',
-    midCheckpointPct: 50,
-    midCheckQuestion: 'Umepata tofauti kati ya Nominal na Ordinal? Je, tuendelee na Interval, Ratio na ubora wa data?',
-    mainSpeech:
-      'Sasa tuangalie nguzo ya tatu: Kuelewa Data, yaani Data Literacy. Hapa ndipo wachambuzi wengi hufanya makosa ya aibu kwa kutumia fomula ya hisabati kwenye data isiyoruhusu hesabu hiyo! Tazama ngazi nne za variables zilizopanda kutoka kushoto kwenda kulia. Ngazi ya kwanza ni Nominal: haya ni majina au makundi yasiyo na mpangilio, kama Mkoa wa Dodoma, Mwanza, Arusha, au Jinsia. Hapa unaruhusiwa kuhesabu tu na kupata Mode au kutumia Chi-square; huwezi kusema Dodoma jumlisha Mwanza ugawanye kwa mbili! Ngazi ya pili ni Ordinal: kuna mpangilio wa daraja, kama Kiwango cha Elimu au maoni ya Likert kutoka moja hadi tano. Hapa unaweza kupanga na kupata Median, na kutumia Mann-Whitney au Spearman. Ngazi ya tatu ni Interval: pengo kati ya namba ni sawa lakini hakuna sifuri halisi ya kutokuwepo kitu, kama joto la nyuzi joto Celsius. Hapa unaruhusiwa kutoa na kupata Mean na SD. Ngazi ya nne ya juu kabisa ni Ratio: ina sifuri halisi, kama kipato kwa shilingi, umri, au uzito. Sifuri inamaanisha hakuna kabisa, hivyo unaweza kugawanya na kusema huyu ana kipato mara mbili ya yule! Zaidi ya hayo, jifunze kutengeneza Data Dictionary ya kila column, chunguza aina tatu za data zilizopotea — MCAR, MAR na MNAR — na usiwahi kufuta outlier kabla hujachunguza kama ni kosa la kuandika au ukweli wa biashara.',
+    mainSpeech: '',
     simpleSpeech:
-      'Hapa fikiria namba za jezi za wachezaji wa mpira wa miguu uwanjani! Mchezaji mmoja amevaa namba kumi, na mwingine amevaa namba tano. Je, unaweza kusema mchezaji namba kumi ana thamani mara mbili ya namba tano? Hapana, hiyo ni Nominal — ni lebo tu! Lakini tukipima idadi ya magoli waliyofunga msimu huu, magoli kumi ni mara mbili ya magoli matano, na magoli sifuri maana yake hajafunga goli hata moja — hiyo ndiyo Ratio! Ukijua daraja la data yako, huwezi kuchagua hesabu mbaya kamwe.',
+      'Hapa fikiria namba za jezi za wachezaji wa mpira wa miguu uwanjani! Mchezaji mmoja amevaa jezi namba kumi mgongoni, na mwingine amevaa jezi namba tano. Je, unaweza kusema mchezaji namba kumi ana thamani mara mbili ya namba tano, au ukijumlisha namba zao ukagawanya kwa mbili unapata namba saba na nusu? Hapana! Namba ya jezi ni lebo au jina tu — hiyo tunaita Nominal! Sasa fikiria mshindi wa kwanza, wa pili na wa tatu wa mbio: hapo kuna mpangilio wa ubora, hiyo ni Ordinal, lakini pengo kati ya wa kwanza na wa pili linaweza kuwa sekunde moja tu wakati wa tatu yuko mbali kwa dakika moja. Kisha joto la nyuzi joto Celsius ni Interval: pengo kati ya nyuzi ishirini na thelathini ni sawa, lakini sifuri haimaanishi joto limeisha kabisa! Mwisho, tukipima idadi ya magoli au pesa mfukoni, magoli kumi ni mara mbili ya magoli matano, na sifuri maana yake hakuna goli hata moja — hiyo ndiyo Ratio! Ukijua daraja la data yako, huwezi kufanya hesabu za aibu kamwe.',
     simpleAnalogyTitle: 'Namba ya Jezi vs Idadi ya Magoli',
     simpleAnalogyPoints: [
       'Nominal (Namba ya jezi, Mkoa): Ni jina tu, hesabu pekee ni kuhesabu idadi.',
@@ -431,31 +492,43 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 28,
+        endPct: 26,
         targetId: 'scale-nominal',
         label: '1. Nominal (Majina / Makundi)',
-        hint: 'Kuhesabu, Mode na Chi-square pekee'
+        hint: 'Kuhesabu, Mode na Chi-square pekee',
+        audio: 'audio/cues/nguzo-3-0.mp3',
+        speech:
+          'Sasa tuangalie nguzo ya tatu: Kuelewa Data, yaani Data Literacy. Aina ya variable ndiyo inayoamua hesabu na test unazoruhusiwa kutumia! Tazama ngazi ya kwanza kwenye mchoro wetu, Nominal. Haya ni majina au makundi yasiyo na mpangilio wowote, kama Mkoa wa Dodoma, Mwanza, Arusha, au Jinsia. Hapa unaruhusiwa kuhesabu idadi tu, kupata Mode, na kutumia Chi-square au Fisher; kamwe huwezi kupiga wastani wa mikoa!'
       },
       {
-        startPct: 28,
+        startPct: 26,
         endPct: 50,
         targetId: 'scale-ordinal',
         label: '2. Ordinal (Mpangilio / Daraja)',
-        hint: 'Median, Mann-Whitney na Spearman'
+        hint: 'Median, Mann-Whitney na Spearman',
+        audio: 'audio/cues/nguzo-3-1.mp3',
+        speech:
+          'Ngazi ya pili juu yake ni Ordinal. Hapa data ina mpangilio wa daraja au ngazi, kama Kiwango cha Elimu au maoni ya wateja kutoka moja hadi tano kwenye fomu ya Likert. Unaweza kupanga na kupata Median, na kwa tests unatumia Mann-Whitney au Spearman — lakini uwe mwangalifu kupiga Mean ya kawaida kwa sababu umbali kati ya daraja moja na jingine si lazima uwe sawa.'
       },
       {
         startPct: 50,
-        endPct: 72,
+        endPct: 74,
         targetId: 'scale-interval',
         label: '3. Interval (Pengo Sawa)',
-        hint: 'Mean, SD, t-test na ANOVA (hakuna zero halisi)'
+        hint: 'Mean, SD, t-test na ANOVA (hakuna zero halisi)',
+        audio: 'audio/cues/nguzo-3-2.mp3',
+        speech:
+          'Ngazi ya tatu ni Interval. Hapa pengo kati ya namba mbili zilizofuatana ni sawa kabisa, kama joto la nyuzi joto Celsius au alama za mtihani. Unaweza kujumlisha, kutoa, kupiga Mean na Standard Deviation, na kutumia t-test au ANOVA. Lakini kwa kuwa sifuri si sifuri halisi ya kutokuwepo kitu, huwezi kusema nyuzi ishirini ni joto mara mbili ya nyuzi kumi!'
       },
       {
-        startPct: 72,
+        startPct: 74,
         endPct: 100,
         targetId: 'scale-ratio',
-        label: '4. Ratio & Ubora wa Data',
-        hint: 'Zero halisi, uwiano, Data Dictionary na Missingness'
+        label: '4. Ratio, Missing Data & Sampling Bias',
+        hint: 'Zero halisi, Data Dictionary, MCAR/MAR/MNAR na Bias',
+        audio: 'audio/cues/nguzo-3-3.mp3',
+        speech:
+          'Ngazi ya nne ya juu kabisa ni Ratio: ina sifuri halisi kama kipato kwa shilingi, umri, au mauzo — sifuri inamaanisha hakuna kabisa, hivyo hesabu zote zinaruhusiwa! Pia tazama visanduku vitatu vya chini: jenga tabia ya kuandika Data Dictionary ya kila safu, chunguza kama data zilizopotea ni MCAR, MAR au MNAR, na jihadhari na Selection Bias na Survivorship Bias — usijudge soko zima kwa kuwauliza wateja wachache tu waliojitokeza dukani!'
       }
     ]
   },
@@ -470,12 +543,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'blue',
     audioMain: 'audio/slide-07-main.mp3',
     audioSimple: 'audio/slide-07-simple.mp3',
-    midCheckpointPct: 45,
-    midCheckQuestion: 'Umeona chati gani inatumika kulinganisha makundi na mwenendo wa muda? Je, tuendelee na Scatter, Histogram na Chati Bora?',
-    mainSpeech:
-      'Tunafika kwenye nguzo ya nne: Kuona na Kuchora, yaani Data Visualization. Kosa la wanaoanza ni kuchora chati ya rangi za upinde wa mvua au pie chart yenye vipande ishirini vya 3D ili mradi tu ionekane ya kupendeza! Chati bora ni ile inayojibu swali moja ndani ya sekunde tatu. Angalia kadi nne ubaoni. Kwanza, ukijiuliza "Kipi ni kikubwa zaidi kati ya makundi?", tumia Bar Chart iliyopangwa kutoka kubwa kwenda ndogo, na hakikisha axis yake inaanza kwenye sifuri ili usidanganye macho. Pili, ukijiuliza "Hali imebadilikaje kwa muda?", tumia Line Chart na weka alama ya namba kwenye nukta muhimu. Tatu, ukijiuliza "Je, vitu viwili vya namba vinahusiana?", kama gharama za matangazo na mauzo, tumia Scatter Plot pamoja na trend line. Nne, ukijiuliza "Data zangu zimetawanyikaje?", tumia Histogram au Boxplot. Sasa angalia chini uone mfano wa Data With Baraa: upande wa kushoto kuna chati mbaya yenye kelele, mstari uliokatwa katikati ya axis, na rangi nyingi zisizo na maana. Upande wa kulia kuna chati bora yenye kichwa kinachosema matokeo moja kwa moja — "Mauzo ya Mwanza yalishuka 18% baada ya Machi" — ikiwa na rangi moja kuu ya kuvuta jicho kwenye ujumbe!',
+    mainSpeech: '',
     simpleSpeech:
-      'Fikiria chati kama ishara ya barabarani! Unapoendesha gari huna muda wa kusoma gazeti lililoandikwa kwenye bango la barabarani; unahitaji alama moja safi inayokwambia "Kona Kali" au "Simama". Hivyo ndivyo chati inavyopaswa kuwa: kulinganisha bidhaa tumia Bar Chart; kuonyesha miezi tumia Line Chart; kuonyesha uhusiano wa vitu viwili tumia Scatter Plot; kuonyesha mtawanyiko tumia Histogram. Na kichwa cha chati kisiandike tu "Chati ya Mauzo", kiandike matokeo yenyewe kama "Mahindi yaliongoza kwa mauzo ya TZS Milioni 45".',
+      'Fikiria chati kama bango au alama ya barabarani! Unapoendesha gari kwa mwendo wa kawaida huna muda wa kusoma gazeti lililoandikwa kwenye bango; unahitaji picha moja safi inayokwambia papo hapo: "Kona Kali Mbele" au "Kivuko cha Watoto"! Hivyo ndivyo chati nzuri inavyopaswa kuwa kwa bosi wako. Ukijiuliza kipi ni kikubwa kati ya mikoa, chora Bar Chart iliyopangwa kutoka kubwa kwenda ndogo. Ukijiuliza mambo yamebadilikaje miezi sita iliyopita, chora Line Chart. Ukijiuliza kama gharama za matangazo zinahusiana na mauzo, chora Scatter Plot. Na ukijiuliza namba zimetawanyikaje, chora Histogram au Boxplot. Epuka kabisa pie chart yenye vipande vingi vya rangi za upinde wa mvua, na kichwa cha chati kisiandike maneno matupu kama "Chati ya Mauzo" — kiandike matokeo yenyewe kama "Mauzo ya Mwanza yalishuka asilimia kumi na nane baada ya Machi"!',
     simpleAnalogyTitle: 'Chati Kama Bango la Barabarani',
     simpleAnalogyPoints: [
       'Swali: Kipi kikubwa? → Bar chart iliyopangwa (ianze sifuri!).',
@@ -488,31 +558,43 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 26,
+        endPct: 24,
         targetId: 'viz-bar',
         label: 'Bar Chart · Linganisha Makundi',
-        hint: 'Panga kuanzia kubwa kwenda ndogo na anza na sifuri'
+        hint: 'Panga kuanzia kubwa kwenda ndogo na anza na sifuri',
+        audio: 'audio/cues/nguzo-4-0.mp3',
+        speech:
+          'Tunafika kwenye nguzo ya nne: Kuona na Kuchora, yaani Data Visualization. Chati bora inaanza na swali la mtazamaji, si na chati unayoipenda! Angalia kadi ya kwanza: ukijiuliza "Kipi ni kikubwa zaidi kati ya makundi?", tumia Bar Chart iliyopangwa kutoka kubwa kwenda ndogo, na hakikisha axis yake inaanza kwenye sifuri ili usidanganye macho ya msomaji.'
       },
       {
-        startPct: 26,
-        endPct: 45,
+        startPct: 24,
+        endPct: 46,
         targetId: 'viz-line',
         label: 'Line Chart · Mwenendo wa Muda',
-        hint: 'Inaonyesha kupanda na kushuka kwa wiki, miezi au miaka'
+        hint: 'Inaonyesha kupanda na kushuka kwa wiki, miezi au miaka',
+        audio: 'audio/cues/nguzo-4-1.mp3',
+        speech:
+          'Kadi ya pili inajibu swali la muda: "Hali imebadilikaje kwa wiki, miezi au miaka?" Hapa tumia Line Chart! Weka nukta na namba kwenye mwanzo na mwisho wa mstari ili jicho lione mara moja kama mwenendo unapanda au unashuka.'
       },
       {
-        startPct: 45,
-        endPct: 68,
+        startPct: 46,
+        endPct: 72,
         targetId: 'viz-scatter-hist',
-        label: 'Scatter & Histogram',
-        hint: 'Uhusiano wa numeric mbili na mtawanyiko wa data'
+        label: 'Scatter Plot & Histogram',
+        hint: 'Uhusiano wa numeric mbili na mtawanyiko wa data',
+        audio: 'audio/cues/nguzo-4-2.mp3',
+        speech:
+          'Kadi mbili zinazofuata zinaonyesha uhusiano na mtawanyiko. Ukijiuliza "Je, vitu viwili vya namba vinahusiana?", kama gharama za matangazo na kiasi cha mauzo, tumia Scatter Plot pamoja na trend line. Na ukijiuliza "Data zangu zimetawanyikaje?", kama umri wa wateja au mishahara, tumia Histogram au Boxplot kuona uwingi na outliers.'
       },
       {
-        startPct: 68,
+        startPct: 72,
         endPct: 100,
         targetId: 'viz-makeover',
-        label: 'Chati Mbaya vs Chati Bora',
-        hint: 'Kichwa kiseme matokeo na ondoa kelele zisizo za lazima'
+        label: 'Chati Mbaya vs Chati Bora (Baraa Standard)',
+        hint: 'Kichwa kiseme matokeo na ondoa kelele zisizo za lazima',
+        audio: 'audio/cues/nguzo-4-3.mp3',
+        speech:
+          'Na hapa chini kuna siri ya Data With Baraa: Chati Mbaya dhidi ya Chati Bora! Epuka pie chart yenye vipande kumi na mbili, epuka chati za 3D, epuka kukata axis isianze sifuri, na epuka rangi za upinde wa mvua. Badala yake, andika kichwa kinachosema matokeo moja kwa moja — kama "Mauzo ya Mwanza yalishuka asilimia kumi na nane baada ya Machi" — tumia rangi moja ya kuvuta jicho kwenye ujumbe mkuu, na rangi salama kwa wasioona rangi!'
       }
     ]
   },
@@ -527,12 +609,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'gold',
     audioMain: 'audio/slide-08-main.mp3',
     audioSimple: 'audio/slide-08-simple.mp3',
-    midCheckpointPct: 42,
-    midCheckQuestion: 'Tumemaliza Mkunjo wa Hadithi (Storytelling). Je, twende kwenye Kujua Biashara na Maadili ya Kazi?',
-    mainSpeech:
-      'Sasa tunaunganisha nguzo tatu za mwisho zinazokamilisha hadhi yako kama mtaalamu wa kweli: Hadithi, Fani na Maadili. Kwanza, Nguzo ya tano ni Kusimulia Hadithi, yaani Storytelling. Tazama mkunjo wa hadithi ubaoni. Mkurugenzi ana dakika mbili tu za kusikiliza ripoti yako. Usianze kwa kuelezea mchakato wote wa kusafisha data! Anza na Executive Summary, kisha pitia hatua nne: Muktadha — tulikuwa wapi; Tatizo — nini kilibadilika; Ugunduzi — data inasema nini; na Pendekezo — tufanye nini kesho asubuhi? Pili, Nguzo ya sita ni Kujua Fani au Biashara, yaani Domain Knowledge. Namba bila muktadha wa biashara ni hatari! Kama unachambua data za hospitali, lazima ujue KPIs kama muda wa kusubiri wagonjwa. Kama ni duka la rejareja, ujue faida halisi na mzunguko wa bidhaa. Tatu, Nguzo ya saba ni Maadili na Nidhamu. Usiwahi kuhariri faili halisi la raw data! Tenganisha folda zako nne: raw kwa data halisi isiyoguswa, clean kwa data safi, code kwa script zako, na outputs kwa ripoti na chati. Andika Cleaning Log ya kila mabadiliko, ficha taarifa binafsi za wateja kama majina na namba za simu kwa anonymization, na usifiche matokeo mabaya ili kumfurahisha mtu.',
+    mainSpeech: '',
     simpleSpeech:
-      'Fikiria unampa taarifa mzazi wako au bosi wako baada ya safari. Huanzi kwa kusimulia uliamka saa ngapi na ulinunua maji wapi; unaanza na ujumbe mkuu: "Mzigo umefika salama, lakini gari la mbele lilipata pancha." Hiyo ndiyo Storytelling! Kujua Fani ni kujua mazingira ya kazi yako — huwezi kuchambua data za kilimo cha alizeti Dodoma kama hujui msimu wa mvua ni lini. Na Maadili ni uaminifu wako: weka nakala ya asili ya data mahali salama bila kuichezea, na usidanganye namba hata siku moja. Heshima yako sokoni ndiyo mtaji wako mkubwa!',
+      'Fikiria unamletea taarifa mzazi wako au bosi wako baada ya safari ya lori kutoka Dar es Salaam kuja Dodoma. Huwezi kuanza kumsimulia uliamka saa ngapi, ulikula supu wapi na ulinunua maji shilingi ngapi! Unaanza na jibu kubwa kwanza: "Mzigo umefika salama, lakini matairi ya nyuma yanahitaji kubadilishwa kabla ya safari ya kesho." Hiyo ndiyo nguzo ya tano ya Kusimulia Hadithi! Nguzo ya sita ya Kujua Biashara ni kuelewa lugha ya sekta yako — huwezi kuchambua data za kilimo cha alizeti kama hujui msimu wa mvua ni lini au gunia lina kilo ngapi. Na nguzo ya saba ya Maadili ni uaminifu wako: weka faili halisi la raw data pembeni bila kulibadilisha hata nukta moja, weka folda safi nne, linda siri za majina na namba za simu za wateja, na usidanganye namba ili kumfurahisha mtu!',
     simpleAnalogyTitle: 'Ujumbe Mkuu Kwanza & Folda 4 za Nidhamu',
     simpleAnalogyPoints: [
       'Storytelling: Muktadha → Tatizo → Ugunduzi → Pendekezo.',
@@ -547,21 +626,30 @@ export const LESSON_SLIDES: LessonSlide[] = [
         endPct: 38,
         targetId: 'story-arc',
         label: 'Nguzo 5 · Mkunjo wa Hadithi',
-        hint: 'Muktadha → Tatizo → Ugunduzi → Pendekezo'
+        hint: 'Muktadha → Tatizo → Ugunduzi → Pendekezo',
+        audio: 'audio/cues/nguzo-567-0.mp3',
+        speech:
+          'Sasa tunaunganisha nguzo tatu za mwisho zinazokamilisha hadhi yako kama mtaalamu wa kweli. Kwanza, Nguzo ya tano ni Kusimulia Hadithi, yaani Storytelling. Tazama mkunjo wa hadithi ubaoni. Mkurugenzi ana sekunde thelathini hadi dakika mbili za kusoma ripoti yako. Usianze kwa kueleza jinsi ulivyosafisha data! Anza na Executive Summary, kisha pitia hatua nne za mkunjo: kwanza Muktadha — tulikuwa wapi; pili Tatizo — nini kilibadilika; tatu Ugunduzi — data inasema nini; na nne Pendekezo — tufanye nini kesho asubuhi?'
       },
       {
         startPct: 38,
         endPct: 68,
         targetId: 'domain-kpis',
         label: 'Nguzo 6 · Kujua Fani / Biashara',
-        hint: 'KPIs za Afya, Biashara, Kilimo na Elimu'
+        hint: 'KPIs za Afya, Biashara, Kilimo na Elimu',
+        audio: 'audio/cues/nguzo-567-1.mp3',
+        speech:
+          'Pili, hapa chini kushoto tuna Nguzo ya sita: Kujua Fani au Biashara, yaani Domain Knowledge. Namba bila muktadha wa sekta ni hatari kubwa! Ukiwa kwenye biashara ya rejareja ujue Gross Margin na Stock Turnover; ukiwa hospitalini ujue muda wa kusubiri wagonjwa na Readmission Rate; ukiwa kwenye kilimo au mikopo ujue mavuno kwa ekari na Default Rate. Jifunze misamiati ishirini ya fani unayoichambua na zungumza na wataalamu wake mapema.'
       },
       {
         startPct: 68,
         endPct: 100,
         targetId: 'ethics-folders',
-        label: 'Nguzo 7 · Maadili & Folda 4',
-        hint: 'raw/ clean/ code/ outputs/, faragha na Cleaning Log'
+        label: 'Nguzo 7 · Maadili & Folda 4 za Mradi',
+        hint: 'raw/ clean/ code/ outputs/, faragha na Cleaning Log',
+        audio: 'audio/cues/nguzo-567-2.mp3',
+        speech:
+          'Na mwisho, Nguzo ya saba ni Maadili na Nidhamu ya Kazi — mtaji mkubwa wa heshima yako! Usiwahi kuhariri faili halisi la raw data. Tenganisha mradi wako katika folda nne: raw kwa data halisi isiyoguswa, clean kwa data safi, code kwa script za SQL au Python, na outputs kwa chati na ripoti. Andika Cleaning Log ya kila mabadiliko, linda faragha kwa kuficha majina na namba za simu za wateja, na usiwahi kuficha matokeo mabaya au mapungufu ya data!'
       }
     ]
   },
@@ -576,12 +664,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'teal',
     audioMain: 'audio/slide-09-main.mp3',
     audioSimple: 'audio/slide-09-simple.mp3',
-    midCheckpointPct: 45,
-    midCheckQuestion: 'Umeelewa tawi la Kulinganisha Vikundi? Je, tuendelee kwenye Uhusiano, Kutabiri na Kanuni 3 za Ukaguzi?',
-    mainSpeech:
-      'Hapa sasa tunaingia kwenye chombo cha kipekee kinachowaokoa wachambuzi wengi wasikosee takwimu: Mti wa Uamuzi wa Statistical Tests! Angalia juu kabisa ya mti wetu: swali la kwanza ni "Unataka kufanya nini?" Una njia kuu tatu. Njia ya kwanza ni Kulinganisha Vikundi. Kama una vikundi viwili vinavyojitegemea — mfano wanafunzi wa Darasa A na Darasa B — tumia Welch t-test kama data ni normal, au Mann-Whitney U kama si normal au ni ordinal. Kumbuka Welch t-test ni chaguo salama kwa sababu haihitaji variances ziwe sawa! Kama ni watu walewale kabla na baada ya mafunzo, tumia Paired t-test au Wilcoxon. Kama vikundi ni vitatu au zaidi vya namba, tumia ANOVA au Kruskal-Wallis. Kama unalinganisha counts au makundi mawili ya categorical, tumia Chi-square au Fisher exact test. Njia ya pili kuu ni kupima Uhusiano wa variables mbili za namba: tumia Pearson r kama uhusiano ni mstari mnyoofu, au Spearman rho kama kuna outliers au mpangilio. Njia ya tatu kuu ni Kutabiri outcome: outcome ikiwa namba kamili tumia Linear Regression; ikiwa Ndiyo au Hapana tumia Logistic Regression; na ikiwa ni idadi ya matukio kama idadi ya wateja kwa saa tumia Poisson Regression. Na usisahau sheria tatu za chini: kagua assumptions kwa Shapiro-Wilk na Levene, ripoti kila kitu kikamilifu pamoja na Effect Size na 95% Confidence Interval, na kama unafanya tests nyingi rekebisha na Holm au Bonferroni!',
+    mainSpeech: '',
     simpleSpeech:
-      'Usihofu kabisa kuona majina mengi ya Kiingereza kama Welch, Mann-Whitney au Chi-square! Chukua kama unavyoenda dukani kununua viatu: kwanza unauliza, ni viatu vya michezo, vya ofisini, au vya mvua? Ndivyo mti huu unavyofanya! Kwanza uliza: je, nalinganisha vikundi (mfano duka la Dodoma na duka la Arusha), au natafuta uhusiano (mfano joto na mauzo ya soda), au natabiri kesho? Ukishaona njia yako, unaangalia idadi ya vikundi na kama data ni ya kawaida. Jaribu kubofya vitufe vya Mshauri wa Test kwenye ubao huu kuona anavyokuchagulia test moja kwa moja!',
+      'Usiogope kabisa kuona majina mengi ya Kiingereza kama Welch, Mann-Whitney, Kruskal-Wallis au Chi-square! Chukua mti huu kama unavyoenda dukani kununua viatu: kwanza muuzaji anakuuliza, "Unataka viatu vya michezo, vya ofisini, au vya mvua?" Ndivyo mti wetu unavyoanzia juu! Uliza kwanza: je, nalinganisha vikundi (mfano mauzo ya Dodoma dhidi ya Arusha), au natafuta uhusiano wa vitu viwili (mfano joto na mauzo ya soda), au natabiri namba ya kesho? Ukishachagua njia yako moja kati ya hizo tatu, unaangalia kama vikundi ni viwili au vitatu au zaidi, na kama data yako ina umbo la kawaida la kengele au ina outliers. Na hapa ubaoni tumekuwekea Mchaguaji wa Test unaojibu papo hapo ukiubofya — jaribu kubofya vitufe vyake uone jinsi unavyokupatia test sahihi bila kubahatisha!',
     simpleAnalogyTitle: 'Maswali 3 Yanayoongoza Mti Mzima',
     simpleAnalogyPoints: [
       '1. Lengo: Linganisha vikundi? Pima uhusiano? Au Tabiri?',
@@ -593,31 +678,43 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 42,
+        endPct: 38,
         targetId: 'tree-compare',
         label: 'Tawi 1 · Kulinganisha Vikundi',
-        hint: 'Welch t-test, Paired, ANOVA, Kruskal-Wallis & Chi-square'
+        hint: 'Welch t-test, Paired, ANOVA, Kruskal-Wallis & Chi-square',
+        audio: 'audio/cues/mti-0.mp3',
+        speech:
+          'Hapa sasa tunaingia kwenye chombo kinachowaokoa wachambuzi wengi wasikosee takwimu: Mti wa Uamuzi wa Statistical Tests! Angalia juu kabisa ya mchoro wetu, swali ni "Unataka kufanya nini?" Tawi la kwanza kushoto ni Kulinganisha Vikundi. Kama una vikundi viwili vinavyojitegemea — mfano wanafunzi wa Darasa A na Darasa B — tumia Welch t-test kama data ni normal, au Mann-Whitney U kama si normal au ni ordinal. Kumbuka Welch ni chaguo-msingi salama kwa sababu haihitaji variances ziwe sawa! Kama ni watu walewale kabla na baada ya mafunzo, tumia Paired t-test au Wilcoxon. Kama vikundi ni vitatu au zaidi vya namba, tumia ANOVA au Kruskal-Wallis; na kwa makundi ya categorical tumia Chi-square au Fisher.'
       },
       {
-        startPct: 42,
-        endPct: 65,
+        startPct: 38,
+        endPct: 62,
         targetId: 'tree-relation',
         label: 'Tawi 2 · Uhusiano wa Variables 2',
-        hint: 'Pearson r (linear) vs Spearman ρ (rank/outliers)'
+        hint: 'Pearson r (linear) vs Spearman ρ (rank/outliers)',
+        audio: 'audio/cues/mti-1.mp3',
+        speech:
+          'Tawi la pili katikati ni kupima Uhusiano wa variables mbili za namba. Kama uhusiano wao ni mstari mnyoofu na data haina outliers wakali, tumia Pearson r — lakini daima chora Scatter Plot kwanza uone kwa macho! Kama data ina mpangilio yaani ordinal au kuna outliers, tumia Spearman rho au Kendall tau.'
       },
       {
-        startPct: 65,
-        endPct: 84,
+        startPct: 62,
+        endPct: 82,
         targetId: 'tree-predict',
         label: 'Tawi 3 · Kutabiri Outcome',
-        hint: 'Linear, Logistic (Yes/No) na Poisson (Counts)'
+        hint: 'Linear, Logistic (Yes/No) na Poisson (Counts)',
+        audio: 'audio/cues/mti-2.mp3',
+        speech:
+          'Tawi la tatu kulia ni Kutabiri outcome! Angalia aina ya kitu unachotaka kutabiri: kama outcome ni namba endelevu kama mauzo kwa shilingi, tumia Linear Regression; kama jibu ni Ndiyo au Hapana kama mteja ataondoka au la, tumia Logistic Regression; na kama unatabiri idadi ya matukio kama idadi ya wateja wanaoingia kwa saa, tumia Poisson au Negative Binomial Regression.'
       },
       {
-        startPct: 84,
+        startPct: 82,
         endPct: 100,
         targetId: 'tree-rules',
         label: 'Kanuni 3 za Ukaguzi',
-        hint: 'Assumptions, Ripoti Kamili (df, p, d, CI) na Multiple Tests'
+        hint: 'Assumptions, Ripoti Kamili (df, p, d, CI) na Multiple Tests',
+        audio: 'audio/cues/mti-3.mp3',
+        speech:
+          'Na chini kabisa ya mti wetu kuna Kanuni Tatu zisizosahaulika kabla ya kutoa ripoti: kwanza kagua assumptions kwa Shapiro-Wilk au Q-Q plot na Levene test; pili ripoti kila kitu kikamilifu — taja statistic, degrees of freedom, p-value, Effect Size, 95% Confidence Interval na ukubwa wa sampuli n; na tatu ukifanya tests nyingi kwa wakati mmoja rekebisha na Holm au Bonferroni, na fanya Post-hoc baada ya ANOVA!'
       }
     ]
   },
@@ -632,12 +729,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'coral',
     audioMain: 'audio/slide-eda-main.mp3',
     audioSimple: 'audio/slide-eda-simple.mp3',
-    midCheckpointPct: 42,
-    midCheckQuestion: 'Umeelewa Boxplot (IQR & Outliers) kabla hatujaingia kwenye mtego wa Correlation vs Causation na A/B Testing?',
-    mainSpeech:
-      'Karibu sana kwenye somo hili muhimu sana ambalo hutofautisha mchambuzi wa kawaida na mchambuzi wa kiwango cha kimataifa: EDA, yaani Exploratory Data Analysis, mtego wa Correlation na Causation, pamoja na A/B Testing! Angalia kwanza upande wa kushoto kwenye mchoro wetu wa Boxplot na Skewness. Kabla hujakimbilia kufanya test yoyote, tazama umbo la data yako. Boxplot inakupa namba tano za dhahabu kwa mpigo: kiwango cha chini, Robo ya Kwanza Q-one, Median katikati, Robo ya Tatu Q-three, na kiwango cha juu. Umbali kati ya Q-one na Q-three ndio tunauita IQR, na namba yoyote inayovuka moja nukta tano mara IQR ndiyo inayoonekana kama nukta ya outlier! Pia angalia mwelekeo: data ikiwa na mkia mrefu upande wa kulia, kama kipato au bei za nyumba, tunaita Right Skewed, na hapo Mean huwa kubwa kuliko Median. Sasa angalia sehemu ya katikati: mtego mkubwa kabisa duniani wa kudai kuwa kitu kimoja kimesababisha kingine — Correlation is NOT Causation! Ukiangalia data za mwaka mzima utaona mauzo ya Ice Cream yanapanda wakati mmoja na matukio ya watu kuzama baharini. Je, Ice Cream inasababisha watu wazame? Hapana! Kuna kigezo cha tatu kilichojificha kinachoitwa Confounding Variable, nacho ni Joto la Kiangazi: joto likipanda, watu wananunua Ice Cream na wengi wanaenda kuogelea! Pia tahadhari na Simpson Paradox, ambapo mwenendo wa jumla unageuka kabisa ukitenganisha makundi. Na mwisho, upande wa kulia, ili kuthibitisha kuwa kitu A kimesababisha B, fanya A/B Testing ya kitaalamu: gawa wateja kwa bahati nasibu katika kundi la kawaida Control A na kundi la mabadiliko Treatment B, pima sample size mapema, angalia guardrail metrics ili usiharibu faida, na epuka kumaliza jaribio mapema kabla ya muda!',
+    mainSpeech: '',
     simpleSpeech:
-      'Hebu tuelewe somo hili kwa mifano miwili mitamu sana ya mtaani! Kwanza, Boxplot ni kama kupima urefu wa wanafunzi darasani: unawaweka kwenye mstari kuanzia mfupi hadi mrefu, unaangalia katikati kabisa ambapo wengi wamekaa — hilo ndilo sanduku la katikati — na yule mrefu sana kuliko wote aliyejitenga nje ndiye outlier! Pili, kuhusu Correlation na Causation: ukiona wakati wa msimu wa maembe malaria nayo inaongezeka sana, je maembe yanaleta malaria? Hapana! Ni msimu wa mvua — mvua ndiyo inayootesha maembe na ndiyo inayozalisha mbu wa malaria! Kama unataka kujua kweli dawa mpya au tangazo jipya linafanya kazi, tumia A/B Testing: wape nusu ya wateja tangazo la zamani, na nusu nyingine tangazo jipya kwa bahati nasibu, kisha ulinganishe matokeo!',
+      'Hebu tuelewe somo hili muhimu sana kwa mifano miwili mitamu ya maisha ya kawaida! Kwanza, Boxplot ni kama kuwapanga wanafunzi wote darasani kuanzia mfupi hadi mrefu. Kile kisanduku cha katikati kinaonyesha asilimia hamsini ya wanafunzi wa kawaida — kutoka Q1 hadi Q3 — ule mstari mwekundu katikati ni Median ya mwanafunzi wa kati kabisa, na yule mmoja mrefu kupita kiasi aliyejitenga kule mwisho ndiye outlier! Pili, kuhusu mtego wa Correlation siyo Causation: fikiria wakati wa msimu wa maembe mengi sokoni unaona na wagonjwa wa malaria nao wanaongezeka sana hospitalini. Je, kula maembe ndiko kunakoleta malaria? Hapana kabisa! Kuna kigezo cha tatu kilichojificha nyuma ya pazia — nacho ni Msimu wa Mvua! Mvua ikinyesha, miti ya maembe inazaa sana, na maji yaliyosimama yanazalisha mbu wa malaria! Basi ukitaka kweli kuthibitisha kama kitu A kinasababisha B, fanya A/B Testing: gawa wateja wako nusu kwa nusu kwa bahati nasibu, nusu wape tangazo la zamani, nusu wape tangazo jipya, ulinganishe matokeo kwa haki!',
     simpleAnalogyTitle: 'Msimu wa Maembe & Malaria (Confounder) + A/B Testing',
     simpleAnalogyPoints: [
       'Boxplot & IQR: Inaonyesha katikati ya data, mtawanyiko (Q1–Q3) na outliers kwa picha moja.',
@@ -659,24 +753,33 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 42,
+        endPct: 36,
         targetId: 'eda-boxplot',
-        label: 'EDA · Boxplot & Skewness',
-        hint: 'Q1, Median, Q3, IQR na sheria ya 1.5×IQR'
+        label: '1. EDA · Boxplot & Skewness (IQR)',
+        hint: 'Q1, Median, Q3, IQR na sheria ya 1.5×IQR',
+        audio: 'audio/cues/eda-0.mp3',
+        speech:
+          'Karibu sana kwenye somo la kumi, linalotofautisha mchambuzi wa kawaida na mtaalamu wa kiwango cha kimataifa! Angalia kwanza upande wa kushoto kwenye mchoro wetu wa EDA, Boxplot na Skewness. Kabla hujafanya test yoyote, kagua umbo la data yako. Boxplot inakuonyesha namba tano kwa mpigo: kiwango cha chini Min, Robo ya Kwanza Q-one yaani asilimia ishirini na tano, Median yaani asilimia hamsini, Robo ya Tatu Q-three yaani asilimia sabini na tano, na kiwango cha juu. Umbali wa sanduku kutoka Q-one hadi Q-three ndio IQR, na namba yoyote inayovuka moja nukta tano mara IQR huonekana kama nukta nyekundu ya outlier! Pia kumbuka: data ikiwa na mkia mrefu kulia kama kipato, tunaita Right-skewed na hapo Mean huwa kubwa kuliko Median.'
       },
       {
-        startPct: 42,
-        endPct: 72,
+        startPct: 36,
+        endPct: 70,
         targetId: 'eda-confounder',
-        label: 'Correlation ≠ Causation',
-        hint: 'Confounding variables (Joto/Mvua) & Simpson Paradox'
+        label: '2. Correlation ≠ Causation (Confounder)',
+        hint: 'Confounding variables (Joto/Mvua) & Simpson Paradox',
+        audio: 'audio/cues/eda-1.mp3',
+        speech:
+          'Sasa tazama kisanduku chekundu cha kulia: mtego mkubwa kabisa wa kudai kuwa kitu kimoja kimesababisha kingine — Correlation is NOT Causation! Ukiangalia data utaona mauzo ya Ice Cream yanapanda wakati mmoja na matukio ya watu kuzama baharini. Je, Ice Cream inasababisha watu wazame? Hapana! Kuna kigezo cha tatu kilichojificha kinachoitwa Confounding Variable, nacho ni Joto la Kiangazi — joto likipanda, watu wananunua Ice Cream na wengi wanaenda kuogelea! Pia jihadhari na Simpson Paradox, ambapo mwenendo wa jumla unageuka kabisa ukitenganisha makundi madogo kama mkoa au umri.'
       },
       {
-        startPct: 72,
+        startPct: 70,
         endPct: 100,
         targetId: 'eda-ab',
-        label: 'A/B Testing ya Kitaalamu',
-        hint: 'Control vs Treatment, Randomization & Guardrail Metrics'
+        label: '3. A/B Testing ya Kitaalamu',
+        hint: 'Randomization, Sample Size & Guardrail Metrics',
+        audio: 'audio/cues/eda-2.mp3',
+        speech:
+          'Hapa chini tunaona njia pekee ya kitaalamu ya kuthibitisha kama mabadiliko yamesababisha matokeo: A/B Testing! Pitia nguzo zake nne: kwanza Randomization — gawa watumiaji hamsini kwa hamsini kwa bahati nasibu; pili Control A dhidi ya Treatment B; tatu kokotoa Sample Size mapema na usikatize jaribio katikati kabla muda haujafika; na nne tazama Guardrail Metrics — hata kama watu wanabofya zaidi, kama faida au kasi ya mfumo inashuka, kataa mabadiliko hayo!'
       }
     ]
   },
@@ -691,12 +794,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'blue',
     audioMain: 'audio/slide-10-main.mp3',
     audioSimple: 'audio/slide-10-simple.mp3',
-    midCheckpointPct: 48,
-    midCheckQuestion: 'Umeelewa Excel na mpangilio wa SQL query? Je, tuendelee kwenye michoro ya Venn JOINs, CTEs na Window Functions?',
-    mainSpeech:
-      'Sasa tuingie kwenye Zana Kuu za Kazi zinazotafutwa kwenye kila tangazo la ajira la Data Analyst duniani: Excel na SQL! Katika Excel, mambo manne yanatosha kukufanya uwe mfalme ofisini: kwanza ni kusafisha maandishi na nafasi chafu kwa TRIM, CLEAN, PROPER na TEXTSPLIT; pili ni kuunganisha majedwali mawili kwa XLOOKUP badala ya VLOOKUP ya zamani; tatu ni kufanya muhtasari wa haraka kwa Pivot Tables na Slicers; na nne ni mantiki za masharti kwa IFS na SUMIFS. Sasa geukia SQL, zana muhimu zaidi ya kuongea na database za makampuni. Kumbuka siri kubwa ambayo waalimu wengi hawaisemi: wewe unaandika SELECT kwanza, lakini kompyuta huanza kusoma FROM, ikifuatiwa na JOIN, kisha WHERE kuchuja mistari, kisha GROUP BY kukusanya makundi, kisha HAVING kuchuja makundi, kisha SELECT, na mwisho ORDER BY kupanga! Angalia pia michoro yetu ya miduara miwili ya Venn kwa SQL JOINs: INNER JOIN inachukua tu waliopo pande zote mbili; LEFT JOIN inabeba wote wa kushoto hata kama hawana manunuzi kulia; RIGHT JOIN wote wa kulia; na FULL JOIN wote pande zote! Tahadhari kubwa ya kitaalamu: unapofanya JOIN, hakikisha hukutanishi safu zinazojirudia bila kujua na kuzidisha idadi ya rows, yaani Join Explosion! Na kwa kiwango cha juu cha kimataifa, tumia CTE yaani WITH kuandika query safi zinazosomeka hatua kwa hatua, pamoja na Window Functions kama ROW_NUMBER, RANK na SUM OVER PARTITION BY ili kupanga nafasi za wateja bora ndani ya kila mkoa bila kufuta mistari ya asili!',
+    mainSpeech: '',
     simpleSpeech:
-      'Fikiria una madaftari mawili dukani kwako: daftari la kwanza ni Orodha ya Wateja wako wote, na daftari la pili ni Risiti za Waliolipa leo. Ukitumia INNER JOIN, unapata majina ya wateja waliolipa leo tu. Ukitumia LEFT JOIN kuanzia kwenye Orodha ya Wateja, unapata wateja wako wote — waliolipa leo wataonyesha kiasi walicholipa, na ambao hawajalipa leo wataonyesha patupu, yaani NULL, ili uwafuatilie! Na Window Functions za SQL ni kama kusema: nipangie namba moja, mbili, tatu ya wateja wanaoongoza kwa ununuzi ndani ya kila mkoa — Mwanza iwe na namba moja wake, na Dodoma iwe na namba moja wake — bila kupoteza risiti hata moja!',
+      'Fikiria una madaftari mawili makubwa dukani kwako: daftari A ni Orodha ya Wateja wako wote, na daftari B ni Risiti za Waliolipa leo. Ukitumia INNER JOIN, unapata majina ya wateja waliolipa leo pekee. Ukitumia LEFT JOIN kuanzia kwenye Orodha ya Wateja, unapata wateja wako wote — waliolipa leo wataonyesha kiasi walicholipa, na ambao hawajalipa leo wataonyesha patupu, yaani NULL, ili uwapigie simu kuwakumbusha! Na tahadhari kubwa kwenye JOIN: kama mteja mmoja ana namba mbili za simu kwenye daftari la pili, usipochungulia idadi ya mistari kabla na baada, unaweza kujikuta umehesabu mauzo yake mara mbili — hiyo ndiyo Join Explosion! Na kuhusu Window Functions za SQL kama ROW_NUMBER OVER PARTITION BY: fikiria unataka kupanga mshindi wa kwanza, wa pili na wa tatu wa ununuzi ndani ya kila mkoa — Mwanza iwe na namba moja wake, na Dodoma iwe na namba moja wake — bila kufuta risiti hata moja!',
     simpleAnalogyTitle: 'Madaftari Mawili & Nafasi za Washindi Kila Mkoa',
     simpleAnalogyPoints: [
       'Excel: TRIM/CLEAN (usafi), XLOOKUP (unganisha meza), Pivot Table (muhtasari).',
@@ -719,31 +819,43 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 34,
+        endPct: 26,
         targetId: 'tool-excel',
         label: 'Excel · Fomula 4 za Dhahabu',
-        hint: 'TRIM/CLEAN, XLOOKUP, SUMIFS na Pivot Tables'
+        hint: 'TRIM/CLEAN, XLOOKUP, SUMIFS na Pivot Tables',
+        audio: 'audio/cues/excel-sql-0.mp3',
+        speech:
+          'Kwenye somo la kumi na moja tunaingia kwenye Zana Kuu zinazotafutwa kwenye kila tangazo la ajira la Data Analyst: Excel na SQL! Angalia kwanza upande wa kushoto, Excel na fomula nne za dhahabu. Kwanza TRIM, CLEAN na PROPER za kusafisha nafasi chafu na herufi; pili XLOOKUP ya kuunganisha majedwali mawili kwa usalama zaidi kuliko VLOOKUP; tatu SUMIFS ya kujumlisha kwa masharti mengi kwa pamoja; na nne Pivot Tables na Slicers zinazokupa muhtasari wa maelfu ya mistari kwa kubofya tu.'
       },
       {
-        startPct: 34,
-        endPct: 56,
+        startPct: 26,
+        endPct: 50,
         targetId: 'tool-sql-order',
         label: 'SQL · Mpangilio wa Utendaji',
-        hint: 'FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY'
+        hint: 'FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY',
+        audio: 'audio/cues/excel-sql-1.mp3',
+        speech:
+          'Sasa geukia upande wa kulia kwenye SQL, lugha muhimu ya kuongea na database! Kumbuka siri kubwa ambayo waalimu wengi hawaisemi: wewe unaandika SELECT kwenye mstari wa kwanza, lakini kompyuta huanza kusoma FROM ikifuatiwa na JOIN, kisha WHERE kuchuja mistari, kisha GROUP BY kukusanya makundi, kisha HAVING kuchuja makundi, kisha SELECT kuchagua safu, na mwisho ORDER BY kupanga! Ukijua mpangilio huu wa moja hadi sita, hutachanganya WHERE na HAVING kamwe!'
       },
       {
-        startPct: 56,
-        endPct: 78,
+        startPct: 50,
+        endPct: 76,
         targetId: 'tool-sql-joins',
         label: 'Michoro ya Venn & Join Explosion',
-        hint: 'INNER, LEFT, RIGHT, FULL JOIN na kukagua row count'
+        hint: 'INNER, LEFT, RIGHT, FULL JOIN na kukagua row count',
+        audio: 'audio/cues/excel-sql-2.mp3',
+        speech:
+          'Chini tunaona michoro yetu ya Venn ya SQL JOINs tukianzia Wateja kama meza A na Malipo kama meza B. INNER JOIN inachukua tu waliopo pande zote mbili; LEFT JOIN inabeba wote wa A pamoja na mechi za B; RIGHT JOIN wote wa B; na FULL JOIN wote pande zote! Tahadhari muhimu sana: daima kagua idadi ya rows kabla na baada ya JOIN ili kuzuia mtego wa Join Explosion unaozidisha namba zako kimya kimya.'
       },
       {
-        startPct: 78,
+        startPct: 76,
         endPct: 100,
         targetId: 'tool-sql-pro',
-        label: 'CTEs & Window Functions',
-        hint: 'WITH cte AS (...) na ROW_NUMBER() OVER (PARTITION BY mkoa)'
+        label: 'SQL Pro · CTEs & Window Functions',
+        hint: 'WITH cte AS (...) na ROW_NUMBER() OVER (PARTITION BY mkoa)',
+        audio: 'audio/cues/excel-sql-3.mp3',
+        speech:
+          'Na hapa chini kabisa ni mbinu za SQL ya kiwango cha juu ambazo Data With Baraa hupenda kuzisisitiza: CTE yaani WITH, pamoja na Window Functions! CTE inakuruhusu kugawanya swali kubwa la biashara katika hatua ndogo zinazosomeka vizuri. Na Window Functions kama ROW_NUMBER au SUM OVER PARTITION BY zinakuruhusu kupanga nafasi za washindi au wastani ndani ya kila mkoa bila kufupisha au kufuta mistari ya asili!'
       }
     ]
   },
@@ -758,12 +870,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'gold',
     audioMain: 'audio/slide-11-main.mp3',
     audioSimple: 'audio/slide-11-simple.mp3',
-    midCheckpointPct: 50,
-    midCheckQuestion: 'Umeelewa Star Schema na Power Query kabla ya kuchora dashboard? Je, tuendelee na DAX na Python Pandas?',
-    mainSpeech:
-      'Karibu kwenye somo la kumi na mbili, linalohusu Power BI na Python! Watu wengi wanafungua Power BI na kuweka jedwali moja kubwa lenye safu hamsini, halafu dashboard inakuwa nzito na namba zinajirudia vibaya. Siri ya wataalamu kama Data With Baraa ni hatua mbili za kwanza kabla ya kuweka chati hata moja: kwanza safisha na ubadilishe muundo wa data kwenye Power Query, yaani ETL — Extract, Transform, Load — na pili panga mchoro huu wa Star Schema unaouona kushoto! Katikati unaweka Fact Table moja tu yenye matukio na namba za vipimo, kama Mauzo, Tarehe na Kiasi. Pembeni yake kama nyota unaunganisha Dimension Tables ndogo zinazoelezea nani, wapi na nini — kama Wateja, Bidhaa, na Kalenda. Ukishapanga Star Schema, ndipo unaandika DAX Measures safi kama SUM, DIVIDE na CALCULATE! Kumbuka siri ya DAX: Filter Context hubadilisha hesabu kulingana na kichujio au Slicer aliyobonyeza mtumiaji. Na kwenye muundo wa dashboard, panga kama herufi ya Z: KPI kuu juu, mwenendo katikati, na maelezo ya chini kwa undani ili bosi aelewe ndani ya sekunde tatu. Upande wa kulia tuna Python na maktaba ya Pandas kwa kazi kubwa ambazo Excel haiwezi kuzibeba: soma faili kwa read_csv, kagua kwa info na describe, tafuta mapengo kwa isna sum, unganisha meza kwa merge, kisha jumlisha kwa groupby!',
+    mainSpeech: '',
     simpleSpeech:
-      'Fikiria Star Schema kama risiti ya duka na madaftari ya maelezo! Badala ya kuandika jina kamili la mteja, namba yake ya simu, mtaa anaokaa, na maelezo yote ya bidhaa kwenye kila mstari wa risiti, kwenye risiti unaandika namba ya mteja tu na namba ya bidhaa tu. Maelezo marefu ya mteja yanakaa kwenye daftari moja dogo la Wateja. Hivyo ndivyo Power BI inavyopenda kufanya kazi: risiti katikati kama Fact Table, na madaftari ya maelezo pembeni kama Dimension Tables. Na Python ni kama roboti yako ya kusaidia pale faili linapokuwa na mistari milioni moja ambapo Excel ingeganda!',
+      'Fikiria Star Schema kama risiti ya duka na madaftari ya maelezo! Badala ya kuandika jina kamili la mteja, namba yake ya simu, mtaa anaokaa, na historia yote ya bidhaa kwenye kila mstari wa risiti, kwenye risiti unaandika namba ya mteja tu na namba ya bidhaa tu. Maelezo marefu ya mteja yanakaa kwenye daftari moja dogo la Wateja. Hivyo ndivyo Power BI inavyopenda kufanya kazi: kwanza unasafisha madaftari kwenye Power Query, halafu unaweka risiti katikati kama Fact Table, na madaftari ya maelezo pembeni kama Dimension Tables. Na kwenye mpangilio wa dashboard, panga kama herufi ya Z: namba kubwa juu, chati za mwenendo katikati, na majedwali ya undani chini. Na Python ni kama roboti yako yenye nguvu pale faili linapokuwa na mistari milioni mbili ambapo Excel ingezimia au kuganda!',
     simpleAnalogyTitle: 'Star Schema Kama Risiti na Madaftari ya Maelezo',
     simpleAnalogyPoints: [
       'Power Query (ETL): Safisha majina, tarehe na aina za data kabla ya kuingia kwenye ripoti.',
@@ -776,24 +885,33 @@ export const LESSON_SLIDES: LessonSlide[] = [
     cues: [
       {
         startPct: 0,
-        endPct: 45,
+        endPct: 42,
         targetId: 'bi-star-schema',
         label: 'Power Query (ETL) & Star Schema',
-        hint: 'Fact Table katikati ikizungukwa na Dimension Tables'
+        hint: 'Fact Table katikati ikizungukwa na Dimension Tables',
+        audio: 'audio/cues/bi-py-0.mp3',
+        speech:
+          'Karibu kwenye somo la kumi na mbili, linalohusu Power BI na Python! Watu wengi wanafungua Power BI na kuweka jedwali moja kubwa lenye safu hamsini, halafu dashboard inakuwa nzito na namba zinajirudia vibaya. Siri ya wataalamu kama Data With Baraa ni mambo mawili ya mwanzo: kwanza safisha na ubadilishe muundo wa data kwenye Power Query, yaani ETL — Extract, Transform, Load — na pili panga mchoro huu wa Star Schema kushoto! Katikati weka Fact Table yenye matukio na namba za mauzo, na pembeni yake kama nyota unganisha Dimension Tables za Wateja, Bidhaa, Kalenda na Matawi.'
       },
       {
-        startPct: 45,
+        startPct: 42,
         endPct: 72,
         targetId: 'bi-dax',
-        label: 'DAX & Muundo wa Dashboard',
-        hint: 'SUM, DIVIDE, CALCULATE, Filter Context & Z-pattern'
+        label: 'DAX Filter Context & Z-Pattern Dashboard',
+        hint: 'SUM, DIVIDE, CALCULATE, Filter Context & Z-pattern',
+        audio: 'audio/cues/bi-py-1.mp3',
+        speech:
+          'Ukishapanga Star Schema, unahamia hapa kulia kuandika DAX Measures kama SUM, DIVIDE na CALCULATE. Siri ya DAX ni Filter Context — kila kichujio au Slicer anayobonyeza mtumiaji hubadilisha muktadha wa hesabu moja kwa moja! Na unapochora dashboard yako, fuata mpangilio wa herufi Z: weka KPI cards kuu juu, chati za mwenendo katikati, na maelezo ya chini kwa undani ili bosi aelewe ndani ya sekunde tatu.'
       },
       {
         startPct: 72,
         endPct: 100,
         targetId: 'py-pandas',
         label: 'Python & Pandas Workflow',
-        hint: 'read_csv → isna → merge → groupby → chati safi'
+        hint: 'read_csv → isna → merge → groupby → chati safi',
+        audio: 'audio/cues/bi-py-2.mp3',
+        speech:
+          'Na chini kulia tuna Python na maktaba ya Pandas kwa kazi kubwa ambazo Excel haiwezi kuzibeba! Hatua zake ni nyepesi na safi: pakia faili kwa read_csv, kagua mapengo kwa isna().sum(), unganisha majedwali mawili kwa merge sawa na SQL JOIN, jumlisha makundi kwa groupby(), kisha chora chati kwa matplotlib au seaborn.'
       }
     ]
   },
@@ -808,12 +926,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'teal',
     audioMain: 'audio/slide-career-main.mp3',
     audioSimple: 'audio/slide-career-simple.mp3',
-    midCheckpointPct: 48,
-    midCheckQuestion: 'Umeona jinsi ya kupanga GitHub README na uhakiki wa AI? Je, tuingie kwenye Siri za Kufaulu Interview?',
-    mainSpeech:
-      'Somo hili la kumi na tatu ndilo daraja la mwisho kati ya mwanafunzi wa darasani na mtaalamu anayelipwa vizuri sokoni: Git na GitHub, matumizi sahihi ya AI, na siri za kufaulu Interview! Kwanza, kila mradi unaoufanya lazima uwe na nyumba nzuri kwenye GitHub. Mwajiri akifungua GitHub yako hapendi kuona mafaili yaliyorundikwa ovyo bila maelezo; andika README safi yenye sehemu nne: Swali la Biashara, Zana zilizotumika, Picha mbili za matokeo ya chati, na Mapendekezo yako ya biashara! Na tumia Git kuhifadhi historia ya mabadiliko kwa git add, git commit na git push. Pili, kuhusu zana za AI kama ChatGPT au Copilot katika karne hii: AI ni msaidizi mzuri wa kukuandikia mwongozo wa code au kurekebisha makosa madogo ya syntax, lakini AI si Data Analyst! Usiwahi kuweka data za siri za wateja au kampuni kwenye AI ya bure, na USIWAHI kukubali jibu au query ya AI bila kuikagua kwenye data yako halisi. Tatu, unapofika kwenye Interview au Take-home Assessment ya kazi: waajiri wanaangalia zaidi jinsi unavyofikiri kuliko kukariri! Ukipewa tatizo la biashara kwenye usaili, pitia hatua nne za STAR pamoja na SAFARI: uliza maswali ya kufafanua kwanza, eleza ni vipimo gani utatumia, taja ubora wa data unaotaka kuukagua, na malizia na pendekezo la biashara. Kwa utaratibu huu, utaonekana mkomavu kuliko wagombea tisini kati ya mia!',
+    mainSpeech: '',
     simpleSpeech:
-      'Rafiki yangu, fikiri GitHub kama duka lako la kioo ambapo wateja wanaona ubora wa kazi zako hata ukiwa umelala! Ukipamba vizuri kwa README inayoeleweka, kila mtu atakayeitembelea atajua huyu si wa kubahatisha. Na AI ifikirie kama kikokotoo cha kisasa: mhasibu hawezi kuamini namba ya kikokotoo bila kuangalia kama alibonyeza namba sahihi! Basi usiamini code ya AI bila kuijaribu na kuhakikisha haijaiba siri za wateja. Na kwenye Interview, usiogope kusema: "Kabla sijaanza uchambuzi, ningependa kufafanua kama metric hii inajumuisha marejesho au la" — swali hilo moja linamwonyesha mwajiri kuwa wewe ni mtaalamu wa kweli!',
+      'Rafiki yangu, fikiri GitHub kama duka lako la kioo ambapo waajiri na wateja wanaona ubora wa kazi zako hata ukiwa umelala nyumbani! Ukipamba vizuri kwa kuweka README inayoeleza swali la biashara, picha mbili za chati zako safi, na mapendekezo ya biashara, kila mtu atakayeitembelea atajua huyu mchambuzi ni makini. Pili, ifikirie AI kama kikokotoo cha kisasa: mhasibu hawezi kuamini jibu la kikokotoo bila kuangalia kama alibonyeza namba sahihi! Vivyo hivyo, usiwahi kuweka taarifa za siri za wateja kwenye AI ya bure, na kila mara jaribu code ya AI kwenye data yako halisi. Na mwisho kwenye Interview, ukipewa tatizo la biashara usikimbilie kusema "nitatumia Python!" — anza kwa kusema: "Kabla sijaanza uchambuzi, ningependa kufafanua kama metric hii inajumuisha marejesho au la." Swali hilo moja linamthibitishia mwajiri kuwa wewe ni Data Analyst wa kiwango cha juu!',
     simpleAnalogyTitle: 'GitHub Kama Duka la Kioo & AI Kama Kikokotoo',
     simpleAnalogyPoints: [
       'GitHub README: Swali + Zana + Picha za Chati + Pendekezo la Biashara.',
@@ -827,22 +942,31 @@ export const LESSON_SLIDES: LessonSlide[] = [
         startPct: 0,
         endPct: 36,
         targetId: 'career-git',
-        label: 'Git & GitHub Portfolio README',
-        hint: 'Muundo wa folda safi, commits na README yenye matokeo'
+        label: '1. Git & GitHub Portfolio README',
+        hint: 'Muundo wa folda safi, commits na README yenye matokeo',
+        audio: 'audio/cues/career-0.mp3',
+        speech:
+          'Somo hili la kumi na tatu ndilo daraja la mwisho kati ya mwanafunzi wa darasani na mtaalamu anayelipwa vizuri sokoni! Angalia kwanza upande wa kushoto: Git na GitHub Portfolio README. Mwajiri akifungua GitHub yako hapendi kuona mafaili yaliyorundikwa ovyo bila maelezo. Tumia amri za git add, git commit na git push kuhifadhi kazi zako, weka folda safi nne, na andika README yenye sehemu nne: Swali la Biashara, Zana zilizotumika, Picha mbili za matokeo ya chati juu kabisa, na Mapendekezo yako ya biashara!'
       },
       {
         startPct: 36,
         endPct: 68,
         targetId: 'career-ai',
-        label: 'Matumizi Salama ya AI',
-        hint: 'Hakikisha data privacy na thibitisha kila output'
+        label: '2. Matumizi Salama ya AI',
+        hint: 'Hakikisha data privacy na thibitisha kila output',
+        audio: 'audio/cues/career-1.mp3',
+        speech:
+          'Upande wa kulia ni Sheria za Kutumia AI Kwa Busara katika karne hii. Ruhusa ni kutumia AI kukusaidia kuandika rasimu ya SQL au Pandas, kutafsiri error messages, au kupanga muundo wa ripoti. Lakini ni MARUFUKU kabisa kuweka majina, namba za simu au siri za kampuni kwenye AI ya bure, na usiwahi kukubali query ya AI bila kuihakiki wewe mwenyewe kwenye data halisi — AI ni msaidizi tu, wewe ndiye Data Analyst!'
       },
       {
         startPct: 68,
         endPct: 100,
         targetId: 'career-interview',
-        label: 'Siri za Kufaulu Interview',
-        hint: 'Uliza maswali ya muktadha, tumia STAR & SAFARI'
+        label: '3. Siri za Kufaulu Interview (STAR + SAFARI)',
+        hint: 'Uliza maswali ya muktadha, taja ukaguzi & pendekezo la pesa',
+        audio: 'audio/cues/career-2.mp3',
+        speech:
+          'Na hapa chini ni Formula ya Kufaulu Interview na Take-Home Case! Waajiri wanaangalia zaidi jinsi unavyofikiri kuliko kukariri syntax. Ukipewa tatizo la biashara kwenye usaili, pitia hatua nne: kwanza fafanua swali na mipaka ya metric; pili taja vipimo na ukaguzi wa ubora wa data; tatu eleza sababu za mabadiliko kwa makundi yaani segmentation; na nne malizia na pendekezo linalookoa gharama au kuongeza mapato!'
       }
     ]
   },
@@ -857,12 +981,9 @@ export const LESSON_SLIDES: LessonSlide[] = [
     accent: 'coral',
     audioMain: 'audio/slide-12-main.mp3',
     audioSimple: 'audio/slide-12-simple.mp3',
-    midCheckpointPct: 50,
-    midCheckQuestion: 'Umeona miradi minne ya kuanzia? Je, twende kwenye ratiba ya Kikao cha Saa 2 ya kumfundisha mtu mwingine?',
-    mainSpeech:
-      'Hongera sana kufika somo la kumi na nne — somo letu la mwisho la kozi hii! Hapa tunabadilisha maarifa yote kuwa ushahidi halisi unaokupatia kazi au wateja. Kumbuka: mradi mmoja uliokamilika vizuri una thamani kubwa kuliko vyeti vitano ukutani! Tuna miradi minne ya kuanzia. Mradi wa kwanza ni Excel: chukua mauzo ya duka dogo, safisha data, tengeneza Pivot Table na chati tatu kujibu bidhaa ipi huleta faida kubwa. Mradi wa pili ni SQL: pakua data za umma za afya au elimu kutoka NBS Tanzania, Benki ya Dunia au Our World in Data, andika query kumi zenye maelezo. Mradi wa tatu ni Takwimu: linganisha vikundi viwili, kagua assumptions za Shapiro-Wilk na Levene, ripoti Effect Size na Confidence Interval. Mradi wa nne wa mwisho ni SAFARI nzima kwenye dashboard ya Power BI au Tableau ukiweka na Executive Summary. Na hapa chini kuna ratiba ya kikao cha saa mbili kama wewe nawe unataka kumfundisha mwenzako leo: dakika kumi picha kubwa, dakika ishirini mfano wa SAFARI, dakika thelathini mnafanya pamoja, dakika thelathini anafanya mwenyewe, dakika ishirini anakufundisha tena, na dakika kumi kazi ya nyumbani! Pia usisahau unaweza kupakua notes zote hizi kama PowerPoint, na kufanya mazoezi kwenye Mshauri wa SAFARI na Ramani Yako Binafsi. Asante sana kwa kuwa mwanafunzi bora!',
+    mainSpeech: '',
     simpleSpeech:
-      'Rafiki yangu, usisubiri mpaka ujue kila kitu duniani ndipo uanze kufanya mradi! Ukimaliza kujifunza Excel wiki hii, tengeneza ripoti moja fupi ya mauzo ya duka la mtaani au ya matumizi yako ya M-Pesa ya mwezi mzima, weka chati tatu safi, na andika sentensi tano za hitimisho. Hicho tayari ni kitu halisi cha kuwaonyesha waajiri kwenye GitHub au LinkedIn! Na ukijaribu kumfundisha rafiki yako dakika ishirini ulichojifunza leo, utashangaa jinsi kitakavyokaa kichwani mwako milele.',
+      'Rafiki yangu, usisubiri mpaka ujue kila kitu duniani ndipo uanze kufanya mradi! Huo ndio mtego unaowachelewesha vijana wengi. Ukimaliza kujifunza Excel wiki hii, tengeneza ripoti moja fupi ya mauzo ya duka la mtaani au ya matumizi yako ya M-Pesa ya mwezi mzima, safisha majina, weka chati tatu safi, na uandike sentensi tano za hitimisho — hicho tayari ni kitu halisi cha kuwaonyesha waajiri kwenye GitHub au LinkedIn! Na ukijaribu kumfundisha rafiki yako dakika ishirini ulichojifunza leo kwa kutumia ratiba ya saa mbili ya ubaoni, utashangaa jinsi maarifa haya yatakavyokaa kichwani mwako milele!',
     simpleAnalogyTitle: 'Anza na Mradi Mdogo Leo, Usisubiri Ukamilifu',
     simpleAnalogyPoints: [
       'Tumia data halisi za bure: NBS Tanzania, World Bank, Our World in Data, Kaggle.',
@@ -877,21 +998,30 @@ export const LESSON_SLIDES: LessonSlide[] = [
         endPct: 45,
         targetId: 'proj-4',
         label: 'Miradi 4 ya Portfolio',
-        hint: 'Excel, SQL, Takwimu na SAFARI Dashboard ya mwisho'
+        hint: 'Excel, SQL, Takwimu na SAFARI Dashboard ya mwisho',
+        audio: 'audio/cues/miradi-0.mp3',
+        speech:
+          'Hongera sana kufika somo la kumi na nne — somo letu la mwisho la kozi hii! Kumbuka: mradi mmoja uliokamilika vizuri una thamani kubwa kuliko vyeti vitano ukutani! Juu tuna miradi minne ya kuanzia. Mradi wa kwanza ni Excel wa mauzo ya duka dogo na Pivot Table; mradi wa pili ni SQL ukiandika query kumi kwenye data ya afya au elimu; mradi wa tatu ni Takwimu ukilinganisha vikundi viwili pamoja na assumptions na Effect Size; na mradi wa nne ni SAFARI nzima kwenye dashboard ya Power BI yenye Executive Summary.'
       },
       {
         startPct: 45,
-        endPct: 68,
+        endPct: 70,
         targetId: 'proj-sources',
         label: 'Vyanzo vya Data za Umma',
-        hint: 'NBS Tanzania, World Bank, Our World in Data, Kaggle'
+        hint: 'NBS Tanzania, World Bank, Our World in Data, Kaggle',
+        audio: 'audio/cues/miradi-1.mp3',
+        speech:
+          'Usihangaike wapi utapata data halisi za kufanyia mazoezi! Angalia kisanduku hiki cha njano: unaweza kupakua data safi na za bure kutoka Ofisi ya Taifa ya Takwimu Tanzania NBS, Benki ya Dunia yaani World Bank Open Data, Our World in Data, pamoja na Kaggle Datasets — ukihakikisha tu leseni inaruhusu matumizi.'
       },
       {
-        startPct: 68,
+        startPct: 70,
         endPct: 100,
         targetId: 'proj-session',
-        label: 'Mpango wa Kikao cha Saa 2',
-        hint: 'Onyesha → Fanya Pamoja → Afanye Mwenyewe → Afundishe Tena'
+        label: 'Mpango wa Kikao cha Saa 2 (Dakika 120)',
+        hint: 'Onyesha → Fanya Pamoja → Afanye Mwenyewe → Afundishe Tena',
+        audio: 'audio/cues/miradi-2.mp3',
+        speech:
+          'Na chini kabisa ni ratiba ya Kikao cha Saa Mbili kama nawe unamfundisha mwenzako leo: dakika kumi picha kubwa, dakika ishirini SAFARI na mfano, dakika thelathini mnafanya pamoja, dakika thelathini anafanya mwenyewe, dakika ishirini anakufundisha tena bila kuangalia, na dakika kumi kazi ya nyumbani! Pia pakua notes zako za PowerPoint juu kulia na tumia Mshauri wa SAFARI na Ramani Yako Binafsi. Asante sana kwa kuwa mwanafunzi bora!'
       }
     ]
   }

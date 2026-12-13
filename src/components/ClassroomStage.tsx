@@ -13,7 +13,9 @@ import {
   Lightbulb,
   UserCheck,
   Sparkles,
-  Hand
+  Phone,
+  Mail,
+  ArrowRight
 } from 'lucide-react';
 import { LESSON_SLIDES, SYSTEM_AUDIO, type LessonSlide } from '../data/lessons';
 import { WhiteboardSlide } from './WhiteboardSlides';
@@ -28,7 +30,14 @@ interface ClassroomStageProps {
   onDownloadNotes: () => void;
 }
 
-type LessonPhase = 'onboarding' | 'readying' | 'teaching' | 'mid-checking' | 'checking';
+type LessonPhase =
+  | 'onboarding'
+  | 'readying'
+  | 'teaching'
+  | 'checking'
+  | 'checking-after-simple'
+  | 'contact-michael';
+
 type NarrationMode = 'main' | 'simple';
 
 function resolveAsset(relPath: string): string {
@@ -49,8 +58,9 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   const [nameInput, setNameInput] = useState(studentName);
   const [phase, setPhase] = useState<LessonPhase>(studentName ? 'teaching' : 'onboarding');
   const [mode, setMode] = useState<NarrationMode>('main');
+  const [activeCueIndex, setActiveCueIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progressPct, setProgressPct] = useState(0);
+  const [clipProgressPct, setClipProgressPct] = useState(0);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.15>(1);
@@ -58,27 +68,37 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   const [hasStartedAudioOnce, setHasStartedAudioOnce] = useState(false);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
 
-  // Two audio channels: lessonAudio preserves exact position while systemAudio asks check-ins/praise
   const lessonAudioRef = useRef<HTMLAudioElement | null>(null);
   const systemAudioRef = useRef<HTMLAudioElement | null>(null);
   const blobCacheRef = useRef<Map<string, string>>(new Map());
   const systemNextActionRef = useRef<'none' | 'start-slide-1' | 'next-slide'>('none');
-  const midCheckedSlidesRef = useRef<Set<string>>(new Set());
   const lastScrolledSpotRef = useRef<string | null>(null);
+
+  // Refs synced synchronously so native Audio event handlers never read stale closures
   const slideIndexRef = useRef<number>(currentSlideIndex);
   slideIndexRef.current = currentSlideIndex;
+  const activeCueIndexRef = useRef<number>(activeCueIndex);
+  activeCueIndexRef.current = activeCueIndex;
+  const modeRef = useRef<NarrationMode>(mode);
+  modeRef.current = mode;
 
   const slide: LessonSlide = LESSON_SLIDES[currentSlideIndex] || LESSON_SLIDES[0];
 
   const activeCue = useMemo(() => {
-    if ((phase !== 'teaching' && phase !== 'mid-checking') || mode !== 'main') return null;
-    const found = slide.cues.find(
-      (c) => progressPct >= c.startPct && progressPct <= c.endPct
-    );
-    return found || (isPlaying || phase === 'mid-checking' ? slide.cues[0] : null);
-  }, [phase, mode, slide, progressPct, isPlaying]);
+    if (phase !== 'teaching' || mode !== 'main') return null;
+    return slide.cues[activeCueIndex] || slide.cues[0] || null;
+  }, [phase, mode, slide, activeCueIndex]);
 
   const activeCueId = activeCue ? activeCue.targetId : null;
+
+  const overallSlidePct = useMemo(() => {
+    if (phase === 'checking' || phase === 'checking-after-simple' || phase === 'contact-michael') {
+      return 100;
+    }
+    if (mode === 'simple') return clipProgressPct;
+    const total = Math.max(slide.cues.length, 1);
+    return Math.min(100, ((activeCueIndex + clipProgressPct / 100) / total) * 100);
+  }, [phase, mode, slide.cues.length, activeCueIndex, clipProgressPct]);
 
   useEffect(() => {
     if (!activeCueId || lastScrolledSpotRef.current === activeCueId) return;
@@ -102,17 +122,23 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
       .catch(() => {});
   };
 
-  // Preload system voices, current simple analogy, and next slide audio for zero-gap playback
   useEffect(() => {
     Object.values(SYSTEM_AUDIO).forEach((item) => preloadAsset(item.filename));
+    return () => {
+      blobCacheRef.current.forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
+      blobCacheRef.current.clear();
+    };
   }, []);
 
+  // Preload every cue MP3 + simple analogy for current slide, plus first cue of next slide
   useEffect(() => {
-    preloadAsset(slide.audioMain);
+    slide.cues.forEach((cue) => preloadAsset(cue.audio));
     preloadAsset(slide.audioSimple);
     const next = LESSON_SLIDES[currentSlideIndex + 1];
-    if (next) preloadAsset(next.audioMain);
-  }, [currentSlideIndex, slide.audioMain, slide.audioSimple]);
+    if (next && next.cues[0]) {
+      preloadAsset(next.cues[0].audio);
+    }
+  }, [currentSlideIndex, slide]);
 
   const getCachedSrc = (relPath: string) =>
     blobCacheRef.current.get(relPath) || resolveAsset(relPath);
@@ -168,6 +194,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     if (!resumeIfPaused || audio.getAttribute('data-rel') !== relPath) {
       audio.src = getCachedSrc(relPath);
       audio.setAttribute('data-rel', relPath);
+      audio.currentTime = 0;
       audio.load();
     }
     audio.playbackRate = playbackRate;
@@ -200,30 +227,37 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
       const pct = (lessonAudio.currentTime / lessonAudio.duration) * 100;
       setCurrentTimeSec(lessonAudio.currentTime);
       setDurationSec(lessonAudio.duration);
-      setProgressPct(pct);
-
-      const curSlide = LESSON_SLIDES[slideIndexRef.current];
-      if (
-        curSlide &&
-        curSlide.midCheckpointPct &&
-        !midCheckedSlidesRef.current.has(curSlide.id) &&
-        lessonAudio.getAttribute('data-rel') === curSlide.audioMain &&
-        pct >= curSlide.midCheckpointPct &&
-        pct < curSlide.midCheckpointPct + 6
-      ) {
-        midCheckedSlidesRef.current.add(curSlide.id);
-        lessonAudio.pause();
-        setIsPlaying(false);
-        setPhase('mid-checking');
-        playSystemClip(SYSTEM_AUDIO.check.filename, 'none');
-      }
+      setClipProgressPct(pct);
     };
 
     const handleLessonEnded = () => {
+      const curSlide = LESSON_SLIDES[slideIndexRef.current];
+      const curMode = modeRef.current;
+      const curCueIdx = activeCueIndexRef.current;
+
+      if (curMode === 'main' && curSlide && curCueIdx < curSlide.cues.length - 1) {
+        // Advance immediately to next cue in the exact order until all board items are explained
+        const nextCueIdx = curCueIdx + 1;
+        activeCueIndexRef.current = nextCueIdx;
+        setActiveCueIndex(nextCueIdx);
+        setClipProgressPct(0);
+        setCurrentTimeSec(0);
+        setDurationSec(0);
+        playLessonAudio(curSlide.cues[nextCueIdx].audio, false);
+        return;
+      }
+
       setIsPlaying(false);
-      setProgressPct(100);
-      setPhase('checking');
-      playSystemClip(SYSTEM_AUDIO.check.filename, 'none');
+      setClipProgressPct(100);
+
+      if (curMode === 'simple') {
+        setPhase('checking-after-simple');
+        playSystemClip(SYSTEM_AUDIO.checkAfterSimple.filename, 'none');
+      } else {
+        // Single understanding check ONCE at the very end of all cues
+        setPhase('checking');
+        playSystemClip(SYSTEM_AUDIO.check.filename, 'none');
+      }
     };
 
     const handleSystemEnded = () => {
@@ -232,22 +266,38 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
       systemNextActionRef.current = 'none';
 
       if (action === 'start-slide-1') {
+        const firstSlide = LESSON_SLIDES[0];
+        slideIndexRef.current = 0;
+        activeCueIndexRef.current = 0;
+        modeRef.current = 'main';
+        onChangeSlideIndex(0);
         setPhase('teaching');
         setMode('main');
+        setActiveCueIndex(0);
+        setClipProgressPct(0);
+        setCurrentTimeSec(0);
         setQuizAnswer(null);
-        midCheckedSlidesRef.current.delete(LESSON_SLIDES[0].id);
-        onChangeSlideIndex(0);
-        playLessonAudio(LESSON_SLIDES[0].audioMain, false);
+        lastScrolledSpotRef.current = null;
+        if (firstSlide.cues[0]) {
+          playLessonAudio(firstSlide.cues[0].audio, false);
+        }
       } else if (action === 'next-slide') {
         const nextIdx = Math.min(slideIndexRef.current + 1, LESSON_SLIDES.length - 1);
         const nextSlide = LESSON_SLIDES[nextIdx];
+        slideIndexRef.current = nextIdx;
+        activeCueIndexRef.current = 0;
+        modeRef.current = 'main';
         onChangeSlideIndex(nextIdx);
         setPhase('teaching');
         setMode('main');
-        setProgressPct(0);
+        setActiveCueIndex(0);
+        setClipProgressPct(0);
+        setCurrentTimeSec(0);
         setQuizAnswer(null);
-        midCheckedSlidesRef.current.delete(nextSlide.id);
-        playLessonAudio(nextSlide.audioMain, false);
+        lastScrolledSpotRef.current = null;
+        if (nextSlide.cues[0]) {
+          playLessonAudio(nextSlide.cues[0].audio, false);
+        }
       }
     };
 
@@ -274,6 +324,11 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const currentPlaybackRel =
+    mode === 'simple'
+      ? slide.audioSimple
+      : slide.cues[activeCueIndex]?.audio || slide.cues[0]?.audio || '';
+
   const handleTogglePlay = () => {
     if (phase === 'onboarding') {
       const sys = systemAudioRef.current;
@@ -286,18 +341,24 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
       return;
     }
 
-    if (phase === 'mid-checking') {
-      handleContinueAfterMidCheck();
+    if (phase === 'contact-michael') {
+      const sys = systemAudioRef.current;
+      if (sys && !sys.paused) {
+        sys.pause();
+        setIsPlaying(false);
+      } else {
+        const hasNext = currentSlideIndex < LESSON_SLIDES.length - 1;
+        playSystemClip(SYSTEM_AUDIO.contactMichael.filename, hasNext ? 'next-slide' : 'none');
+      }
       return;
     }
 
     const lessonAudio = lessonAudioRef.current;
-    if (!lessonAudio) return;
-    const rel = mode === 'simple' ? slide.audioSimple : slide.audioMain;
+    if (!lessonAudio || !currentPlaybackRel) return;
 
-    if (!lessonAudio.src || lessonAudio.getAttribute('data-rel') !== rel) {
+    if (!lessonAudio.src || lessonAudio.getAttribute('data-rel') !== currentPlaybackRel) {
       setPhase('teaching');
-      playLessonAudio(rel, false);
+      playLessonAudio(currentPlaybackRel, false);
       return;
     }
 
@@ -332,24 +393,23 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
 
   const handleSelectSlide = (idx: number, autoPlay = true) => {
     const target = LESSON_SLIDES[idx];
+    slideIndexRef.current = idx;
+    activeCueIndexRef.current = 0;
+    modeRef.current = 'main';
     onChangeSlideIndex(idx);
     setPhase('teaching');
     setMode('main');
-    setProgressPct(0);
+    setActiveCueIndex(0);
+    setClipProgressPct(0);
     setCurrentTimeSec(0);
+    setDurationSec(0);
     setQuizAnswer(null);
-    midCheckedSlidesRef.current.delete(target.id);
     lastScrolledSpotRef.current = null;
-    if (autoPlay) {
-      playLessonAudio(target.audioMain, false);
+    if (autoPlay && target.cues[0]) {
+      playLessonAudio(target.cues[0].audio, false);
     } else {
       stopAllAudio();
     }
-  };
-
-  const handleContinueAfterMidCheck = () => {
-    setPhase('teaching');
-    playLessonAudio(slide.audioMain, true);
   };
 
   const handleUnderstood = () => {
@@ -364,38 +424,48 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   };
 
   const handleNotUnderstood = () => {
+    modeRef.current = 'simple';
     setMode('simple');
     setPhase('teaching');
-    setProgressPct(0);
+    setClipProgressPct(0);
+    setCurrentTimeSec(0);
+    setDurationSec(0);
     playLessonAudio(slide.audioSimple, false);
   };
 
-  const handleJumpToCue = (targetId: string) => {
-    if (mode !== 'main' || phase !== 'teaching') {
-      setMode('main');
-      setPhase('teaching');
-    }
-    const cue = slide.cues.find((c) => c.targetId === targetId);
-    if (!cue) return;
-    const lessonAudio = lessonAudioRef.current;
-    if (!lessonAudio) return;
+  const handleStillNotUnderstood = () => {
+    setPhase('contact-michael');
+    const hasNext = currentSlideIndex < LESSON_SLIDES.length - 1;
+    playSystemClip(SYSTEM_AUDIO.contactMichael.filename, hasNext ? 'next-slide' : 'none');
+  };
 
-    if (slide.midCheckpointPct && cue.startPct >= slide.midCheckpointPct) {
-      midCheckedSlidesRef.current.add(slide.id);
-    }
-
-    const targetRel = slide.audioMain;
-    if (lessonAudio.getAttribute('data-rel') !== targetRel || !lessonAudio.duration) {
-      playLessonAudio(targetRel, false);
-      return;
-    }
+  const handleAdvanceAfterContact = () => {
     if (systemAudioRef.current) {
       systemAudioRef.current.pause();
+      systemAudioRef.current.currentTime = 0;
     }
-    lessonAudio.currentTime = (cue.startPct / 100) * lessonAudio.duration;
-    if (lessonAudio.paused) {
-      lessonAudio.play().then(() => setIsPlaying(true)).catch(() => {});
+    systemNextActionRef.current = 'none';
+    if (currentSlideIndex < LESSON_SLIDES.length - 1) {
+      handleSelectSlide(currentSlideIndex + 1, true);
+    } else {
+      setPhase('teaching');
+      setMode('main');
+      setIsPlaying(false);
     }
+  };
+
+  const handleJumpToCue = (targetId: string) => {
+    const idx = slide.cues.findIndex((c) => c.targetId === targetId);
+    if (idx === -1) return;
+    modeRef.current = 'main';
+    activeCueIndexRef.current = idx;
+    setMode('main');
+    setPhase('teaching');
+    setActiveCueIndex(idx);
+    setClipProgressPct(0);
+    setCurrentTimeSec(0);
+    setDurationSec(0);
+    playLessonAudio(slide.cues[idx].audio, false);
   };
 
   const fmtTime = (s: number) => {
@@ -568,9 +638,19 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
             <button
               type="button"
               onClick={() => {
-                midCheckedSlidesRef.current.delete(slide.id);
-                setPhase('teaching');
-                playLessonAudio(mode === 'simple' ? slide.audioSimple : slide.audioMain, false);
+                if (mode === 'simple') {
+                  setPhase('teaching');
+                  setClipProgressPct(0);
+                  playLessonAudio(slide.audioSimple, false);
+                } else {
+                  activeCueIndexRef.current = 0;
+                  setActiveCueIndex(0);
+                  setPhase('teaching');
+                  setClipProgressPct(0);
+                  if (slide.cues[0]) {
+                    playLessonAudio(slide.cues[0].audio, false);
+                  }
+                }
               }}
               className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] text-xs font-bold cursor-pointer whitespace-nowrap"
               title="Rudia somo hili tangu mwanzo"
@@ -597,7 +677,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[var(--line)] space-y-2">
+        <div className="mt-4 pt-3 border-t border-[var(--line)] space-y-2.5">
           <div className="flex items-center gap-3">
             <span className="font-mono-code text-xs text-[var(--muted)] w-10">{fmtTime(currentTimeSec)}</span>
             <input
@@ -605,14 +685,11 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
               min={0}
               max={100}
               step={0.5}
-              value={progressPct}
-              aria-label="Maendeleo ya sauti ya somo"
+              value={clipProgressPct}
+              aria-label="Maendeleo ya kipengele kinachofundishwa"
               onChange={(e) => {
                 const pct = Number(e.target.value);
-                setProgressPct(pct);
-                if (slide.midCheckpointPct && pct >= slide.midCheckpointPct) {
-                  midCheckedSlidesRef.current.add(slide.id);
-                }
+                setClipProgressPct(pct);
                 if (lessonAudioRef.current && lessonAudioRef.current.duration) {
                   lessonAudioRef.current.currentTime = (pct / 100) * lessonAudioRef.current.duration;
                 }
@@ -622,11 +699,37 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
             <span className="font-mono-code text-xs text-[var(--muted)] w-10 text-right">{fmtTime(durationSec)}</span>
           </div>
 
+          {mode === 'main' && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {slide.cues.map((c, idx) => {
+                const isCurCue = phase === 'teaching' && idx === activeCueIndex;
+                const isDoneCue =
+                  phase !== 'teaching' || idx < activeCueIndex;
+                return (
+                  <button
+                    key={c.targetId}
+                    type="button"
+                    onClick={() => handleJumpToCue(c.targetId)}
+                    className={`px-2.5 py-1 rounded-md border text-[11px] font-bold transition-colors cursor-pointer ${
+                      isCurCue
+                        ? 'border-[var(--coral)] bg-[var(--coral-soft)] text-[var(--coral)]'
+                        : isDoneCue
+                        ? 'border-[var(--teal)] bg-[var(--teal-soft)]/60 text-[var(--teal)]'
+                        : 'border-[var(--line)] bg-[var(--surface-alt)] text-[var(--muted)] hover:border-[var(--fg)]'
+                    }`}
+                  >
+                    {idx + 1}. {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
               {activeCue ? (
                 <span className="font-semibold text-[var(--coral)]">
-                  Tupo pamoja, <b>{studentName}</b>? Angalia ubaoni → <b>{activeCue.label}</b> ({activeCue.hint})
+                  Kipengele {activeCueIndex + 1}/{slide.cues.length} · Angalia ubaoni → <b>{activeCue.label}</b> ({activeCue.hint})
                 </span>
               ) : (
                 <span className="text-[var(--muted)]">
@@ -635,7 +738,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
               )}
             </div>
             <span className="font-mono-code text-[var(--muted)]">
-              Umekamilisha {completedSlides.length}/{LESSON_SLIDES.length} masomo
+              Somo {Math.round(overallSlidePct)}% · Umekamilisha {completedSlides.length}/{LESSON_SLIDES.length}
             </span>
           </div>
           {audioStatusMsg && (
@@ -667,41 +770,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
         })}
       </div>
 
-      {phase === 'mid-checking' && slide.midCheckQuestion && (
-        <div
-          role="dialog"
-          aria-live="assertive"
-          className="wb-card p-5 md:p-6 border-2 border-[var(--coral)] bg-[var(--coral-soft)]/50 space-y-3"
-        >
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--coral)]">
-            <Hand className="w-4 h-4" />
-            <span>Swali la Katikati la Mr. Michael · {studentName}</span>
-          </div>
-          <h3 className="text-lg md:text-xl font-extrabold leading-snug">
-            {studentName}, {slide.midCheckQuestion.charAt(0).toLowerCase() + slide.midCheckQuestion.slice(1)}
-          </h3>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={handleContinueAfterMidCheck}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--teal)] text-white font-bold text-xs md:text-sm shadow-[2px_2px_0_var(--fg)] cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Ndiyo Mr. Michael, tupo pamoja — Endelea</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleNotUnderstood}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] text-[var(--coral)] font-bold text-xs md:text-sm cursor-pointer"
-            >
-              <HelpCircle className="w-4 h-4" />
-              <span>Bado kidogo — Nielezee kwa mfano mwepesi</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {mode === 'simple' && (
+      {mode === 'simple' && phase !== 'contact-michael' && (
         <div className="wb-card p-5 bg-[var(--gold-soft)]/55 border-[var(--gold)]">
           <div className="flex items-start gap-3">
             <Lightbulb className="w-6 h-6 text-[var(--gold)] shrink-0 mt-0.5" />
@@ -721,15 +790,79 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  modeRef.current = 'main';
+                  activeCueIndexRef.current = 0;
                   setMode('main');
-                  midCheckedSlidesRef.current.delete(slide.id);
-                  playLessonAudio(slide.audioMain, false);
+                  setActiveCueIndex(0);
+                  setPhase('teaching');
+                  setClipProgressPct(0);
+                  if (slide.cues[0]) {
+                    playLessonAudio(slide.cues[0].audio, false);
+                  }
                 }}
                 className="mt-2 text-xs font-bold underline text-[var(--fg)] cursor-pointer"
               >
                 Rudi kwenye somo kamili la ubaoni
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {phase === 'contact-michael' && (
+        <div
+          role="region"
+          aria-live="assertive"
+          className="wb-card p-6 border-2 border-[var(--coral)] bg-[var(--coral-soft)]/45 space-y-4"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--coral)]">
+                Msaada wa Moja kwa Moja · Mr. Michael Jibulika
+              </span>
+              <h3 className="text-xl font-extrabold">
+                {studentName}, mtafute Michael aweze kukuelezea kwa undani hadharani!
+              </h3>
+              <p className="text-sm text-[var(--muted)]">
+                Usiache somo likushinde rafiki yangu. Wasiliana moja kwa moja na Mr. Michael Jibulika (UDOM / DAMIC Global Services) akufafanulie ana kwa ana au WhatsApp, kisha endelea na somo linalofuata.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAdvanceAfterContact}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border-2 border-[var(--fg)] bg-[var(--teal)] text-white font-bold text-sm shadow-[3px_3px_0_var(--fg)] shrink-0 cursor-pointer"
+            >
+              <span>
+                {currentSlideIndex < LESSON_SLIDES.length - 1
+                  ? 'Endelea Sehemu Nyingine'
+                  : 'Kamilisha Kozi'}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <a
+              href="tel:+255774303294"
+              className="flex items-center gap-3 p-3.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] hover:border-[var(--teal)] transition-colors"
+            >
+              <Phone className="w-5 h-5 text-[var(--teal)] shrink-0" />
+              <div>
+                <div className="text-xs font-bold text-[var(--muted)]">Simu / WhatsApp</div>
+                <div className="text-sm font-extrabold font-mono-code">+255 774 303 294</div>
+              </div>
+            </a>
+            <a
+              href="mailto:jibulikamichael@gmail.com"
+              className="flex items-center gap-3 p-3.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] hover:border-[var(--teal)] transition-colors"
+            >
+              <Mail className="w-5 h-5 text-[var(--coral)] shrink-0" />
+              <div>
+                <div className="text-xs font-bold text-[var(--muted)]">Barua Pepe (Email)</div>
+                <div className="text-sm font-extrabold font-mono-code">jibulikamichael@gmail.com</div>
+              </div>
+            </a>
           </div>
         </div>
       )}
@@ -810,7 +943,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
 
         <div
           className={`p-5 rounded-2xl border-2 transition-all ${
-            phase === 'checking'
+            phase === 'checking' || phase === 'checking-after-simple'
               ? 'border-[var(--coral)] bg-[var(--coral-soft)]/45 shadow-[4px_4px_0_var(--fg)]'
               : 'border-[var(--line)] bg-[var(--surface-alt)]'
           }`}
@@ -819,22 +952,39 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--teal)]">
                 <UserCheck className="w-4 h-4" />
-                <span>Ukaguzi wa Uelewa · {studentName}</span>
+                <span>
+                  {phase === 'checking-after-simple'
+                    ? `Ukaguzi Baada ya Mfano Mwepesi · ${studentName}`
+                    : `Ukaguzi wa Uelewa · ${studentName}`}
+                </span>
               </div>
               <h3 className="text-base md:text-lg font-extrabold">
-                {studentName}, {slide.checkQuestion.charAt(0).toLowerCase() + slide.checkQuestion.slice(1)}
+                {phase === 'checking-after-simple'
+                  ? `${studentName}, baada ya maelezo mepesi na mifano ya kila siku, je sasa umeelewa vizuri?`
+                  : `${studentName}, ${slide.checkQuestion.charAt(0).toLowerCase() + slide.checkQuestion.slice(1)}`}
               </h3>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={handleNotUnderstood}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] text-[var(--coral)] font-bold text-xs md:text-sm hover:bg-[var(--coral-soft)] cursor-pointer"
-              >
-                <HelpCircle className="w-4 h-4" />
-                <span>Sijaelewa — Nielezee Rahisi Zaidi</span>
-              </button>
+              {phase === 'checking-after-simple' ? (
+                <button
+                  type="button"
+                  onClick={handleStillNotUnderstood}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] text-[var(--coral)] font-bold text-xs md:text-sm hover:bg-[var(--coral-soft)] cursor-pointer"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  <span>Bado Sijaelewa — Nataka Ufafanuzi Zaidi</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleNotUnderstood}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[var(--fg)] bg-[var(--surface)] text-[var(--coral)] font-bold text-xs md:text-sm hover:bg-[var(--coral-soft)] cursor-pointer"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  <span>Sijaelewa — Nielezee Rahisi Zaidi</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -843,7 +993,11 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {currentSlideIndex < LESSON_SLIDES.length - 1
+                  {phase === 'checking-after-simple'
+                    ? currentSlideIndex < LESSON_SLIDES.length - 1
+                      ? 'Ndiyo, Sasa Nimeelewa — Endelea'
+                      : 'Ndiyo, Sasa Nimeelewa — Maliza Kozi'
+                    : currentSlideIndex < LESSON_SLIDES.length - 1
                     ? 'Ndiyo, Nimeelewa — Endelea'
                     : 'Nimeelewa — Maliza Kozi'}
                 </span>
