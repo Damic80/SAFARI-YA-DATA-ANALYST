@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="sw" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UDOSO-CNMS Leadership Management System V1.0</title>
+    
+    <!-- Firebase SDK (Official & Fast) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans:['Inter','sans-serif'], serif:['Tinos','"Times New Roman"','serif'], display:['"Playfair Display"','serif'] } } } }
+    </script>
+    <style>
+        @media print { .no-print { display:none !important; } body { background:white !important; } }
+        .times-font { font-family: 'Tinos','Times New Roman',Times,serif; }
+        .preview-scroll::-webkit-scrollbar { width:6px; height:6px; }
+        .preview-scroll::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; }
+        .theme-swatch { width:32px;height:32px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .15s; }
+        .theme-swatch.active { border-color:#0f172a; transform:scale(1.12); }
+        .a4-page {
+            width: 794px; min-height: 1123px; padding: 50px 60px; background: white;
+            margin: 0 auto; box-sizing: border-box; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: relative; transform-origin: top center;
+        }
+        .a4-wrapper {
+            width: 100%; overflow-x: auto; display: flex; justify-content: flex-start; padding-bottom: 20px;
+        }
+        @media (min-width: 850px) { .a4-wrapper { justify-content: center; } }
+        .table-responsive { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    </style>
+</head>
+<body class="h-full font-sans text-slate-900 antialiased">
+<div id="app"></div>
+
+<script>
+// ==================================================================
+// FIREBASE CONFIGURATION (High Speed Real-time Database)
+// ==================================================================
+const firebaseConfig = {
+    apiKey: "AIzaSyCpnv_qZiwUoZg0yvlleE9uU3LlOO6oIRw",
+    databaseURL: "https://udoso-cnms-default-rtdb.firebaseio.com",
+    projectId: "udoso-cnms"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const auth = firebase.auth();
+const db = firebase.database();
+
+const SECRETARIATS = [
+  'OFISI YA GAVANA',
+  'SEKRETARIETI YA ELIMU NA UVUMBUZI',
+  'SEKRETARIETI YA FEDHA NA MIKOPO',
+  'SEKRETARIETI YA MICHEZO, HABARI NA MAWASILIANO',
+  'SEKRETARIETI YA AFYA, CHAKULA, JINSIA NA WATU WENYE MAHITAJI MAALUMU',
+  'SEKRETARIETI YA ULINZI NA USAFIRISHAJI',
+  'SEKRETARIETI YA MAKAZI, MIUNDOMBINU, MAJI, UMEME NA MAZINGIRA',
+  'SEKRETARIETI YA KATIBA, SHERIA NA UTAWALA BORA'
+];
+
+const THEMES = {
+  'OFISI YA GAVANA': [
+    {name:'Royal Blue',primary:'#1e3a8a',light:'#eff6ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Deep Emerald',primary:'#064e3b',light:'#ecfdf5',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Burgundy',primary:'#881337',light:'#fff1f2',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Amber Gold',primary:'#78350f',light:'#fffbeb',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Slate Pro',primary:'#0f172a',light:'#f8fafc',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA ELIMU NA UVUMBUZI': [
+    {name:'Ocean Blue',primary:'#0c4a6e',light:'#f0f9ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Teal',primary:'#134e4a',light:'#f0fdfa',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Indigo',primary:'#312e81',light:'#eef2ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Sky',primary:'#0369a1',light:'#f0f9ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Forest',primary:'#14532d',light:'#f0fdf4',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA FEDHA NA MIKOPO': [
+    {name:'Money Green',primary:'#14532d',light:'#f0fdf4',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Emerald',primary:'#064e3b',light:'#ecfdf5',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Lime',primary:'#3f6212',light:'#f7fee7',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Teal Deep',primary:'#134e4a',light:'#f0fdfa',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Moss',primary:'#365314',light:'#f7fee7',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA MICHEZO, HABARI NA MAWASILIANO': [
+    {name:'Victory Orange',primary:'#7c2d12',light:'#fff7ed',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Sport Red',primary:'#7f1d1d',light:'#fef2f2',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Energy Amber',primary:'#78350f',light:'#fffbeb',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Bold Rose',primary:'#881337',light:'#fff1f2',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Crimson',primary:'#7f1d1d',light:'#fef2f2',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA AFYA, CHAKULA, JINSIA NA WATU WENYE MAHITAJI MAALUMU': [
+    {name:'Care Rose',primary:'#831843',light:'#fdf2f8',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Health Red',primary:'#7f1d1d',light:'#fef2f2',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Healing Pink',primary:'#701a75',light:'#fdf2f8',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Wellness Purple',primary:'#4c1d95',light:'#faf5ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Vitality Coral',primary:'#7c2d12',light:'#fff7ed',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA ULINZI NA USAFIRISHAJI': [
+    {name:'Guard Navy',primary:'#1e3a8a',light:'#eff6ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Safety Slate',primary:'#1e293b',light:'#f8fafc',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Alert Red',primary:'#7f1d1d',light:'#fef2f2',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Steel Blue',primary:'#334155',light:'#f8fafc',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Dark Knight',primary:'#020617',light:'#f8fafc',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA MAKAZI, MIUNDOMBINU, MAJI, UMEME NA MAZINGIRA': [
+    {name:'Earth Brown',primary:'#451a03',light:'#fffbeb',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Water Cyan',primary:'#164e63',light:'#ecfeff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Nature Green',primary:'#14532d',light:'#f0fdf4',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Warm Sand',primary:'#713f12',light:'#fefce8',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Deep Blue',primary:'#0c4a6e',light:'#f0f9ff',accent:'#fbbf24',text:'#ffffff'}
+  ],
+  'SEKRETARIETI YA KATIBA, SHERIA NA UTAWALA BORA': [
+    {name:'Justice Purple',primary:'#4c1d95',light:'#faf5ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Law Navy',primary:'#1e3a8a',light:'#eff6ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Crimson Law',primary:'#881337',light:'#fff1f2',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Deep Violet',primary:'#2e1065',light:'#f5f3ff',accent:'#fbbf24',text:'#ffffff'},
+    {name:'Royal Purple',primary:'#3b0764',light:'#faf5ff',accent:'#fbbf24',text:'#ffffff'}
+  ]
+};
+
+const INITIAL_USERS = [
+  { id:'admin', username:'michael', name:'Michael Fabian Jibulika', title:'KATIBU MKUU MTENDAJI UDOSO CNMS 2026/2027', sec:'OFISI YA GAVANA', phone:'0774303194', role:'admin', avatar:'https://placehold.co/150x150/1e3a8a/ffffff?text=M', isSetup:false, passwordHash:null, questions:[] },
+  { id:'gavana', username:'paul', name:'Paul Elias Mashini', title:'GAVANA WA CNMS', sec:'OFISI YA GAVANA', phone:'0653312677', role:'leader', avatar:'https://placehold.co/150x150/047857/ffffff?text=P', isSetup:false, passwordHash:null, questions:[] },
+  { id:'naibu_gavana', username:'judemarry', name:'Judemarry Methodius', title:'NAIBU GAVANA WA CNMS', sec:'OFISI YA GAVANA', phone:'0624045951', role:'leader', avatar:'https://placehold.co/150x150/b45309/ffffff?text=J', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec1', username:'sabato', name:'Sabato S. Magendo', title:'KATIBU ELIMU NA UVUMBUZI', sec:'SEKRETARIETI YA ELIMU NA UVUMBUZI', phone:'0743339820', role:'leader', partner:'Dalin D. Mabuyu (Naibu Katibu)', avatar:'https://placehold.co/150x150/2563eb/ffffff?text=S', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec2', username:'dalin', name:'Dalin D. Mabuyu', title:'NAIBU KATIBU ELIMU NA UVUMBUZI', sec:'SEKRETARIETI YA ELIMU NA UVUMBUZI', phone:'0716682675', role:'leader', partner:'Sabato S. Magendo (Katibu)', avatar:'https://placehold.co/150x150/2563eb/ffffff?text=D', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec3', username:'neema', name:'Neema R. Katoto', title:'KATIBU FEDHA NA MIKOPO', sec:'SEKRETARIETI YA FEDHA NA MIKOPO', phone:'0758881071', role:'leader', partner:'Japhet L. Lukas (Naibu Katibu)', avatar:'https://placehold.co/150x150/059669/ffffff?text=N', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec4', username:'japhet', name:'Japhet L. Lukas', title:'NAIBU KATIBU FEDHA NA MIKOPO', sec:'SEKRETARIETI YA FEDHA NA MIKOPO', phone:'0760567950', role:'leader', partner:'Neema R. Katoto (Katibu)', avatar:'https://placehold.co/150x150/059669/ffffff?text=J', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec5', username:'bathromeo', name:'Bathromeo W. Kanyungu', title:'KATIBU MICHEZO, HABARI NA MAWASILIANO', sec:'SEKRETARIETI YA MICHEZO, HABARI NA MAWASILIANO', phone:'0610754022', role:'leader', avatar:'https://placehold.co/150x150/d97706/ffffff?text=B', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec6', username:'robert', name:'Robert C. Masule', title:'KATIBU AFYA, CHAKULA, JINSIA NA WATU WENYE MAHITAJI MAALUMU', sec:'SEKRETARIETI YA AFYA, CHAKULA, JINSIA NA WATU WENYE MAHITAJI MAALUMU', phone:'0756466729', role:'leader', partner:'Isabela P. Kalalika (Naibu Katibu)', avatar:'https://placehold.co/150x150/dc2626/ffffff?text=R', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec7', username:'isabela', name:'Isabela P. Kalalika', title:'NAIBU KATIBU AFYA, CHAKULA, JINSIA NA WATU WENYE MAHITAJI MAALUMU', sec:'SEKRETARIETI YA AFYA, CHAKULA, JINSIA NA WATU WENYE MAHITAJI MAALUMU', phone:'0760921329', role:'leader', partner:'Robert C. Masule (Katibu)', avatar:'https://placehold.co/150x150/dc2626/ffffff?text=I', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec8', username:'razack', name:'Razack B. Nkondi', title:'KATIBU ULINZI NA USAFIRISHAJI', sec:'SEKRETARIETI YA ULINZI NA USAFIRISHAJI', phone:'0695503301', role:'leader', avatar:'https://placehold.co/150x150/7c3aed/ffffff?text=R', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec9', username:'pasicali', name:'Pasicali E. Alex', title:'KATIBU MAKAZI, MIUNDOMBINU, MAJI, UMEME NA MAZINGIRA', sec:'SEKRETARIETI YA MAKAZI, MIUNDOMBINU, MAJI, UMEME NA MAZINGIRA', phone:'0793219724', role:'leader', avatar:'https://placehold.co/150x150/0891b2/ffffff?text=P', isSetup:false, passwordHash:null, questions:[] },
+  { id:'sec10', username:'muzna', name:'Muzna H. Shomary', title:'KATIBU KATIBA, SHERIA NA UTAWALA BORA', sec:'SEKRETARIETI YA KATIBA, SHERIA NA UTAWALA BORA', phone:'0746289746', role:'leader', avatar:'https://placehold.co/150x150/db2777/ffffff?text=M', isSetup:false, passwordHash:null, questions:[] }
+];
+
+const SECURITY_QUESTIONS = [
+    "Jina la mzazi wako wa kike?",
+    "Chuo ulichosoma elimu ya sekondari?",
+    "Mji uliozaliwa?",
+    "Jina la rafiki yako wa kwanza kabisa?",
+    "Rangi unayopenda zaidi?"
+];
+
+let state = {
+  isLoggedIn:false, currentUser:null, activeTab:'dashboard', users: JSON.parse(JSON.stringify(INITIAL_USERS)),
+  whatsappLinks:{ year1:'', year2:'', year3:'' },
+  gavanaOfficeStamp: '',
+  userAssets: {},
+  assets: {
+    udomLogo:'https://placehold.co/140x140/0284c7/ffffff?text=UDOM',
+    udosoLogo:'https://placehold.co/140x140/d97706/ffffff?text=UDOSO'
+  },
+  posterDraft: {
+    personName:'Isabela P. Kalalika',
+    personTitle:'Naibu Katibu, Sekretariet Ya Afya, Chakula, Jinsia Na Watu Wenye Mahitaji Maalumu',
+    reason:'HERI YA SIKU YA KUZALIWA',
+    message:'Ofisi ya Gavana, Ndaki ya Sayansi Asilia na Hisabati (CNMS), kwa niaba ya Serikali ya Wanafunzi (UDOSO), inakutakia Heri ya Siku ya Kuzaliwa. Tunakutakia afya njema, umri mrefu na mafanikio endelevu katika uongozi na masomo yako.',
+    imageUrl:'https://placehold.co/400x400/1e3a8a/ffffff?text=ISABELA',
+    themeIndex:0,
+    position:'center'
+  },
+  announcements:[],
+  reports:[],
+  lastModified: 0
+};
+
+// HELPER FUNCTIONS
+function notify(msg,type='success'){
+  const d=document.createElement('div');
+  d.className=`fixed bottom-5 right-5 z-[100] p-4 rounded-xl shadow-2xl text-white font-medium flex items-center space-x-3 ${type==='success'?'bg-emerald-600':type==='error'?'bg-red-600':'bg-amber-600'}`;
+  d.innerHTML=`<i class="fa-solid ${type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-triangle-exclamation'} text-xl"></i><span>${msg}</span>`;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),5000);
+}
+
+async function hashPassword(password) {
+    const msgBuffer = new TextEncoder().encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function currentTheme(){ return THEMES[state.currentUser.sec]?.[state.currentUser.themeIdx??0] || THEMES['OFISI YA GAVANA'][0]; }
+function userOf(id){ return state.users.find(u=>u.id===id) || state.currentUser; }
+function getSignatureFor(userId){ return state.userAssets[userId]?.signature || null; }
+function getStampFor(userId){
+  const u = userOf(userId);
+  if (!u) return null;
+  if (u.sec === 'OFISI YA GAVANA') return state.gavanaOfficeStamp;
+  return state.userAssets[userId]?.stamp || null;
+}
+function isGavanaOfficeUser(id){ return userOf(id)?.sec === 'OFISI YA GAVANA'; }
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fileToBase64(f,cb){ const r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f); }
+
+function compressImage(file, maxW, maxH, format = 'image/jpeg') {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                let width = img.width;
+                let height = img.height;
+                if (width > maxW) { height = Math.round((height * maxW) / width); width = maxW; }
+                if (height > maxH) { width = Math.round((width * maxH) / height); height = maxH; }
+                const canvas = document.createElement('canvas');
+                canvas.width = width; canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                if (format === 'image/jpeg') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                }
+                ctx.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL(format, 0.85)); 
+            };
+        };
+    });
+}
+
+// ==================================================================
+// REALTIME DATA SYNCING ACROSS DEVICES
+// ==================================================================
+let syncTimeout;
+function triggerSync() {
+    if (!auth.currentUser) return;
+    clearTimeout(syncTimeout);
+    syncTimeout = setTimeout(() => {
+        state.lastModified = Date.now();
+        const payload = {
+            users: state.users,
+            userAssets: state.userAssets,
+            assets: state.assets,
+            gavanaOfficeStamp: state.gavanaOfficeStamp,
+            whatsappLinks: state.whatsappLinks,
+            announcements: state.announcements,
+            reports: state.reports,
+            lastModified: state.lastModified
+        };
+        localStorage.setItem('udoso_cache', JSON.stringify(payload));
+        db.ref('state').set(payload).catch((err) => {
+            notify("Sync error: " + err.message, "error");
+        });
+    }, 800); 
+}
+
+function initRealtimeSync() {
+    db.ref('state').on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            if (data.users) state.users = data.users;
+            if (data.userAssets) state.userAssets = data.userAssets;
+            if (data.assets) state.assets = data.assets;
+            if (data.gavanaOfficeStamp) state.gavanaOfficeStamp = data.gavanaOfficeStamp;
+            if (data.whatsappLinks) state.whatsappLinks = data.whatsappLinks;
+            if (data.announcements) state.announcements = data.announcements;
+            if (data.reports) state.reports = data.reports;
+            if (data.lastModified) state.lastModified = data.lastModified;
+            
+            localStorage.setItem('udoso_cache', JSON.stringify(data));
+
+            if (state.isLoggedIn) {
+                const current = state.users.find(u => u.id === state.currentUser.id);
+                if (current) state.currentUser = { ...state.currentUser, ...current };
+                render();
+            }
+        }
+    });
+}
+
+function connectToFirebase() {
+    auth.signInAnonymously().catch(function(error) {
+        if (error.code === 'auth/operation-not-allowed') {
+            notify("Firebase Anonymous Sign-in haijawashwa kwenye console.", "error");
+        }
+    });
+    
+    auth.onAuthStateChanged(function(user) {
+        if (user) {
+            initRealtimeSync();
+        }
+    });
+}
+
+// HEADER DISPLAY
+function renderOfficialHeader(sec,o={}){
+  const s=(o.scale||1)*(o.compact?0.74:1), L=state.assets;
+  const img=u=>`<img src="${u}" style="width:${86*s}px;height:${86*s}px;object-fit:contain;display:block">`;
+  return `<div style="font-family:'Tinos','Times New Roman',serif;color:#000;width:100%">
+  <table style="width:100%;border-collapse:collapse;table-layout:fixed"><tr>
+    <td style="width:${100*s}px;vertical-align:middle;text-align:left;padding:0">${img(L.udomLogo)}</td>
+    <td style="vertical-align:middle;text-align:center;padding:0 6px;line-height:1.25">
+      <div style="color:#1e3a8a;font-size:${23*s}px;font-weight:700">CHUO KIKUU CHA DODOMA</div>
+      <div style="font-size:${15.5*s}px;font-weight:700;margin-top:${3*s}px">NDAKI YA SAYANSI ASILIA NA HISABATI (CNMS)</div>
+      <div style="color:#d97706;font-size:${15.5*s}px;font-weight:700;margin-top:${3*s}px">SERIKALI YA WANAFUNZI (UDOSO)</div>
+      <div style="font-size:${14*s}px;font-weight:700;margin-top:${3*s}px;text-transform:uppercase">${esc(sec)}</div></td>
+    <td style="width:${100*s}px;vertical-align:middle;text-align:right;padding:0"><div style="display:flex;justify-content:flex-end">${img(L.udosoLogo)}</div></td>
+  </tr></table>
+  ${o.compact?'':`<div style="text-align:center;color:#475569;font-size:${12.5*s}px;margin:${8*s}px 0 ${6*s}px">S.L.P 259, DODOMA &nbsp;|&nbsp; Simu: +255774303194 &nbsp;|&nbsp; Barua Pepe: udoso@udom.ac.tz</div>`}
+  <div style="border-top:${3*s}px solid #1e3a8a;border-bottom:${1.5*s}px solid #1e3a8a;height:${3*s}px;margin-top:${o.compact?6*s:0}px"></div></div>`;
+}
+
+// MODALS & AUTHENTICATION
+function openModal(html,wide){
+  closeModal();
+  const m=document.createElement('div');
+  m.id='modal';m.className='fixed inset-0 z-[90] bg-black/60 flex items-start justify-center overflow-auto p-3';
+  m.innerHTML=`<div class="bg-white rounded-2xl shadow-2xl w-full ${wide?'max-w-4xl':'max-w-lg'} my-6 animate-fade-in-up">${html}</div>`;
+  m.onclick=e=>{if(e.target===m)closeModal();};
+  document.body.appendChild(m);
+}
+function closeModal(){document.getElementById('modal')?.remove();}
+
+function openSetupModal() {
+    openModal(`
+        <div class="p-6 space-y-4">
+            <div class="text-center mb-2"><i class="fa-solid fa-shield-halved text-blue-600 text-4xl mb-2"></i><h3 class="text-xl font-bold">Weka Password kwa Mara ya Kwanza</h3></div>
+            <p class="text-sm text-slate-500 text-center">Weka username yako (bila kujali herufi kubwa/ndogo) na namba yako ya simu iliyosajiliwa.</p>
+            <div><label class="block text-xs font-bold uppercase mb-1">Username Yako</label><input id="suUser" placeholder="mfano: sabato" class="w-full p-3 border rounded-xl text-sm"></div>
+            <div><label class="block text-xs font-bold uppercase mb-1">Namba ya Simu</label><input id="suPhone" placeholder="mfano: 0743339820" class="w-full p-3 border rounded-xl text-sm"></div>
+            <button onclick="verifyIdentity()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold hover:bg-blue-700">Thibitisha Utambulisho</button>
+            <div class="text-center"><button onclick="closeModal()" class="text-xs text-slate-500 underline">Ghairi</button></div>
+        </div>
+    `);
+}
+
+function verifyIdentity() {
+    const u = document.getElementById('suUser').value.trim().toLowerCase();
+    const p = document.getElementById('suPhone').value.trim();
+    const user = state.users.find(x => x.username.toLowerCase() === u && x.phone === p);
+    if (!user) { notify('Username au Namba ya simu haijulikani kwenye mfumo!', 'error'); return; }
+    if (user.isSetup) { notify('Tayari umeshaweka password. Tumia kitufe cha "Umesahau Password?"', 'error'); return; }
+    
+    openModal(`
+        <div class="p-6 space-y-4">
+            <h3 class="text-lg font-bold">Karibu ${esc(user.name)}</h3>
+            <p class="text-sm text-slate-500">Weka password yako mpya na majibu ya maswali 3 ya usalama.</p>
+            <div><label class="block text-xs font-bold uppercase mb-1">Password Mpya</label><input type="password" id="newPass" class="w-full p-3 border rounded-xl text-sm"></div>
+            <div><label class="block text-xs font-bold uppercase mb-1">Rudia Password</label><input type="password" id="newPass2" class="w-full p-3 border rounded-xl text-sm"></div>
+            <hr class="my-2">
+            <div class="space-y-3">
+                ${[0,1,2].map(i=>`
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Swali la ${i+1}</label>
+                        <select id="q${i}" class="w-full p-2 border rounded-lg text-sm mb-1">
+                            ${SECURITY_QUESTIONS.map(q=>`<option value="${q}">${q}</option>`).join('')}
+                        </select>
+                        <input id="a${i}" placeholder="Jibu lako hapa" class="w-full p-2 border rounded-lg text-sm">
+                    </div>
+                `).join('')}
+            </div>
+            <button onclick="saveSetup('${user.id}')" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700 mt-2">Hifadhi & Ingia</button>
+        </div>
+    `);
+}
+
+async function saveSetup(userId) {
+    const p1 = document.getElementById('newPass').value;
+    const p2 = document.getElementById('newPass2').value;
+    if (p1.length < 4) { notify('Password iwe angalau herufi/namba 4.', 'error'); return; }
+    if (p1 !== p2) { notify('Password hazifanani!', 'error'); return; }
+    
+    const q = [document.getElementById('q0').value, document.getElementById('q1').value, document.getElementById('q2').value];
+    const a = [document.getElementById('a0').value.trim().toLowerCase(), document.getElementById('a1').value.trim().toLowerCase(), document.getElementById('a2').value.trim().toLowerCase()];
+    
+    if (!a[0] || !a[1] || !a[2]) { notify('Jaza majibu yote ya maswali ya usalama!', 'error'); return; }
+    if (q[0] === q[1] || q[0] === q[2] || q[1] === q[2]) { notify('Chagua maswali 3 tofauti!', 'error'); return; }
+
+    const hash = await hashPassword(p1);
+    const user = state.users.find(x => x.id === userId);
+    user.passwordHash = hash;
+    user.questions = q.map((question, i) => ({ q: question, a: a[i] }));
+    user.isSetup = true;
+
+    triggerSync(); 
+    notify('Password imewekwa kikamilifu!');
+    state.currentUser = {...user, themeIdx:0};
+    state.isLoggedIn = true;
+    
+    localStorage.setItem('udoso_session', JSON.stringify(state.currentUser));
+    closeModal();
+    render();
+}
+
+function openForgotModal() {
+    openModal(`
+        <div class="p-6 space-y-4">
+            <h3 class="text-lg font-bold">Umesahau Password?</h3>
+            <p class="text-sm text-slate-500">Weka username yako ili kupata maswali ya usalama.</p>
+            <div><input id="fgUser" placeholder="Username yako" class="w-full p-3 border rounded-xl text-sm"></div>
+            <button onclick="loadSecurityQuestions()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold">Endelea</button>
+            <div class="text-center"><button onclick="closeModal()" class="text-xs text-slate-500 underline">Ghairi</button></div>
+        </div>
+    `);
+}
+
+function loadSecurityQuestions() {
+    const u = document.getElementById('fgUser').value.trim().toLowerCase();
+    const user = state.users.find(x => x.username.toLowerCase() === u);
+    if (!user || !user.isSetup) { notify('Mtumiaji hajulikani au hajaweka password.', 'error'); return; }
+    
+    openModal(`
+        <div class="p-6 space-y-4">
+            <h3 class="text-lg font-bold">Jibu Maswali ya Usalama</h3>
+            <p class="text-sm text-slate-500">Jibu maswali yote 3 kwa usahihi.</p>
+            ${user.questions.map((q, i) => `
+                <div>
+                    <label class="block text-xs font-bold mb-1">${i+1}. ${q.q}</label>
+                    <input id="fa${i}" class="w-full p-3 border rounded-xl text-sm">
+                </div>
+            `).join('')}
+            <button onclick="verifyAnswers('${user.id}')" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold">Thibitisha Majibu</button>
+        </div>
+    `);
+}
+
+function verifyAnswers(userId) {
+    const user = state.users.find(x => x.id === userId);
+    let correct = true;
+    for (let i = 0; i < 3; i++) {
+        const ans = document.getElementById('fa' + i).value.trim().toLowerCase();
+        if (ans !== user.questions[i].a) { correct = false; break; }
+    }
+    if (!correct) { notify('Majibu si sahihi.', 'error'); return; }
+    
+    openModal(`
+        <div class="p-6 space-y-4">
+            <h3 class="text-lg font-bold text-emerald-600"><i class="fa-solid fa-check-circle"></i> Majibu ni Sahihi!</h3>
+            <p class="text-sm text-slate-500">Weka password yako mpya.</p>
+            <div><label class="block text-xs font-bold mb-1">Password Mpya</label><input type="password" id="resetPass" class="w-full p-3 border rounded-xl text-sm"></div>
+            <div><label class="block text-xs font-bold mb-1">Rudia Password</label><input type="password" id="resetPass2" class="w-full p-3 border rounded-xl text-sm"></div>
+            <button onclick="saveNewPassword('${user.id}')" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold">Hifadhi Password</button>
+        </div>
+    `);
+}
+
+async function saveNewPassword(userId) {
+    const p1 = document.getElementById('resetPass').value;
+    const p2 = document.getElementById('resetPass2').value;
+    if (p1.length < 4) { notify('Password iwe angalau herufi 4.', 'error'); return; }
+    if (p1 !== p2) { notify('Password hazifanani!', 'error'); return; }
+    
+    const hash = await hashPassword(p1);
+    state.users.find(x => x.id === userId).passwordHash = hash;
+    triggerSync();
+    
+    notify('Password imebadilishwa kikamilifu!');
+    closeModal();
+    render();
+}
+
+// CASE-INSENSITIVE LOGIN HANDLER
+async function handleLogin(e){
+  e.preventDefault();
+  const u = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const p = document.getElementById('loginPassword').value;
+  
+  // Case-insensitive username check
+  const user = state.users.find(x => x.username.toLowerCase() === u);
+  if (!user) { notify('Jina la mtumiaji halipo!', 'error'); return; }
+  if (!user.isSetup) { notify('Bado hujaweka password. Bonyeza "Weka Password" chini.', 'error'); return; }
+
+  const hash = await hashPassword(p);
+  if (hash === user.passwordHash) {
+      state.currentUser = {...user, themeIdx:0};
+      state.isLoggedIn = true;
+      localStorage.setItem('udoso_session', JSON.stringify(state.currentUser));
+      notify(`Karibu, ${user.name}!`);
+      render();
+  } else {
+      notify('Password si sahihi!', 'error');
+  }
+}
+
+function handleLogout(){ 
+    state.isLoggedIn=false; 
+    state.currentUser=null; 
+    localStorage.removeItem('udoso_session');
+    render(); 
+}
+function switchTab(t){ state.activeTab=t; state.menuOpen=false; render(); window.scrollTo(0,0); }
+function setMyTheme(i){ state.currentUser.themeIdx=i; localStorage.setItem('udoso_session', JSON.stringify(state.currentUser)); render(); notify('Rangi imebadilishwa'); }
+
+// CORE RENDER METHOD
+function render(){
+  const app=document.getElementById('app');
+  if(!state.isLoggedIn){ app.innerHTML=renderLogin(); return; }
+  const t=currentTheme();
+  app.innerHTML=`
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print border-b border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <button onclick="state.menuOpen=!state.menuOpen;render()" class="md:hidden p-2.5 rounded-lg bg-slate-800 text-white"><i class="fa-solid fa-bars"></i></button>
+          <div class="p-2 rounded-lg font-bold hidden md:block shadow-lg" style="background:${t.primary}"><i class="fa-solid fa-building-columns"></i></div>
+          <div><h1 class="font-bold text-base sm:text-lg tracking-tight">UDOSO-CNMS SYSTEM</h1>
+          <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Serikali ya Wanafunzi • V1.0 High-Speed</p></div>
+        </div>
+        <div class="flex items-center space-x-3">
+          <div class="hidden lg:flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+            <span class="text-[10px] text-emerald-400 font-bold flex items-center gap-1"><i class="fa-solid fa-bolt"></i> Real-time Active</span>
+          </div>
+          <label class="relative cursor-pointer group" title="Badilisha picha">
+            <img src="${state.currentUser.avatar}" class="w-10 h-10 rounded-full object-cover border-2 shadow" style="border-color:${t.accent}">
+            <input type="file" accept="image/*" class="hidden" onchange="changeProfilePic(event)">
+            <div class="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs transition-opacity"><i class="fa-solid fa-camera"></i></div>
+          </label>
+          <div class="hidden sm:block text-left text-xs border-l border-slate-700 pl-3">
+            <div class="font-bold text-slate-100">${state.currentUser.name}</div>
+            <div style="color:${t.accent}" class="font-medium text-[10px] uppercase tracking-wider">${state.currentUser.title.substring(0,25)}...</div>
+          </div>
+          <button onclick="handleLogout()" class="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-2.5 rounded-lg text-xs transition-colors" title="Ondoka"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </header>
+    <div class="flex-1 flex flex-col md:flex-row min-h-[calc(100vh-64px)]">
+      <aside class="${state.menuOpen?'block':'hidden'} md:block w-full md:w-64 bg-slate-900 text-slate-300 p-4 space-y-2 no-print border-r border-slate-800 flex-shrink-0">
+        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-2 mt-2">Menyu Kuu</div>
+        <nav class="space-y-1">
+          ${navBtn('dashboard','fa-chart-pie','Dashboard',t)}
+          ${navBtn('announcements','fa-bullhorn','Matangazo & WhatsApp',t)}
+          ${navBtn('reports','fa-file-lines','Ripoti za Kila Siku',t)}
+          ${state.currentUser.role==='admin'?navBtn('master_report','fa-file-invoice','Master Merged Report',t):''}
+          ${state.currentUser.role==='admin'?navBtn('user_management','fa-users-cog','Usimamizi wa Watumiaji',t):''}
+          ${state.currentUser.role==='admin'?navBtn('admin_assets','fa-images','Asset Manager',t):''}
+          ${state.currentUser.role==='admin'?navBtn('whatsapp_settings','fa-whatsapp','WhatsApp Links',t):''}
+          ${navBtn('generator','fa-file-signature','Muunda Tangazo Rasmi',t)}
+          ${navBtn('posters','fa-image','Poster & Pongezi',t)}
+          ${navBtn('settings','fa-gear','Sahihi & Muhuri',t)}
+        </nav>
+        <div class="pt-4 border-t border-slate-800 mt-4">
+          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 px-3">Rangi ya Ofisi</div>
+          <div class="grid grid-cols-5 gap-2 px-3">
+            ${(THEMES[state.currentUser.sec]||[]).map((th,i)=>`<button onclick="setMyTheme(${i})" title="${th.name}" class="theme-swatch ${state.currentUser.themeIdx===i?'active':''}" style="background:${th.primary}"></button>`).join('')}
+          </div>
+        </div>
+      </aside>
+      <main class="flex-1 p-4 sm:p-8 overflow-y-auto bg-slate-50 min-w-0">${renderTab()}</main>
+    </div>
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-500 text-[11px] py-4 text-center no-print font-medium">
+      &copy; 2026/2027 UDOSO-CNMS • Michael Fabian Jibulika (Katibu Mkuu Mtendaji) • Version 1.0 High-Speed
+    </footer>
+  `;
+}
+
+function navBtn(id,icon,label,t){
+  const active=state.activeTab===id;
+  return `<button onclick="switchTab('${id}')" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm ${active?'text-white shadow-lg':'hover:bg-slate-800 text-slate-400 hover:text-slate-200'} transition-all" style="${active?'background:'+t.primary:''}">
+    <i class="fa-solid ${icon} w-5 text-center"></i><span>${label}</span></button>`;
+}
+
+function renderLogin(){
+  return `<div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border border-slate-200 space-y-6 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-amber-400"></div>
+      <div class="text-center space-y-2 mt-4">
+        <div class="flex justify-center space-x-4 mb-3"><img src="${state.assets.udomLogo}" class="w-16 h-16 object-contain"><img src="${state.assets.udosoLogo}" class="w-16 h-16 object-contain"></div>
+        <h2 class="text-2xl font-bold tracking-tight">UDOSO-CNMS</h2>
+        <p class="text-xs text-slate-500 uppercase font-bold tracking-widest">Leadership System V1.0</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4 mt-6">
+        <div><label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Username (Herufi yoyote)</label>
+          <input type="text" id="loginUsername" required placeholder="mfano: michael / MICHAEL" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600"></div>
+        <div><label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600"></div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold p-3.5 rounded-xl shadow-lg transition-all"><i class="fa-solid fa-lock mr-2"></i>Ingia Mfumoni</button>
+      </form>
+      <div class="flex flex-col space-y-3 border-t border-slate-100 pt-5 text-center">
+        <button onclick="openSetupModal()" class="text-sm text-blue-600 font-semibold hover:text-blue-800"><i class="fa-solid fa-user-plus mr-1"></i> Weka Password kwa Mara ya Kwanza</button>
+        <button onclick="openForgotModal()" class="text-sm text-rose-600 font-semibold hover:text-rose-800"><i class="fa-solid fa-key mr-1"></i> Umesahau Password?</button>
+      </div>
+    </div></div>`;
+}
+
+function renderTab(){
+  switch(state.activeTab){
+    case 'dashboard': return dashTab();
+    case 'announcements': return annTab();
+    case 'reports': return repTab();
+    case 'master_report': return masterTab();
+    case 'user_management': return userMgmtTab();
+    case 'admin_assets': return assetsTab();
+    case 'whatsapp_settings': return waTab();
+    case 'generator': return genTab();
+    case 'posters': return posterTab();
+    case 'settings': return settingsTab();
+    default: return dashTab();
+  }
+}
+
+// TAB VIEWS
+function dashTab(){
+  const t=currentTheme();
+  const mySig=getSignatureFor(state.currentUser.id);
+  const myStamp=getStampFor(state.currentUser.id);
+  return `<div class="space-y-6">
+    <div class="text-white p-6 sm:p-8 rounded-2xl shadow-xl relative overflow-hidden" style="background:linear-gradient(135deg,${t.primary},${t.primary}dd)">
+      <div class="relative z-10">
+        <span class="bg-white/20 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Akaunti Yako Rasmi</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-3">${state.currentUser.name}</h2>
+        <p class="text-white/90 text-sm mt-1 font-medium">${state.currentUser.title}</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">WhatsApp Groups</div>
+        <div class="text-xl font-bold mt-2 text-slate-800">3 Linked</div></div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Matangazo</div>
+        <div class="text-2xl font-bold mt-2 text-slate-800">${state.announcements.filter(a=>a.secretariat===state.currentUser.sec).length}</div></div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Matukio ya Ripoti</div>
+        <div class="text-2xl font-bold mt-2 text-slate-800">${state.reports.find(r=>r.secretariat===state.currentUser.sec)?.entries.length||0}</div></div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Rangi</div>
+        <div class="text-sm font-bold mt-2" style="color:${t.primary}">${t.name}</div></div>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <h3 class="font-bold text-slate-800 mb-4">Sahihi & Muhuri Wako Rasmi</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+          <div class="text-[10px] font-bold uppercase text-slate-500 mb-2">Sahihi Yako</div>
+          <div class="bg-white rounded-lg p-4 flex items-center justify-center h-24 border border-slate-100">
+            ${mySig?`<img src="${mySig}" class="max-h-20 object-contain">`:`<span class="text-slate-400 italic text-xs">Bado haijawekwa</span>`}
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+          <div class="text-[10px] font-bold uppercase text-slate-500 mb-2">Muhuri</div>
+          <div class="bg-white rounded-lg p-4 flex items-center justify-center h-24 border border-slate-100">
+            ${myStamp?`<img src="${myStamp}" class="max-h-20 object-contain">`:`<span class="text-slate-400 italic text-xs">Bado haijawekwa</span>`}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function userMgmtTab(){
+    return `<div class="space-y-6">
+        <div><h2 class="text-2xl font-bold text-slate-800">Usimamizi wa Watumiaji</h2></div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm table-responsive">
+            <table class="w-full text-sm text-left min-w-[800px]">
+                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                    <tr><th class="p-4 font-bold">Jina</th><th class="p-4 font-bold">Cheo</th><th class="p-4 font-bold">Username</th><th class="p-4 font-bold">Hali</th><th class="p-4 font-bold">Hatua</th></tr>
+                </thead>
+                <tbody>
+                    ${state.users.map(u=>`
+                        <tr class="border-t border-slate-100">
+                            <td class="p-4 font-bold text-slate-800">${esc(u.name)}</td>
+                            <td class="p-4 text-xs text-slate-500">${esc(u.title)}</td>
+                            <td class="p-4 font-mono text-xs bg-slate-50 rounded px-2 py-1 inline-block mt-3">${esc(u.username)}</td>
+                            <td class="p-4">${u.isSetup ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-md text-[10px] font-bold">Imewekwa</span>` : `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md text-[10px] font-bold">Bado</span>`}</td>
+                            <td class="p-4">${u.role !== 'admin' ? `<button onclick="adminResetPass('${u.id}')" class="bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold">Reset</button>` : ''}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    </div>`;
+}
+
+function adminResetPass(userId) {
+    if (!confirm('Una uhakika unataka kum-reset password kiongozi huyu?')) return;
+    const u = state.users.find(x => x.id === userId);
+    u.isSetup = false; u.passwordHash = null; u.questions = [];
+    triggerSync();
+    notify(`Password ya ${u.name} imereset!`);
+    render();
+}
+
+function posterTab(){
+  return `<div class="space-y-6">
+    <div class="no-print flex justify-between items-center gap-4">
+      <div><h2 class="text-2xl font-bold text-slate-800">Poster & Pongezi</h2></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 no-print">
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Jina</label><input type="text" id="pName" value="${state.posterDraft.personName}" class="w-full p-2.5 border rounded-lg text-sm" oninput="updatePosterDraft()"></div>
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Cheo</label><input type="text" id="pTitle" value="${state.posterDraft.personTitle}" class="w-full p-2.5 border rounded-lg text-sm" oninput="updatePosterDraft()"></div>
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Kichwa</label><input type="text" id="pReason" value="${state.posterDraft.reason}" class="w-full p-2.5 border rounded-lg text-sm" oninput="updatePosterDraft()"></div>
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Ujumbe</label><textarea id="pMessage" rows="4" class="w-full p-2.5 border rounded-lg text-sm" oninput="updatePosterDraft()">${state.posterDraft.message}</textarea></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-[11px] font-bold uppercase mb-1">Muundo</label>
+            <select id="pPosition" class="w-full p-2.5 border rounded-lg text-sm" onchange="updatePosterDraft()">
+              <option value="center" ${state.posterDraft.position==='center'?'selected':''}>Mviringo</option>
+              <option value="top" ${state.posterDraft.position==='top'?'selected':''}>Mraba</option>
+            </select>
+          </div>
+          <div><label class="block text-[11px] font-bold uppercase mb-1">Rangi</label>
+            <select id="pTheme" class="w-full p-2.5 border rounded-lg text-sm" onchange="updatePosterDraft()">
+              ${(THEMES[state.currentUser.sec]||[]).map((th,i)=>`<option value="${i}" ${state.posterDraft.themeIndex===i?'selected':''}>${th.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Pakia Picha</label><input type="file" accept="image/*" class="w-full p-2 border rounded-lg text-sm" onchange="uploadPosterImage(event)"></div>
+        <button onclick="downloadPoster()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl"><i class="fa-solid fa-download mr-2"></i>Pakua (HD)</button>
+      </div>
+      <div class="lg:col-span-8 flex justify-center bg-slate-200/50 p-4 sm:p-8 rounded-2xl overflow-auto preview-scroll">
+        <div id="posterPreviewContainer" class="flex justify-center w-full">${renderPosterHTML()}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function updatePosterDraft(){
+  state.posterDraft.personName = document.getElementById('pName').value;
+  state.posterDraft.personTitle = document.getElementById('pTitle').value;
+  state.posterDraft.reason = document.getElementById('pReason').value;
+  state.posterDraft.message = document.getElementById('pMessage').value;
+  state.posterDraft.position = document.getElementById('pPosition').value;
+  state.posterDraft.themeIndex = parseInt(document.getElementById('pTheme').value);
+  document.getElementById('posterPreviewContainer').innerHTML = renderPosterHTML();
+}
+
+async function uploadPosterImage(e){
+  const f=e.target.files[0]; if(!f) return;
+  state.posterDraft.imageUrl = await compressImage(f, 600, 600, 'image/jpeg');
+  document.getElementById('posterPreviewContainer').innerHTML = renderPosterHTML();
+  notify('Picha imepakiwa!');
+}
+
+function renderPosterHTML(){
+  const p = state.posterDraft;
+  const theme = THEMES[state.currentUser.sec][p.themeIndex];
+  const secName = state.currentUser.sec;
+  const sig = getSignatureFor(state.currentUser.id);
+  const stamp = getStampFor(state.currentUser.id);
+
+  let imageHTML = p.position === 'center' ? `
+      <div style="display:flex; justify-content:center; margin-bottom:25px;">
+        <img src="${p.imageUrl}" style="width:280px; height:280px; border-radius:50%; object-fit:cover; border:6px solid ${theme.accent}; box-shadow:0 15px 35px rgba(0,0,0,0.4);">
+      </div>` : `
+      <div style="display:flex; justify-content:center; margin-bottom:25px;">
+        <img src="${p.imageUrl}" style="width:100%; max-width:350px; height:280px; border-radius:16px; object-fit:cover; border:6px solid ${theme.accent}; box-shadow:0 15px 35px rgba(0,0,0,0.4);">
+      </div>`;
+
+  return `
+    <div style="background: linear-gradient(135deg, ${theme.primary} 0%, #000000 150%); width:850px; min-height:1150px; padding:30px; box-sizing:border-box; font-family:'Times New Roman', serif; position:relative; border:10px solid ${theme.primary}; shadow: 0 20px 50px rgba(0,0,0,0.5);">
+      <div style="border: 4px solid ${theme.accent}; padding: 30px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; background:rgba(0,0,0,0.2);">
+        <div style="background:#ffffff; padding:15px 20px; border-radius:8px; margin-bottom:25px;">
+           ${renderOfficialHeader(secName)}
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center;">
+          <h1 style="color:${theme.accent}; font-size:45px; font-family:'Playfair Display', serif; margin:0 0 10px 0; text-transform:uppercase;">${p.reason}</h1>
+          ${imageHTML}
+          <h2 style="color:#ffffff; font-size:38px; margin:0; text-transform:uppercase;">${p.personName}</h2>
+          <div style="color:${theme.accent}; font-size:18px; font-weight:bold; margin-top:8px;">${p.personTitle}</div>
+          <div style="margin-top:30px; padding:25px; border-radius:12px; border:2px solid ${theme.accent}; background:rgba(0,0,0,0.5);">
+            <p style="color:#f1f5f9; font-size:20px; line-height:1.6; text-align:center; font-style:italic; margin:0;">"${p.message}"</p>
+          </div>
+        </div>
+        <div style="margin-top:30px; border-top:1px solid rgba(255,255,255,0.2); padding-top:20px; display:flex; justify-content:space-between; align-items:flex-end;">
+          <div style="text-align:left;">
+            <div style="font-size:12px; font-weight:bold; color:${theme.accent}; text-transform:uppercase;">IMETOLEWA NA,</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${sig ? `<img src="${sig}" style="width:100px; height:auto; filter:brightness(0) invert(1);">` : ''}
+              ${stamp ? `<img src="${stamp}" style="width:60px; height:60px; object-fit:contain;">` : ''}
+            </div>
+            <div style="font-size:18px; font-weight:bold; color:#ffffff; margin-top:5px;">${state.currentUser.name}</div>
+            <div style="font-size:13px; font-weight:bold; color:${theme.accent};">${state.currentUser.title}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function downloadPoster(){
+  const el = document.getElementById('posterPreviewContainer').firstElementChild;
+  try {
+    notify('Inatengeneza HD Image...');
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+    const link = document.createElement('a');
+    link.download = `Poster_${state.posterDraft.personName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png'); link.click();
+    notify('Imepakuliwa kikamilifu!');
+  } catch(err) { notify('Hitilafu: '+err.message, 'error'); }
+}
+
+function annTab(){
+  const t=currentTheme();
+  const visible=state.currentUser.role==='admin'?state.announcements:state.announcements.filter(a=>a.secretariat===state.currentUser.sec||a.secretariat==='OFISI YA GAVANA');
+  return `<div class="space-y-6">
+    <div class="flex justify-between items-center gap-4">
+      <div><h2 class="text-2xl font-bold text-slate-800">Matangazo & WhatsApp</h2></div>
+      <div class="flex space-x-2">
+        <label class="bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+          <i class="fa-solid fa-upload mr-1"></i> Upload PDF/Picha
+          <input type="file" accept="application/pdf,image/*" class="hidden" onchange="uploadAnnouncement(event)">
+        </label>
+        <button onclick="switchTab('generator')" class="text-white px-4 py-2.5 rounded-xl text-sm font-bold" style="background:${t.primary}">Tengeneza Mpya</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 gap-6">
+      ${visible.map(a=>annCard(a)).join('')||'<div class="text-center p-12 text-slate-400 italic bg-white rounded-2xl border border-slate-200">Hakuna matangazo bado.</div>'}
+    </div>
+  </div>`;
+}
+
+function annCard(a){
+  const theme=THEMES[a.secretariat]?.[a.themeIndex||0]||THEMES['OFISI YA GAVANA'][0];
+  return `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="h-1.5" style="background:${theme.primary}"></div>
+    <div class="p-6 space-y-4">
+      <div class="flex justify-between border-b pb-3">
+        <div><span class="text-[10px] font-bold px-3 py-1 rounded-full uppercase" style="background:${theme.light};color:${theme.primary}">${a.secretariat}</span>
+          <span class="text-slate-400 text-xs ml-2">${a.date}</span></div>
+        <div class="text-xs text-slate-500">Na: <b>${a.author}</b></div>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800">${a.title}</h3>
+      <p class="text-slate-700 text-sm whitespace-pre-wrap">${a.content||''}</p>
+      <div class="bg-slate-50 p-4 rounded-xl border space-y-3">
+        <div class="text-[10px] font-bold uppercase text-slate-500">WhatsApp Groups:</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${['Mwaka 1','Mwaka 2','Mwaka 3'].map(grp=>{
+            const info=a.sharedGroups[grp]||{shared:false};
+            return `<div class="bg-white p-3 rounded-xl border">
+              <div class="flex justify-between items-center mb-2"><span class="font-bold text-xs">${grp}</span>
+                ${info.shared?`<span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Tayari</span>`:`<span class="bg-amber-100 text-amber-800 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Bado</span>`}</div>
+              ${info.shared?`<div class="text-[10px] text-slate-500">Na: <b>${info.by}</b></div>`
+              :`<button onclick="shareWA(${a.id},'${grp}')" class="w-full bg-emerald-600 text-white font-bold py-1.5 rounded-lg text-xs"><i class="fa-brands fa-whatsapp mr-1"></i>Tuma Sasa</button>`}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div></div>`;
+}
+
+async function uploadAnnouncement(e){
+  const f=e.target.files[0]; if(!f) return;
+  const isPdf=f.type==='application/pdf';
+  let b64 = isPdf ? await new Promise(r => fileToBase64(f, r)) : await compressImage(f, 1200, 1200, 'image/jpeg');
+  state.announcements.unshift({
+      id:Date.now(), authorId:state.currentUser.id, title:'TANGAZO — '+f.name.replace(/\.[^.]+$/,''),
+      secretariat:state.currentUser.sec, author:state.currentUser.name,
+      authorTitle:state.currentUser.title, date:new Date().toISOString().split('T')[0],
+      type:'upload', fileUrl:b64, fileType:isPdf?'pdf':'image',
+      themeIndex:state.currentUser.themeIdx||0,
+      sharedGroups:{'Mwaka 1':{shared:false},'Mwaka 2':{shared:false},'Mwaka 3':{shared:false}}
+  });
+  triggerSync();
+  notify('Tangazo limepakiwa!'); render();
+}
+
+function shareWA(id,grp){
+  const a=state.announcements.find(x=>x.id===id); if(!a) return;
+  if(a.sharedGroups[grp]?.shared){ notify(`Tayari limeshatumwa kwenye ${grp}!`,'error'); return; }
+  const link=grp==='Mwaka 1'?state.whatsappLinks.year1:grp==='Mwaka 2'?state.whatsappLinks.year2:state.whatsappLinks.year3;
+  if(!link){ notify('Weka link ya '+grp+' kwenye mipangilio kwanza.','error'); return; }
+  a.sharedGroups[grp]={shared:true,by:state.currentUser.name,time:new Date().toLocaleTimeString()};
+  triggerSync();
+  window.open(link,'_blank');
+  notify('WhatsApp imefunguliwa!'); render();
+}
+
+function repTab(){
+  const t=currentTheme();
+  return `<div class="space-y-6">
+    <div class="flex justify-between items-center gap-4">
+      <div><h2 class="text-2xl font-bold text-slate-800">Ripoti za Kila Siku</h2></div>
+      <div class="flex space-x-2">
+        <button onclick="addEntry()" class="text-white px-4 py-2.5 rounded-xl text-sm font-bold" style="background:${t.primary}"><i class="fa-solid fa-plus mr-1"></i>Rekodi Tukio</button>
+        <button onclick="downloadSecretariatReport('pdf')" class="bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-bold">PDF</button>
+        <button onclick="downloadSecretariatReport('docx')" class="bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold">DOCX</button>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 overflow-x-auto table-responsive">
+      ${reportDocHTML(state.currentUser.sec)}
+    </div>
+  </div>`;
+}
+
+function reportDocHTML(sec){
+  const rep=state.reports.find(r=>r.secretariat===sec);
+  const entries=rep?.entries||[];
+  return `<div class="times-font" style="background:#fff;padding:20px;color:#0f172a;max-width:1000px;margin:auto;min-width:700px;">
+    ${renderOfficialHeader(sec)}
+    <div style="text-align:center;font-weight:bold;font-size:14px;text-decoration:underline;margin:20px 0;">
+      RIPOTI YA UTEKELEZAJI WA SHUGHULI ZA ${sec} KWA MWEZI OKTOBA 2026
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px">
+      <thead><tr style="background:#f1f5f9">
+        <th style="border:1px solid #0f172a;padding:6px;width:32px">S/N</th>
+        <th style="border:1px solid #0f172a;padding:6px;width:80px">TAREHE</th>
+        <th style="border:1px solid #0f172a;padding:6px">TUKIO</th>
+        <th style="border:1px solid #0f172a;padding:6px">UTEKELEZAJI</th>
+        <th style="border:1px solid #0f172a;padding:6px;width:100px">HATUA</th>
+      </tr></thead>
+      <tbody>
+        ${entries.length?entries.map(e=>`<tr>
+          <td style="border:1px solid #0f172a;padding:6px;text-align:center;">${e.s_n}</td>
+          <td style="border:1px solid #0f172a;padding:6px;">${e.date}</td>
+          <td style="border:1px solid #0f172a;padding:6px;font-weight:bold">${e.event}</td>
+          <td style="border:1px solid #0f172a;padding:6px;">${e.implementation}</td>
+          <td style="border:1px solid #0f172a;padding:6px;">${e.hatua}</td>
+        </tr>`).join(''):`<tr><td colspan="5" style="border:1px solid #0f172a;padding:12px;text-align:center;font-style:italic">Hakuna matukio yaliyorekodiwa.</td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function addEntry(){
+  const ev=prompt('Jina la Tukio:'); if(!ev) return;
+  const impl=prompt('Eleza Utekelezaji:'); if(!impl) return;
+  const ht=prompt('Hatua:','Kwa taarifa')||'Kwa taarifa';
+  let r=state.reports.find(x=>x.secretariat===state.currentUser.sec);
+  if(!r){ r={id:Date.now(),secretariat:state.currentUser.sec,month:'OKTOBA 2026',entries:[]}; state.reports.push(r); }
+  r.entries.push({s_n:r.entries.length+1,date:new Date().toLocaleDateString('en-GB'),event:ev,implementation:impl,hatua:ht});
+  triggerSync();
+  notify('Tukio limeingizwa!'); render();
+}
+
+async function downloadSecretariatReport(fmt){
+  const holder=document.createElement('div');
+  holder.innerHTML=reportDocHTML(state.currentUser.sec); document.body.appendChild(holder);
+  if(fmt==='pdf'){
+    await html2pdf().set({margin:8,filename:`Ripoti_${state.currentUser.sec}.pdf`,jsPDF:{unit:'mm',format:'a4'}}).from(holder).save();
+    notify('PDF imepakuliwa!');
+  } else {
+    const rep=state.reports.find(r=>r.secretariat===state.currentUser.sec);
+    const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell}=docx;
+    const rows=[new TableRow({children:['S/N','TAREHE','TUKIO','UTEKELEZAJI','HATUA'].map(h=>new TableCell({children:[new Paragraph({children:[new TextRun({text:h,bold:true})]})]}))})];
+    (rep?.entries||[]).forEach(e=>rows.push(new TableRow({children:[e.s_n,e.date,e.event,e.implementation,e.hatua].map(v=>new TableCell({children:[new Paragraph({children:[new TextRun({text:String(v)})]})]}))})));
+    const doc=new Document({sections:[{children:[new Table({rows})]}]});
+    Packer.toBlob(doc).then(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`Ripoti_${state.currentUser.sec}.docx`; a.click(); notify('DOCX imepakuliwa!'); });
+  }
+  holder.remove();
+}
+
+function masterTab(){
+  const ordered=['OFISI YA GAVANA',...SECRETARIATS.filter(s=>s!=='OFISI YA GAVANA')];
+  return `<div class="space-y-6">
+    <div class="flex justify-between items-center gap-4">
+      <div><h2 class="text-2xl font-bold text-slate-800">Master Merged Report</h2></div>
+      <div class="flex space-x-2">
+        <button onclick="downloadMaster('pdf')" class="bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-bold">PDF</button>
+        <button onclick="downloadMaster('docx')" class="bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold">DOCX</button>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-xl border p-4 overflow-x-auto table-responsive" id="masterReportDoc">
+      <div class="times-font" style="padding:20px;background:white;min-width:800px;">
+        ${renderOfficialHeader('OFISI YA GAVANA')}
+        <div style="text-align:center;font-weight:bold;font-size:14px;text-decoration:underline;margin:20px 0">RIPOTI YA UTEKELEZAJI WA SHUGHULI ZA OFISI YA GAVANA NA SEKRETARIETI ZA UDOSO CNMS KWA MWEZI OKTOBA 2026</div>
+        ${ordered.map((sec,i)=>{
+          const r=state.reports.find(x=>x.secretariat===sec); if(!r||!r.entries.length) return '';
+          return `<div style="margin-top:16px"><div style="font-weight:bold;font-size:12px;margin-bottom:5px;">${i+1}. ${sec}</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#f1f5f9"><th style="border:1px solid #0f172a;padding:4px;">S/N</th><th style="border:1px solid #0f172a;padding:4px;">TAREHE</th><th style="border:1px solid #0f172a;padding:4px">TUKIO</th><th style="border:1px solid #0f172a;padding:4px">UTEKELEZAJI</th><th style="border:1px solid #0f172a;padding:4px;">HATUA</th></tr></thead>
+              <tbody>${r.entries.map(e=>`<tr><td style="border:1px solid #0f172a;padding:4px;text-align:center">${e.s_n}</td><td style="border:1px solid #0f172a;padding:4px">${e.date}</td><td style="border:1px solid #0f172a;padding:4px;font-weight:bold">${e.event}</td><td style="border:1px solid #0f172a;padding:4px;">${e.implementation}</td><td style="border:1px solid #0f172a;padding:4px">${e.hatua}</td></tr>`).join('')}</tbody>
+            </table></div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+async function downloadMaster(fmt){
+  const el=document.getElementById('masterReportDoc').firstElementChild;
+  if(fmt==='pdf'){ await html2pdf().set({margin:8,filename:'Master_Ripoti_UDOSO_CNMS.pdf',jsPDF:{unit:'mm',format:'a4'}}).from(el).save(); notify('PDF imepakuliwa!'); }
+  else { notify('Tumia PDF kupakua Master Report.', 'error'); }
+}
+
+function assetsTab(){
+  return `<div class="space-y-6">
+    <div><h2 class="text-2xl font-bold text-slate-800">Asset Manager</h2></div>
+    <div class="bg-white rounded-2xl border p-5 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${logoCard('udomLogo','Nembo ya UDOM')}${logoCard('udosoLogo','Nembo ya UDOSO')}</div>
+    </div>
+    <div class="bg-white rounded-2xl border p-5 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${state.users.map(u=>userAssetCard(u.id,u.name,u.title,true,true)).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function logoCard(key,label){
+  return `<div class="border rounded-xl p-4 bg-slate-50"><div class="text-[10px] font-bold uppercase mb-2">${label}</div>
+    <div class="bg-white rounded-lg p-3 flex items-center justify-center h-20 border"><img src="${state.assets[key]}" class="max-h-16 object-contain"></div>
+    <label class="block mt-3 text-center bg-slate-800 text-white font-bold py-2 rounded-lg text-xs cursor-pointer">Badilisha<input type="file" accept="image/*" class="hidden" onchange="uploadLogo(event,'${key}')"></label></div>`;
+}
+
+function userAssetCard(userId,name,title,showSig,showStamp){
+  const sig=state.userAssets[userId]?.signature;
+  const stamp=getStampFor(userId);
+  return `<div class="border rounded-xl p-4 space-y-3 bg-slate-50"><div class="text-xs font-bold uppercase">${name}</div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><div class="text-[9px] font-bold uppercase mb-1">Sahihi</div>
+        <div class="bg-white rounded-lg p-2 flex items-center justify-center h-16 border">${sig?`<img src="${sig}" class="max-h-12 object-contain">`:`<span class="text-[10px] text-slate-300">—</span>`}</div>
+        <label class="block mt-1 text-center bg-slate-200 text-xs font-bold py-1 rounded cursor-pointer">Weka<input type="file" accept="image/*" class="hidden" onchange="uploadUserAsset(event,'${userId}','signature')"></label></div>
+      <div><div class="text-[9px] font-bold uppercase mb-1">Muhuri</div>
+        <div class="bg-white rounded-lg p-2 flex items-center justify-center h-16 border">${stamp?`<img src="${stamp}" class="max-h-12 object-contain">`:`<span class="text-[10px] text-slate-300">—</span>`}</div>
+        <label class="block mt-1 text-center bg-slate-200 text-xs font-bold py-1 rounded cursor-pointer">Weka<input type="file" accept="image/*" class="hidden" onchange="uploadUserAsset(event,'${userId}','stamp')"></label></div>
+    </div></div>`;
+}
+
+async function uploadLogo(e,key){ 
+    const f=e.target.files[0]; if(!f) return; 
+    state.assets[key]=await compressImage(f, 400, 400, 'image/png');
+    triggerSync();
+    notify('Nembo imesasishwa!'); render(); 
+}
+
+async function uploadUserAsset(e,userId,type){
+  const f=e.target.files[0]; if(!f) return;
+  const compressed = await compressImage(f, 400, 200, 'image/png');
+  if(!state.userAssets[userId]) state.userAssets[userId]={signature:null,stamp:null};
+  if(type==='stamp' && userId==='admin'){ state.gavanaOfficeStamp=compressed; state.userAssets.admin.stamp=compressed; }
+  else state.userAssets[userId][type]=compressed;
+  triggerSync();
+  notify('Imesasishwa!'); render();
+}
+
+function settingsTab(){
+  const u=state.currentUser;
+  return `<div class="space-y-6 max-w-3xl">
+    <div><h2 class="text-2xl font-bold text-slate-800">Mipangilio Yangu</h2></div>
+    <div class="bg-white rounded-2xl border p-6 space-y-4 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="border rounded-xl p-4 bg-slate-50"><div class="text-xs font-bold mb-3">Sahihi Yangu</div><div class="bg-white rounded-lg h-24 flex items-center justify-center border mb-3">${getSignatureFor(u.id)?`<img src="${getSignatureFor(u.id)}" class="max-h-20 object-contain">`:'<span class="text-xs text-slate-400">Bado haijawekwa</span>'}</div><label class="block text-center bg-slate-800 text-white font-bold py-2 rounded-lg text-xs cursor-pointer"><i class="fa-solid fa-camera mr-1"></i> Pakia Sahihi<input type="file" accept="image/*" class="hidden" onchange="uploadUserAsset(event,'${u.id}','signature')"></label></div>
+        <div class="border rounded-xl p-4 bg-slate-50"><div class="text-xs font-bold mb-3">Muhuri</div><div class="bg-white rounded-lg h-24 flex items-center justify-center border mb-3">${getStampFor(u.id)?`<img src="${getStampFor(u.id)}" class="max-h-20 object-contain">`:'<span class="text-xs text-slate-400">Bado haijawekwa</span>'}</div><label class="block text-center bg-slate-800 text-white font-bold py-2 rounded-lg text-xs cursor-pointer"><i class="fa-solid fa-camera mr-1"></i> Pakia Muhuri<input type="file" accept="image/*" class="hidden" onchange="uploadUserAsset(event,'${u.id}','stamp')"></label></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function waTab(){
+  return `<div class="space-y-6 max-w-3xl">
+    <div><h2 class="text-2xl font-bold text-slate-800">WhatsApp Group Links</h2></div>
+    <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <div><label class="block text-[11px] font-bold uppercase mb-1">Mwaka 1</label><input id="ly1" value="${state.whatsappLinks.year1}" placeholder="https://chat.whatsapp.com/..." class="w-full p-3 border rounded-xl text-sm"></div>
+      <div><label class="block text-[11px] font-bold uppercase mb-1">Mwaka 2</label><input id="ly2" value="${state.whatsappLinks.year2}" placeholder="https://chat.whatsapp.com/..." class="w-full p-3 border rounded-xl text-sm"></div>
+      <div><label class="block text-[11px] font-bold uppercase mb-1">Mwaka 3</label><input id="ly3" value="${state.whatsappLinks.year3}" placeholder="https://chat.whatsapp.com/..." class="w-full p-3 border rounded-xl text-sm"></div>
+      <button onclick="saveWA()" class="bg-blue-600 text-white font-bold px-6 py-3 rounded-xl">Hifadhi Links</button>
+    </div>
+  </div>`;
+}
+
+function saveWA(){
+  state.whatsappLinks.year1=document.getElementById('ly1').value.trim();
+  state.whatsappLinks.year2=document.getElementById('ly2').value.trim();
+  state.whatsappLinks.year3=document.getElementById('ly3').value.trim();
+  triggerSync();
+  notify('Links zimehifadhiwa!');
+}
+
+function genTab(){
+  return `<div class="space-y-6">
+    <div class="no-print"><h2 class="text-2xl font-bold text-slate-800">Muunda Tangazo Rasmi</h2></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4 no-print">
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Kichwa</label><input id="genTitle" value="YAH: USHIRIKI KATIKA ZOEZI LA MAPOKEZI 2026/2027" class="w-full p-3 border rounded-xl text-sm font-bold"></div>
+        <div><label class="block text-[11px] font-bold uppercase mb-1">Maudhui</label><textarea id="genBody" rows="8" class="w-full p-3 border rounded-xl text-sm">Ofisi inapenda kuwatangazia viongozi na wanafunzi wote kuwa zoezi la mapokezi litafanyika kwa kuzingatia maadili mema na nidhamu ya hali ya juu.</textarea></div>
+        <div class="flex space-x-2">
+          <button onclick="updatePreview()" class="flex-1 bg-blue-600 text-white font-bold p-3 rounded-xl">Sasisha Preview</button>
+          <button onclick="downloadGenerator('pdf')" class="bg-slate-800 text-white font-bold px-4 py-3 rounded-xl">PDF</button>
+        </div>
+        <button onclick="publishAnnouncement()" class="w-full bg-emerald-600 text-white font-bold p-3 rounded-xl"><i class="fa-solid fa-bullhorn mr-1"></i> Hifadhi kama Tangazo</button>
+      </div>
+      <div class="a4-wrapper bg-slate-200 p-4 rounded-2xl preview-scroll" style="max-height: 800px;">
+        <div id="genPreview" class="times-font">${genPreviewHTML()}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function genPreviewHTML(){
+  const sig=getSignatureFor(state.currentUser.id);
+  const stamp=getStampFor(state.currentUser.id);
+  return `<div class="a4-page">
+    ${renderOfficialHeader(state.currentUser.sec)}
+    <div style="text-align:right;font-size:15px;font-weight:bold;margin:25px 0 15px;">Tarehe: ${new Date().toLocaleDateString('en-GB')}</div>
+    <div id="gpH" style="text-align:center;font-size:18px;font-weight:bold;text-decoration:underline;margin:25px 0;">YAH: USHIRIKI KATIKA ZOEZI LA MAPOKEZI 2026/2027</div>
+    <div id="gpB" style="font-size:15px;line-height:1.8;text-align:justify;margin:20px 0;white-space:pre-wrap;">Ofisi inapenda kuwatangazia viongozi na wanafunzi wote kuwa zoezi la mapokezi litafanyika kwa kuzingatia maadili mema na nidhamu ya hali ya juu.</div>
+    <div style="margin-top:40px;">
+      <div style="font-size:14px;font-weight:bold">IMETOLEWA NA,</div>
+      <div style="display:flex;align-items:center;gap:15px;margin-top:12px">
+        ${sig?`<img src="${sig}" style="height:80px;width:auto">`:''}
+        ${stamp?`<img src="${stamp}" style="width:80px;height:80px;object-fit:contain">`:''}
+      </div>
+      <div style="font-size:16px;font-weight:bold;margin-top:10px">${state.currentUser.name.toUpperCase()}</div>
+      <div style="font-size:14px;font-weight:bold">${state.currentUser.title}</div>
+    </div>
+  </div>`;
+}
+
+function updatePreview(){
+  document.getElementById('gpH').innerText=document.getElementById('genTitle').value;
+  document.getElementById('gpB').innerHTML=document.getElementById('genBody').value.replace(/\n/g,'<br>');
+  notify('Preview imesasishwa');
+}
+
+async function downloadGenerator(fmt){
+  const el=document.getElementById('genPreview').firstElementChild;
+  if(fmt==='pdf'){ 
+      await html2pdf().set({margin:0, filename:'Tangazo_Rasmi.pdf', jsPDF:{unit:'mm',format:'a4'}}).from(el).save(); 
+      notify('PDF imepakuliwa'); 
+  }
+}
+
+function publishAnnouncement(){
+  state.announcements.unshift({ id:Date.now(), authorId:state.currentUser.id, title:document.getElementById('genTitle').value, secretariat:state.currentUser.sec, author:state.currentUser.name, authorTitle:state.currentUser.title, date:new Date().toISOString().split('T')[0], type:'created', content:document.getElementById('genBody').value, themeIndex:state.currentUser.themeIdx||0, sharedGroups:{'Mwaka 1':{shared:false},'Mwaka 2':{shared:false},'Mwaka 3':{shared:false}} });
+  triggerSync();
+  notify('Tangazo limehifadhiwa!'); switchTab('announcements');
+}
+
+async function changeProfilePic(e){ 
+    const f=e.target.files[0]; if(!f) return; 
+    state.currentUser.avatar=await compressImage(f, 300, 300, 'image/jpeg'); 
+    triggerSync();
+    notify('Picha imebadilishwa'); render(); 
+}
+
+// APP INITIALIZATION
+window.onload = () => {
+    const savedSession = localStorage.getItem('udoso_session');
+    if (savedSession) {
+        try {
+            const u = JSON.parse(savedSession);
+            const dbUser = state.users.find(x => x.id === u.id);
+            if (dbUser) {
+                state.currentUser = { ...dbUser, themeIdx: u.themeIdx || 0 };
+                state.isLoggedIn = true;
+            }
+        } catch(e) {}
+    }
+    
+    const localCache = localStorage.getItem('udoso_cache');
+    if (localCache) {
+        try {
+            const c = JSON.parse(localCache);
+            if (c.users) state.users = c.users;
+            if (c.announcements) state.announcements = c.announcements;
+            if (c.reports) state.reports = c.reports;
+            if (c.assets) state.assets = c.assets;
+            if (c.userAssets) state.userAssets = c.userAssets;
+            if (c.gavanaOfficeStamp) state.gavanaOfficeStamp = c.gavanaOfficeStamp;
+            if (c.lastModified) state.lastModified = c.lastModified;
+        } catch(e) {}
+    }
+
+    render();
+    connectToFirebase();
+};
+</script>
+</body>
+</html>

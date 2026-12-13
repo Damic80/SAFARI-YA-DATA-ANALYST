@@ -1,0 +1,499 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Safari ya Data Analyst</title>
+<meta name="claude:search" content="Mwongozo wa picha wa Kiswahili kwa anayeanza data analysis: ramani ya ujuzi saba zaidi ya coding, mzunguko wa SAFARI, ngazi ya wiki 12, mti wa kuchagua statistical test, mshauri unaoingiliana, na ramani ya ujuzi binafsi. Unafundisha kwa picha, miradi na teach-back. Pia: data analyst roadmap, beginner visual guide.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=Caveat:wght@600&display=swap">
+<style>
+/* Concept: a teacher's whiteboard. Dot-grid ground, thick ink strokes, marker-coloured nodes (teal = think, blue = show, gold = context, coral = trap). Sections are figure-first; sequence is real only in SAFARI and the 12-week stairs. */
+:root{
+  --bg:#F2F6F7;--surface:#FFFFFF;--fg:#10242B;--muted:#50656D;--line:#CFDCDF;--dot:#C9D6D9;
+  --teal:#0A6B63;--teal-soft:#D9EFEB;--blue:#2B6CB0;--blue-soft:#DCE9F7;
+  --gold:#B87A00;--gold-soft:#FBEBC4;--coral:#C8433A;--coral-soft:#FBE3E0;
+  --display:'Sora','Segoe UI',system-ui,sans-serif;--body:'Source Sans 3','Segoe UI',system-ui,sans-serif;--hand:'Caveat','Comic Sans MS',cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1519;--surface:#12222A;--fg:#E6F0F2;--muted:#95AAB1;--line:#24393F;--dot:#1A2C32;
+  --teal:#4FD1BF;--teal-soft:#123532;--blue:#7DB4F0;--blue-soft:#16283B;
+  --gold:#E8B64F;--gold-soft:#3A2E12;--coral:#F0897F;--coral-soft:#3B1D1B;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1519;--surface:#12222A;--fg:#E6F0F2;--muted:#95AAB1;--line:#24393F;--dot:#1A2C32;
+  --teal:#4FD1BF;--teal-soft:#123532;--blue:#7DB4F0;--blue-soft:#16283B;
+  --gold:#E8B64F;--gold-soft:#3A2E12;--coral:#F0897F;--coral-soft:#3B1D1B;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6;margin:0}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0 0 .9em;max-width:70ch}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:2px solid var(--fg)}
+nav.top .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.top b{font-family:var(--display);font-size:.8rem;letter-spacing:.12em;white-space:nowrap;margin-right:10px}
+nav.top a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.9rem;padding:4px 10px;border-radius:99px;font-weight:600}
+nav.top a:hover{background:var(--teal-soft);color:var(--teal)}
+.hero{padding-block:44px 28px}
+.hero .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.kick{font-family:var(--hand);font-size:1.5rem;color:var(--coral);margin-bottom:2px}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;letter-spacing:-.01em;margin-bottom:14px}
+.hero p.sub{font-size:1.15rem;color:var(--muted)}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.tiles span{width:3.1rem;height:3.1rem;border:2.5px solid var(--fg);border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.5rem;background:var(--surface);box-shadow:3px 3px 0 var(--fg)}
+.tiles span:nth-child(odd){background:var(--teal-soft)}
+.tiles span:nth-child(even){background:var(--gold-soft)}
+.note{font-family:var(--hand);font-size:1.35rem;color:var(--muted)}
+.how{background:var(--surface);border:2.5px solid var(--fg);border-radius:14px;padding:18px 20px;box-shadow:5px 5px 0 var(--fg)}
+.how h2{font-size:1.05rem;margin-bottom:10px}
+.how ol{margin:0;padding-left:1.2em}.how li{margin-bottom:.4em}
+section.s{padding-block:44px 8px}
+.tag{display:inline-block;font-family:var(--hand);font-size:1.45rem;color:var(--teal);margin-bottom:2px}
+section.s h2{font-size:clamp(1.6rem,3.6vw,2.3rem);margin-bottom:8px}
+section.s h3{font-size:1.15rem;margin:26px 0 8px}
+.lead{font-size:1.1rem;color:var(--muted)}
+.fig{background:var(--surface);border:2.5px solid var(--fg);border-radius:14px;padding:12px 12px 8px;margin:18px 0 24px;box-shadow:5px 5px 0 var(--fg)}
+.dg{overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto}
+figcaption{font-size:.92rem;color:var(--muted);padding:8px 6px 4px;max-width:90ch}
+svg text{fill:var(--fg);font-family:var(--body);font-size:13px}
+svg .b{font-weight:700}svg .s{font-size:11.5px;fill:var(--muted)}svg .m{font-size:15px;font-family:var(--display);font-weight:700}
+svg .h{font-family:var(--hand);font-size:19px;font-weight:600}
+svg .big{font-family:var(--display);font-weight:800;font-size:38px}
+svg .c{text-anchor:middle}svg .e{text-anchor:end}
+svg .red{fill:var(--coral)}svg .grn{fill:var(--teal)}
+.nt{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2.5}
+.nb{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2.5}
+.ng{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2.5}
+.nr{fill:var(--coral-soft);stroke:var(--coral);stroke-width:2.5}
+.np{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.ln{stroke:var(--fg);stroke-width:2.5;fill:none}
+.la{stroke:var(--fg);stroke-width:2.5;fill:none;marker-end:url(#ar)}
+.ld{stroke:var(--muted);stroke-width:2;fill:none;stroke-dasharray:6 5}
+.lr{stroke:var(--coral);stroke-width:2.5;fill:none;marker-end:url(#arr)}
+.call{background:var(--surface);border:2px dashed var(--fg);border-radius:12px;padding:12px 16px;margin:16px 0;max-width:80ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:14px 0 22px}
+.card{background:var(--surface);border:2px solid var(--fg);border-radius:12px;padding:14px 16px;min-width:0}
+.card h4{font-size:1rem;margin-bottom:6px}
+.card ul{margin:0;padding-left:1.1em;font-size:.95rem}.card li{margin-bottom:.3em}
+.card p{font-size:.95rem;margin-bottom:.5em}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor;margin-bottom:6px}
+.p-t{color:var(--teal)}.p-b{color:var(--blue)}.p-g{color:var(--gold)}.p-r{color:var(--coral)}
+.say{font-family:var(--hand);font-size:1.3rem;color:var(--coral);margin:6px 0 0}
+.pillar{padding-block:12px}
+.pillar>header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pillar>header span{width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;border:2.5px solid var(--fg);flex:none}
+.pillar h3{margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.cols .card h4{color:var(--teal)}
+.cols .card.x h4{color:var(--coral)}
+#mentor{background:var(--surface);border:2.5px solid var(--fg);border-radius:14px;padding:16px;box-shadow:5px 5px 0 var(--fg);margin:18px 0 26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font:inherit;font-family:var(--display);font-weight:800;font-size:1.2rem;width:3.1rem;height:3.1rem;border:2.5px solid var(--fg);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;position:relative}
+.tabs button[aria-selected="true"]{background:var(--teal);color:var(--surface);box-shadow:3px 3px 0 var(--fg)}
+.tabs button.done::after{content:"✓";position:absolute;top:-8px;right:-6px;background:var(--gold);color:#000;font-size:.75rem;width:1.2rem;height:1.2rem;border-radius:50%;display:grid;place-items:center;border:2px solid var(--fg)}
+#mp h3{margin:0 0 4px}
+.mdone{font:inherit;cursor:pointer;border:2px solid var(--fg);background:var(--gold-soft);color:var(--fg);border-radius:8px;padding:6px 12px;font-weight:700;margin-top:6px}
+.bar{height:10px;border:2px solid var(--fg);border-radius:6px;overflow:hidden;background:var(--bg);max-width:360px;margin:10px 0 2px}
+.bar i{display:block;height:100%;background:var(--teal);width:0}
+.rad{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.sl{display:grid;gap:8px}
+.sl label{display:grid;grid-template-columns:minmax(0,1fr) 2ch;gap:2px 8px;font-size:.92rem;font-weight:600}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--teal)}
+.sl output{text-align:right;font-variant-numeric:tabular-nums}
+.pc{display:grid;gap:6px}
+footer{margin-top:50px;background:var(--fg);color:var(--bg);padding-block:30px}
+footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+footer h3{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:6px}
+footer p{margin:0 0 .3em}
+.cbtn{font:inherit;font-size:.78rem;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;padding:1px 8px;cursor:pointer;margin-left:6px}
+@media (max-width:860px){.hero .grid2,.rad{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor" style="fill:var(--fg)"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--coral)"/></marker>
+</defs></svg>
+
+<nav class="top"><div class="wrap"><b>SAFARI YA DATA</b>
+<a href="#picha">Picha kubwa</a><a href="#safari">SAFARI</a><a href="#ngazi">Ngazi 12</a><a href="#nguzo">Nguzo 7</a><a href="#mti">Mti wa test</a><a href="#mshauri">Mshauri</a><a href="#ramani">Ramani yako</a><a href="#miradi">Miradi</a><a href="#somo">Somo la leo</a></div></nav>
+
+<header class="hero"><div class="wrap"><div class="grid2">
+<div>
+ <div class="kick">Kwa anayeanza leo</div>
+ <h1>Safari ya Data Analyst</h1>
+ <p class="sub">Mwongozo wa picha na hatua kwa hatua. Hauanzi na coding. Unaanza na kufikiri vizuri: swali sahihi, data safi, takwimu zinazoaminika, na hadithi inayoeleweka.</p>
+ <div class="tiles" aria-label="SAFARI: Swali, Angalia, Fanya usafi, Analiza, Rudia, Isimulie"><span>S</span><span>A</span><span>F</span><span>A</span><span>R</span><span>I</span></div>
+ <div class="note">Herufi sita. Kila uchambuzi unapita hapa. Ukikumbuka SAFARI, hutapotea.</div>
+</div>
+<aside class="how"><h2>Jinsi ya kutumia ukurasa huu</h2>
+<ol><li>Tazama <b>picha</b> kwanza, kisha soma maelezo.</li><li>Jaribu <b>mshauri</b> na <b>ramani yako</b> (zinakumbuka maendeleo kwenye kivinjari chako).</li><li>Chora kila picha kwa mkono kwenye daftari. Kuchora ndiko kunakokumbusha.</li><li>Fundisha mtu mwingine ulichojifunza. Hapo ndipo unapojua kama umeelewa.</li></ol></aside>
+</div></div></header>
+
+<main class="wrap">
+<section class="s" id="picha">
+<span class="tag">Hatua ya kwanza: picha kubwa</span>
+<h2>Mchambuzi wa data anahitaji nguzo 7, na coding ni mojawapo ya zana</h2>
+<p class="lead">Wengi huanza kwa kujifunza coding kisha wanashangaa kwa nini hawapati kazi. Kampuni hazilipi kwa code. Zinalipa kwa majibu sahihi ya maswali ya biashara. Ndiyo maana nguzo hizi saba ni muhimu kuliko lugha yoyote ya programu.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 900 590" style="min-width:680px" role="img" aria-label="Ramani ya ujuzi: Data Analyst katikati, nguzo saba zinazoizunguka, na zana za coding kama chombo kimoja chini.">
+<g class="ld"><path d="M450 280 L450 120"/><path d="M450 280 L708 149"/><path d="M450 280 L772 327"/><path d="M450 280 L593 469"/><path d="M450 280 L307 469"/><path d="M450 280 L128 327"/><path d="M450 280 L192 149"/></g>
+<path class="ld" style="stroke:var(--gold)" d="M450 350 L450 524"/>
+<circle cx="450" cy="280" r="74" class="ng"/><text class="c m" x="450" y="276">Data</text><text class="c m" x="450" y="296">Analyst</text>
+<g><rect class="nt" x="355" y="38" width="190" height="64" rx="12"/><text class="c b" x="450" y="66" style="font-size:14.5px">Kuuliza swali sahihi</text><text class="c s" x="450" y="86">Problem framing</text></g>
+<g><rect class="nt" x="613" y="117" width="190" height="64" rx="12"/><text class="c b" x="708" y="145" style="font-size:14.5px">Fikra za takwimu</text><text class="c s" x="708" y="165">Statistical thinking</text></g>
+<g><rect class="nt" x="677" y="295" width="190" height="64" rx="12"/><text class="c b" x="772" y="323" style="font-size:14.5px">Kuelewa data</text><text class="c s" x="772" y="343">Data literacy</text></g>
+<g><rect class="nb" x="498" y="437" width="190" height="64" rx="12"/><text class="c b" x="593" y="465" style="font-size:14.5px">Kuona na kuchora</text><text class="c s" x="593" y="485">Visualization</text></g>
+<g><rect class="nb" x="212" y="437" width="190" height="64" rx="12"/><text class="c b" x="307" y="465" style="font-size:14.5px">Kusimulia hadithi</text><text class="c s" x="307" y="485">Storytelling</text></g>
+<g><rect class="ng" x="33" y="295" width="190" height="64" rx="12"/><text class="c b" x="128" y="323" style="font-size:14.5px">Kujua fani/biashara</text><text class="c s" x="128" y="343">Domain knowledge</text></g>
+<g><rect class="ng" x="97" y="117" width="190" height="64" rx="12"/><text class="c b" x="192" y="145" style="font-size:14.5px">Maadili na nidhamu</text><text class="c s" x="192" y="165">Ethics &amp; documentation</text></g>
+<rect class="np" x="310" y="524" width="280" height="44" rx="10" style="stroke-dasharray:7 5"/><text class="c b" x="450" y="551">Zana: Excel · SQL · Python · Power BI</text>
+<text class="h" x="610" y="548">Zana ni gari. Nguzo 7 ni dereva.</text>
+<text class="h grn" x="40" y="50">kijani = kufikiri</text><text class="h" x="40" y="74" style="fill:var(--blue)">buluu = kuwasilisha</text><text class="h" x="40" y="98" style="fill:var(--gold)">njano = muktadha</text>
+</svg></div><figcaption>Nguzo saba zinamzunguka mchambuzi. Kijani zinahusu kufikiri, buluu kuwasilisha, njano muktadha na uadilifu. Zana (kikasha chenye mstari uliokatika) ni njia ya kuzitekeleza, si kiini cha kazi.</figcaption></figure>
+<div class="cards">
+<div class="card"><span class="pill p-r">Dhana potofu</span><p>"Nijifunze Python kwanza, kisha nitakuwa data analyst."</p></div>
+<div class="card"><span class="pill p-t">Ukweli</span><p>Mtu anayejua kuuliza swali sahihi na kusoma matokeo kwa uaminifu, akitumia Excel tu, ni bora kuliko mtu anayejua code lakini anachagua test isiyofaa.</p></div>
+<div class="card"><span class="pill p-g">Kanuni</span><p>Jifunze nguzo na zana pamoja, ujuzi mmoja kwa wakati. Hatua kwa hatua kwenye ngazi ya wiki 12 hapa chini.</p></div>
+</div>
+</section>
+<section class="s" id="safari">
+<span class="tag">Hatua ya pili: njia ya kila uchambuzi</span>
+<h2>SAFARI: hatua sita ambazo kila kazi inapita</h2>
+<p class="lead">Chini ya kila herufi kuna kazi unayofanya, na juu yake kuna <span style="color:var(--coral);font-weight:700">mtego</span> unaowakumba wachambuzi wengi. Kazi ikikamilika, matokeo mara nyingi huzaa swali jipya na safari inaanza tena.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 960 486" style="min-width:820px" role="img" aria-label="Mzunguko wa SAFARI: Swali, Angalia data, Fanya usafi, Analiza, Rudia na hakiki, Isimulie, kisha mshale unarudi kwenye Swali.">
+<g class="b"><g><rect class="nr" x="20" y="16" width="120" height="52" rx="10"/><text class="c s red b" x="80" y="36" style="fill:var(--coral)">MTEGO</text><text class="c s" x="80" y="53">Kuanza bila swali</text></g>
+<g><rect class="nr" x="180" y="16" width="120" height="52" rx="10"/><text class="c s b" x="240" y="36" style="fill:var(--coral)">MTEGO</text><text class="c s" x="240" y="53">Kuamini data tu</text></g>
+<g><rect class="nr" x="340" y="16" width="120" height="52" rx="10"/><text class="c s b" x="400" y="36" style="fill:var(--coral)">MTEGO</text><text class="c s" x="400" y="53">Kufuta outlier halisi</text></g>
+<g><rect class="nr" x="500" y="16" width="120" height="52" rx="10"/><text class="c s b" x="560" y="36" style="fill:var(--coral)">MTEGO</text><text class="c s" x="560" y="53">Test isiyo sahihi</text></g>
+<g><rect class="nr" x="660" y="16" width="120" height="52" rx="10"/><text class="c s b" x="720" y="36" style="fill:var(--coral)">MTEGO</text><text class="c s" x="720" y="53">Kutorudia code</text></g>
+<g><rect class="nr" x="820" y="16" width="120" height="52" rx="10"/><text class="c s b" x="880" y="36" style="fill:var(--coral)">MTEGO</text><text class="c s" x="880" y="53">Kudai causation</text></g></g>
+<g class="lr"><path d="M80 70 L80 104" style="marker-end:url(#arr)"/><path d="M240 70 L240 104" style="marker-end:url(#arr)"/><path d="M400 70 L400 104" style="marker-end:url(#arr)"/><path d="M560 70 L560 104" style="marker-end:url(#arr)"/><path d="M720 70 L720 104" style="marker-end:url(#arr)"/><path d="M880 70 L880 104" style="marker-end:url(#arr)"/></g>
+<circle class="nt" cx="80" cy="160" r="46"/><text class="c big" x="80" y="174">S</text>
+<circle class="nb" cx="240" cy="160" r="46"/><text class="c big" x="240" y="174">A</text>
+<circle class="ng" cx="400" cy="160" r="46"/><text class="c big" x="400" y="174">F</text>
+<circle class="nt" cx="560" cy="160" r="46"/><text class="c big" x="560" y="174">A</text>
+<circle class="nb" cx="720" cy="160" r="46"/><text class="c big" x="720" y="174">R</text>
+<circle class="ng" cx="880" cy="160" r="46"/><text class="c big" x="880" y="174">I</text>
+<g class="la"><path d="M128 160 L190 160"/><path d="M288 160 L350 160"/><path d="M448 160 L510 160"/><path d="M608 160 L670 160"/><path d="M768 160 L830 160"/></g>
+<g class="c"><text class="c m" x="80" y="238">Swali</text><text class="c s" x="80" y="256">Andika swali moja,</text><text class="c s" x="80" y="271">uamuzi, hypotheses</text>
+<text class="c m" x="240" y="238">Angalia data</text><text class="c s" x="240" y="256">Rows, types,</text><text class="c s" x="240" y="271">data dictionary</text>
+<text class="c m" x="400" y="238">Fanya usafi</text><text class="c s" x="400" y="256">Missing, duplicates,</text><text class="c s" x="400" y="271">outliers (chunguza)</text>
+<text class="c m" x="560" y="238">Analiza</text><text class="c s" x="560" y="256">EDA, assumptions,</text><text class="c s" x="560" y="271">statistical test</text>
+<text class="c m" x="720" y="238">Rudia na hakiki</text><text class="c s" x="720" y="256">Sensitivity, cross-check,</text><text class="c s" x="720" y="271">rerun kutoka raw</text>
+<text class="c m" x="880" y="238">Isimulie</text><text class="c s" x="880" y="256">Chati, jedwali,</text><text class="c s" x="880" y="271">pendekezo</text></g>
+<path class="la" d="M880 290 C880 400 700 420 480 420 C260 420 80 400 80 296" style="stroke-dasharray:7 5"/>
+<text class="h c" x="480" y="446">Matokeo yanazaa swali jipya, safari inaanza tena</text>
+<text class="s" x="20" y="472">Rangi: kijani = kufikiri, buluu = kuthibitisha, njano = kusafisha na kusimulia</text>
+</svg></div><figcaption>SAFARI ni mzunguko. Mtego mmoja kwa kila kituo unakukumbusha kosa la kawaida la hatua hiyo. Chora mzunguko huu kwenye daftari lako kabla hujaendelea.</figcaption></figure>
+<div class="cards">
+<div class="card"><span class="pill p-t">S · Swali</span><ul><li>Uamuzi gani utategemea jibu?</li><li>Metric inamaanisha nini hasa?</li></ul></div>
+<div class="card"><span class="pill p-b">A · Angalia</span><ul><li>Idadi ya rows inalingana na chanzo?</li><li>Kila column ina maana gani?</li></ul></div>
+<div class="card"><span class="pill p-g">F · Fanya usafi</span><ul><li>Nimeandika kila mabadiliko?</li><li>Outlier hii ni kosa au ukweli?</li></ul></div>
+<div class="card"><span class="pill p-t">A · Analiza</span><ul><li>Assumptions zimekaguliwa?</li><li>Nimeripoti effect size na CI?</li></ul></div>
+<div class="card"><span class="pill p-b">R · Rudia</span><ul><li>Hitimisho linabaki nikibadilisha njia?</li><li>Code inaendeshwa upya vizuri?</li></ul></div>
+<div class="card"><span class="pill p-g">I · Isimulie</span><ul><li>Mtu asiyejua takwimu ataelewa?</li><li>Pendekezo ni la kutekelezeka?</li></ul></div>
+</div>
+</section>
+
+<section class="s" id="ngazi">
+<span class="tag">Hatua ya tatu: ratiba</span>
+<h2>Ngazi ya wiki 12: ujuzi mmoja kwa wakati</h2>
+<p class="lead">Kosa kubwa la wanaoanza ni kujifunza vitu vitano kwa wakati mmoja. Panda ngazi moja, tumia angalau wiki mbili, jenga kitu kidogo, kisha uendelee. Kila siku, dakika 30 za kurudia na kuandika kwa maneno yako mwenyewe.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 960 420" style="min-width:820px" role="img" aria-label="Ngazi ya hatua sita zinazopanda: wiki 1-2 misingi, 3-4 Excel, 5-6 SQL, 7-8 takwimu za kuthibitisha, 9-10 visualization na BI, 11-12 mradi kamili na portfolio, kisha Python.">
+<path class="ln" d="M20 392 L940 392"/>
+<g>
+<rect class="nt" x="30" y="292" width="148" height="100"/><text class="m" x="40" y="316">Wiki 1-2</text><text class="b" x="40" y="338">Misingi</text><text class="s" x="40" y="354">Aina za data, swali,</text><text class="s" x="40" y="368">takwimu za maelezo</text>
+<rect class="nb" x="178" y="242" width="148" height="150"/><text class="m" x="188" y="266">Wiki 3-4</text><text class="b" x="188" y="288">Excel</text><text class="s" x="188" y="304">Kusafisha, pivot,</text><text class="s" x="188" y="318">chati za msingi</text>
+<rect class="ng" x="326" y="192" width="148" height="200"/><text class="m" x="336" y="216">Wiki 5-6</text><text class="b" x="336" y="238">SQL</text><text class="s" x="336" y="254">Kuuliza database</text><text class="s" x="336" y="268">maswali: SELECT,</text><text class="s" x="336" y="282">JOIN, GROUP BY</text>
+<rect class="nt" x="474" y="142" width="148" height="250"/><text class="m" x="484" y="166">Wiki 7-8</text><text class="b" x="484" y="188">Takwimu</text><text class="s" x="484" y="204">Hypothesis tests,</text><text class="s" x="484" y="218">assumptions, CI,</text><text class="s" x="484" y="232">effect size</text>
+<rect class="nb" x="622" y="92" width="148" height="300"/><text class="m" x="632" y="116">Wiki 9-10</text><text class="b" x="632" y="138">Visualization</text><text class="s" x="632" y="154">Power BI/Tableau,</text><text class="s" x="632" y="168">dashboard, hadithi</text>
+<rect class="ng" x="770" y="42" width="148" height="350"/><text class="m" x="780" y="66">Wiki 11-12</text><text class="b" x="780" y="88">Mradi kamili</text><text class="s" x="780" y="104">SAFARI nzima,</text><text class="s" x="780" y="118">ripoti, portfolio</text>
+</g>
+<path class="ln" d="M844 42 L844 4"/><path d="M844 4 L890 14 L844 26 Z" style="fill:var(--coral);stroke:var(--fg);stroke-width:2"/>
+<text class="h" x="620" y="30">Kisha: Python, Git, domain yako</text>
+<text class="h" x="60" y="268" style="fill:var(--coral)">Anza hapa!</text>
+</svg></div><figcaption>Kila hatua ni wiki mbili. Mwisho wa kila hatua lazima kuwe na kitu ulichokijenga: jedwali la Excel lililosafishwa, query za SQL, uchambuzi mdogo wa takwimu, dashboard moja, kisha mradi kamili.</figcaption></figure>
+<div class="cards">
+<div class="card"><h4>Kila siku (dakika 30)</h4><ul><li>Rudia dhana ya jana kwa maneno yako</li><li>Fanya zoezi moja dogo</li><li>Andika ulichojifunza (maneno 3 hadi 5)</li></ul></div>
+<div class="card"><h4>Kila wiki</h4><ul><li>Maliza mini-project moja</li><li>Mfundishe mtu (au chora ubaoni)</li><li>Weka kazi kwenye folda/GitHub</li></ul></div>
+<div class="card"><h4>Kila mwisho wa hatua</h4><ul><li>Jipime kwenye "Ramani yako" hapa chini</li><li>Andika mambo matatu uliyokosea na kuyarekebisha</li></ul></div>
+</div>
+</section>
+
+<section class="s" id="kumbuka">
+<span class="tag">Namna ya kukumbuka kwa picha</span>
+<h2>Mbinu 5 za kukumbuka kila kitu</h2>
+<div class="cards">
+<div class="card"><span class="pill p-t">1 · Chora</span><p>Chora ramani, SAFARI na ngazi kwa mkono, bila kuangalia. Pale unaposhindwa ndipo unapoona hujaelewa.</p></div>
+<div class="card"><span class="pill p-b">2 · Kifupi</span><p>SAFARI kwa hatua. Kwa nguzo: <b>S</b>wali, <b>T</b>akwimu, <b>D</b>ata, <b>O</b>na, <b>H</b>adithi, <b>F</b>ani, <b>M</b>aadili.</p></div>
+<div class="card"><span class="pill p-g">3 · Fundisha tena</span><p>Eleza hatua bila kuangalia kwa mtu mwingine kwa dakika tano. Unachoshindwa kueleza bado hujakijua.</p></div>
+<div class="card"><span class="pill p-t">4 · Rudia kwa vipindi</span><p>Rudia siku 1, siku 3, siku 7 na siku 14. Akili hushika zaidi kwa kurudia kwa vipindi kuliko kusoma mara moja kwa saa tano.</p></div>
+<div class="card"><span class="pill p-r">5 · Jenga mradi</span><p>Mradi halisi wenye data chafu ni mwalimu bora. Kila kosa unalolirekebisha linabaki kichwani kuliko somo lolote.</p></div>
+</div>
+<div class="call"><p class="note" style="margin:0">Mbinu hizi zinafanana na zile zinazotolewa na Data With Baraa: ramani kwanza, ujuzi mmoja kwa wakati, miradi halisi, na kuandika kazi yako. Mwongozo huu si wa Baraa wala hauhusiani naye rasmi; ni mtindo uliochukuliwa kwa Kiswahili.</p></div>
+</section>
+<section class="s" id="nguzo">
+<span class="tag">Hatua ya nne: nguzo saba kwa undani</span>
+<h2>Nguzo 7 ambazo si coding</h2>
+<p class="lead">Kila nguzo ina picha moja ya kuikumbuka, kisha mambo ya kujifunza, zoezi la kufanya, na makosa ya kuepuka. Kifupi cha kukumbuka: <b>S-T-D-O-H-F-M</b>.</p>
+
+<article class="pillar">
+<header><span style="background:var(--teal-soft)">S</span><h3>1. Kuuliza swali sahihi <small style="font-weight:400;color:var(--muted)">· Problem framing</small></h3></header>
+<p>Kazi ya data inaanza kabla ya data. Tatizo la biashara ni kubwa na lisilo wazi; swali la data ni dogo, linapimika, na lina muda. Funeli hii inaonyesha jinsi ya kulipunguza hadi uamuzi.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 900 290" style="min-width:700px" role="img" aria-label="Funeli yenye ngazi nne: tatizo la biashara, swali la data, metric na data, kisha uamuzi.">
+<rect class="nr" x="20" y="8" width="860" height="58" rx="10"/><text class="b" x="36" y="32">Tatizo la biashara</text><text class="s" x="36" y="52">"Mauzo yanashuka na hatujui kwa nini."</text>
+<rect class="nt" x="100" y="78" width="700" height="58" rx="10"/><text class="b" x="116" y="102">Swali la data</text><text class="s" x="116" y="122">Wastani wa mauzo ya wiki Mkoa X ulishuka kiasi gani kati ya Q2 na Q3?</text>
+<rect class="nb" x="180" y="148" width="540" height="58" rx="10"/><text class="b" x="196" y="172">Metric na data</text><text class="s" x="196" y="192">Metric: mauzo ya wiki kwa TZS. Data: jedwali la mauzo.</text>
+<rect class="ng" x="260" y="218" width="380" height="58" rx="10"/><text class="b" x="276" y="242">Uamuzi</text><text class="s" x="276" y="262">Ongeza matangazo Mkoa X au la?</text>
+<text class="h" x="660" y="46" style="fill:var(--coral)">kubwa, halipimiki</text><text class="h" x="740" y="196" style="fill:var(--teal)">dogo, linapimika</text>
+</svg></div><figcaption>Kila ngazi inapunguza utata. Ukishindwa kufika kwenye "Uamuzi", swali bado halijakamilika.</figcaption></figure>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>SMART: Specific, Measurable, Achievable, Relevant, Time-bound</li><li>Kufafanua metric (active customer, churn)</li><li>Kuuliza: uamuzi gani utategemea jibu?</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Chukua matatizo 5 ya kawaida ("wateja wanaondoka") na uyageuze kuwa swali la data lenye metric na muda.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>Maswali yasiyopimika</li><li>Kuanza na data bila swali</li><li>Metric yenye tafsiri mbili</li></ul></div></div>
+</article>
+
+<article class="pillar">
+<header><span style="background:var(--teal-soft)">T</span><h3>2. Fikra za takwimu <small style="font-weight:400;color:var(--muted)">· Statistical thinking</small></h3></header>
+<p>Takwimu si fomula; ni njia ya kujua kama tofauti unayoiona ni ya kweli au ni bahati. Picha ifuatayo ndiyo moyo wa hypothesis testing: tuseme H₀ ni kweli, na tuone matokeo yako yako wapi.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 900 300" style="min-width:700px" role="img" aria-label="Mkunjo wa normal. Mikia miwili iliyo zaidi ya ±1.96 imefunikwa na kila mmoja una 2.5%. Matokeo yaliyoonekana yapo kwenye mkia wa kulia, hivyo p-value ni ndogo.">
+<path d="M646 230 L646 205 L656 210 L666 214 L676 217 L686 220 L696 222 L706 224 L716 225 L726 226 L736 227 L746 228 L756 228 L766 229 L776 229 L786 229 L796 230 L800 230 Z" class="nr"/>
+<path d="M100 230 L104 230 L114 229 L124 229 L134 229 L144 228 L154 228 L164 227 L174 226 L184 225 L194 224 L204 222 L214 220 L224 217 L234 214 L244 210 L254 205 L254 230 Z" class="nr"/>
+<path class="ln" d="M100 230 L110 229 L120 229 L130 229 L140 229 L150 228 L160 227 L170 227 L180 226 L190 224 L200 223 L210 220 L220 218 L230 215 L240 211 L250 207 L260 202 L270 196 L280 190 L290 183 L300 175 L310 166 L320 157 L330 147 L340 137 L350 127 L360 117 L370 107 L380 97 L390 88 L400 80 L410 73 L420 67 L430 63 L440 61 L450 60 L460 61 L470 63 L480 67 L490 73 L500 80 L510 88 L520 97 L530 107 L540 117 L550 127 L560 137 L570 147 L580 157 L590 166 L600 175 L610 183 L620 190 L630 196 L640 202 L650 207 L660 211 L670 215 L680 218 L690 220 L700 223 L710 224 L720 226 L730 227 L740 227 L750 228 L760 229 L770 229 L780 229 L790 229 L800 230"/>
+<path class="ln" d="M70 230 L830 230"/>
+<path class="ld" d="M690 230 L690 150" style="stroke:var(--coral)"/><circle cx="690" cy="150" r="6" style="fill:var(--coral)"/>
+<text class="b c" x="690" y="136" style="fill:var(--coral)">Matokeo yako (z = 2.4)</text>
+<text class="c b" x="450" y="130">95% ya matokeo ya kawaida</text><text class="c s" x="450" y="148">ikiwa H₀ ni kweli (hakuna tofauti)</text>
+<text class="c s" x="172" y="195">2.5%</text><text class="c s" x="738" y="205">2.5%</text>
+<text class="c s" x="254" y="250">-1.96</text><text class="c s" x="450" y="250">0</text><text class="c s" x="646" y="250">+1.96</text>
+<text class="h c" x="450" y="280">p-value = eneo la mikia lililo zaidi ya matokeo yako. Dogo = matokeo ni nadra kama H₀ ni kweli.</text>
+</svg></div><figcaption>Matokeo yako yakianguka kwenye mkia (eneo jekundu), p ni ndogo (chini ya 0.05) na unakataa H₀. Hiyo haimaanishi tofauti ni kubwa; ukubwa unapimwa kwa effect size.</figcaption></figure>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>Mean, median, SD, SE</li><li>Sampling na bias</li><li>CI, p-value, effect size, power</li><li>Kuchagua test (angalia mti hapa chini)</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Eleza p-value kwa maneno yako kwa mtu asiyejua takwimu, kisha ulinganishe na picha hii.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>"p = 0.03 inamaanisha H₀ ina 3%"</li><li>Kusahau Levene's na assumptions</li><li>Kufanya tests nyingi (p-hacking)</li></ul></div></div>
+</article>
+
+<article class="pillar">
+<header><span style="background:var(--teal-soft)">D</span><h3>3. Kuelewa data <small style="font-weight:400;color:var(--muted)">· Data literacy</small></h3></header>
+<p>Aina ya variable ndiyo inayoamua hesabu na test unazoruhusiwa kutumia. Ngazi hii inaonyesha kila aina inapoongeza uwezo.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 900 270" style="min-width:700px" role="img" aria-label="Ngazi ya aina nne za variables: nominal, ordinal, interval, ratio. Kila ngazi inaongeza kitu unachoweza kufanya.">
+<path class="la" d="M30 36 L860 36"/><text class="h" x="36" y="28">uwezo wa hesabu unaongezeka</text>
+<rect class="nt" x="20" y="150" width="210" height="100"/><text class="m" x="32" y="174">Nominal</text><text class="s" x="32" y="193">Majina tu: mkoa, jinsia</text><text class="b" x="32" y="214">Kuhesabu, mode</text><text class="s" x="32" y="233">Chi-square</text>
+<rect class="nb" x="240" y="120" width="210" height="130"/><text class="m" x="252" y="144">Ordinal</text><text class="s" x="252" y="163">Mpangilio: elimu, Likert</text><text class="b" x="252" y="184">Kupanga, median</text><text class="s" x="252" y="203">Mann-Whitney, Spearman</text>
+<rect class="ng" x="460" y="90" width="210" height="160"/><text class="m" x="472" y="114">Interval</text><text class="s" x="472" y="133">Pengo sawa: joto °C</text><text class="b" x="472" y="154">Kutoa, mean, SD</text><text class="s" x="472" y="173">t-test, ANOVA, Pearson</text>
+<rect class="nt" x="680" y="60" width="200" height="190"/><text class="m" x="692" y="84">Ratio</text><text class="s" x="692" y="103">Zero halisi: kipato, umri</text><text class="b" x="692" y="124">Kugawanya, uwiano</text><text class="s" x="692" y="143">Kila kitu cha chini yake</text>
+</svg></div><figcaption>Kanuni: kamwe usitumie hesabu ya ngazi ya juu kwa data ya ngazi ya chini bila kufikiri (mfano mean ya Likert ya kipengele kimoja).</figcaption></figure>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>Aina za variables na data dictionary</li><li>Ubora: missing (MCAR, MAR, MNAR), duplicates, outliers</li><li>Jinsi data ilivyokusanywa</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Chukua dataset yoyote, andika data dictionary ya columns 10 na matatizo 5 ya ubora uliyoyaona.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>Kufuta outlier bila kuchunguza</li><li>Kuamini data bila kuikagua</li><li>Kutojua chanzo cha data</li></ul></div></div>
+</article>
+
+<article class="pillar">
+<header><span style="background:var(--blue-soft)">O</span><h3>4. Kuona na kuchora <small style="font-weight:400;color:var(--muted)">· Visualization</small></h3></header>
+<p>Chati sahihi inajibu swali moja. Anza na swali, kisha chagua chati, si kinyume chake.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 900 250" style="min-width:700px" role="img" aria-label="Chati nne za msingi na swali ambalo kila moja inajibu: bar, line, scatter, histogram.">
+<g><rect class="np" x="10" y="10" width="212" height="230" rx="12"/><path class="ln" d="M32 30 L32 120 L200 120"/>
+<rect class="nb" x="46" y="70" width="28" height="50"/><rect class="nb" x="86" y="40" width="28" height="80"/><rect class="nb" x="126" y="85" width="28" height="35"/><rect class="nb" x="166" y="60" width="28" height="60"/>
+<text class="m" x="24" y="156">Kipi ni kikubwa?</text><text class="s" x="24" y="178">Linganisha makundi</text><text class="b grn" x="24" y="204">Bar chart</text><text class="s" x="24" y="222">iliyopangwa, ianze sifuri</text></g>
+<g><rect class="np" x="232" y="10" width="212" height="230" rx="12"/><path class="ln" d="M254 30 L254 120 L422 120"/>
+<polyline points="270,100 305,85 340,95 375,55 410,40" fill="none" style="stroke:var(--teal);stroke-width:3.5"/><circle cx="270" cy="100" r="4" class="nt"/><circle cx="305" cy="85" r="4" class="nt"/><circle cx="340" cy="95" r="4" class="nt"/><circle cx="375" cy="55" r="4" class="nt"/><circle cx="410" cy="40" r="5" style="fill:var(--coral)"/>
+<text class="m" x="246" y="156">Imebadilikaje?</text><text class="s" x="246" y="178">Mwenendo kwa muda</text><text class="b grn" x="246" y="204">Line chart</text><text class="s" x="246" y="222">alama kwenye mwisho</text></g>
+<g><rect class="np" x="454" y="10" width="212" height="230" rx="12"/><path class="ln" d="M476 30 L476 120 L644 120"/>
+<g style="fill:var(--blue)"><circle cx="495" cy="105" r="4"/><circle cx="515" cy="95" r="4"/><circle cx="530" cy="100" r="4"/><circle cx="550" cy="80" r="4"/><circle cx="565" cy="85" r="4"/><circle cx="585" cy="65" r="4"/><circle cx="605" cy="55" r="4"/><circle cx="625" cy="45" r="4"/></g><path class="ld" d="M488 108 L636 42"/>
+<text class="m" x="468" y="156">Vinahusiana?</text><text class="s" x="468" y="178">Uhusiano wa numeric mbili</text><text class="b grn" x="468" y="204">Scatter plot</text><text class="s" x="468" y="222">pamoja na trend line</text></g>
+<g><rect class="np" x="676" y="10" width="212" height="230" rx="12"/><path class="ln" d="M698 30 L698 120 L866 120"/>
+<rect class="ng" x="708" y="100" width="22" height="20"/><rect class="ng" x="730" y="75" width="22" height="45"/><rect class="ng" x="752" y="45" width="22" height="75"/><rect class="ng" x="774" y="25" width="22" height="95"/><rect class="ng" x="796" y="50" width="22" height="70"/><rect class="ng" x="818" y="80" width="22" height="40"/><rect class="ng" x="840" y="102" width="22" height="18"/>
+<text class="m" x="690" y="156">Imetawanyikaje?</text><text class="s" x="690" y="178">Distribution ya data</text><text class="b grn" x="690" y="204">Histogram / boxplot</text><text class="s" x="690" y="222">onyesha pointi halisi</text></g>
+</svg></div><figcaption>Anza na swali la mtazamaji, si na chati unayoipenda. Kichwa cha chati kiseme matokeo ("Mauzo yalishuka 12% baada ya Machi"), si maelezo matupu.</figcaption></figure>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>Chati kwa ujumbe</li><li>Rangi salama kwa wasioona rangi (colorblind-safe)</li><li>Jedwali la mistari mitatu, desimali sawa, footnotes</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Pata chati 3 mbaya (mtandaoni au ripoti), uzichore upya zikiwa nzuri na uandike mabadiliko.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>3D na pie yenye vipande vingi</li><li>Axis ya bar iliyokatwa</li><li>Dual axes na rangi za rainbow</li></ul></div></div>
+</article>
+
+<article class="pillar">
+<header><span style="background:var(--blue-soft)">H</span><h3>5. Kusimulia hadithi ya data <small style="font-weight:400;color:var(--muted)">· Storytelling</small></h3></header>
+<p>Mkurugenzi hasomi namba zako zote; anataka kujua nini kimetokea na afanye nini. Hadithi nzuri ya data ina mwanzo, mvutano, ugunduzi na pendekezo.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 900 270" style="min-width:700px" role="img" aria-label="Mkunjo wa hadithi unaopanda kutoka muktadha, kupitia tatizo, hadi ugunduzi, kisha kushuka kidogo kwenye pendekezo.">
+<path class="ln" d="M60 210 C170 210 220 140 330 130 S520 40 600 50 S760 130 840 100" style="stroke-width:3.5;stroke:var(--teal)"/>
+<path class="la" d="M40 250 L880 250"/><text class="h" x="40" y="244">msomaji anavutwa hatua kwa hatua</text>
+<circle cx="60" cy="210" r="10" class="ng"/><circle cx="330" cy="130" r="10" class="nr"/><circle cx="600" cy="50" r="10" class="nt"/><circle cx="840" cy="100" r="10" class="nb"/>
+<text class="b" x="30" y="188">1. Muktadha</text>
+<text class="b c" x="330" y="106">2. Tatizo</text>
+<text class="b c" x="600" y="26">3. Ugunduzi</text>
+<text class="b e" x="880" y="76">4. Pendekezo</text>
+<text class="s" x="30" y="228">Tulikuwa wapi?</text><text class="s c" x="330" y="154">Nini kilibadilika?</text><text class="s c" x="600" y="76">Data inasema nini</text><text class="s e" x="880" y="124">Tufanye nini sasa?</text>
+</svg></div><figcaption>Anza ripoti na jibu (executive summary), kisha tumia muundo huu kuonyesha ushahidi. Wasimamizi wengi husoma ukurasa wa kwanza tu.</figcaption></figure>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>Executive summary ya ukurasa mmoja</li><li>Jibu kwanza, ushahidi baadaye</li><li>Kuandika kwa msomaji asiye mtaalamu</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Eleza matokeo ya uchambuzi wowote kwa sentensi tatu kama unamwambia mkurugenzi: kilichotokea, kwa nini, tufanye nini.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>Kumwaga namba nyingi</li><li>Kuficha limitations</li><li>Jargon isiyoelezwa</li></ul></div></div>
+</article>
+
+<article class="pillar">
+<header><span style="background:var(--gold-soft)">F</span><h3>6. Kujua fani au biashara <small style="font-weight:400;color:var(--muted)">· Domain knowledge</small></h3></header>
+<p>Namba isiyo na maana ya fani ni hatari. Mchambuzi anayeelewa afya, kilimo, fedha au elimu hugundua haraka thamani isiyowezekana na huuliza maswali bora.</p>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>Misamiati 20 ya fani yako</li><li>KPIs kuu na jinsi zinavyopimwa</li><li>Mchakato wa biashara (data inatoka wapi?)</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Chagua fani moja, andika KPIs 5 zake, jinsi kila moja inavyopimwa, na swali moja la data kwa kila moja.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>Kuchambua bila kuelewa maana ya namba</li><li>Kutouliza wataalamu wa fani</li></ul></div></div>
+</article>
+
+<article class="pillar">
+<header><span style="background:var(--gold-soft)">M</span><h3>7. Maadili na nidhamu <small style="font-weight:400;color:var(--muted)">· Ethics &amp; documentation</small></h3></header>
+<p>Imani ya wengine kwako ndiyo mtaji wako. Inajengwa na faragha ya data, uaminifu wa matokeo, na kazi inayoweza kurudiwa na mtu mwingine.</p>
+<div class="cols"><div class="card"><h4>Jifunze</h4><ul><li>Ridhaa, faragha, anonymization</li><li>Folda: <code>raw/ clean/ code/ outputs/</code></li><li>Cleaning log, README, Git</li></ul></div>
+<div class="card"><h4>Zoezi</h4><ul><li>Weka mradi mdogo kwenye muundo huo wa folda na uandike cleaning log ya mabadiliko matatu.</li></ul></div>
+<div class="card x"><h4>Epuka</h4><ul><li>Kuhariri raw data</li><li>Kuficha matokeo mabaya</li><li>Kushiriki data ya siri</li></ul></div></div>
+</article>
+</section>
+<section class="s" id="mti">
+<span class="tag">Hatua ya tano: kuchagua test bila kukosea</span>
+<h2>Mti wa uamuzi: test ipi kwa swali lipi?</h2>
+<p class="lead">Fuata mshale kutoka juu. Maswali matatu yanatosha kuchagua test nyingi za kawaida: unataka kufanya nini, vikundi vingapi, na vinajitegemea au la. Kisha kagua assumptions (Shapiro-Wilk, Levene's) kabla ya kuamini matokeo.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 1000 490" style="min-width:860px" role="img" aria-label="Mti wa kuchagua test: kulinganisha vikundi (2 vikundi, 3+ vikundi, categorical), uhusiano wa variables mbili, au kutabiri outcome.">
+<rect class="ng" x="390" y="16" width="220" height="42" rx="10"/><text class="c m" x="500" y="43">Unataka kufanya nini?</text>
+<g class="la"><path d="M470 58 L300 98"/><path d="M530 58 L710 98"/><path d="M570 58 L925 98"/></g>
+<rect class="nt" x="200" y="100" width="200" height="40" rx="10"/><text class="c b" x="300" y="125" style="font-size:14px">Kulinganisha vikundi</text>
+<rect class="nb" x="610" y="100" width="200" height="40" rx="10"/><text class="c b" x="710" y="125" style="font-size:14px">Uhusiano wa variables 2</text>
+<rect class="ng" x="860" y="100" width="130" height="40" rx="10"/><text class="c b" x="925" y="125" style="font-size:14px">Kutabiri outcome</text>
+<g class="la"><path d="M270 140 L150 183"/><path d="M300 140 L355 183"/><path d="M340 140 L495 183"/></g>
+<rect class="np" x="80" y="185" width="130" height="40" rx="10"/><text class="c b" x="145" y="210">Vikundi 2</text>
+<rect class="np" x="290" y="185" width="130" height="40" rx="10"/><text class="c b" x="355" y="210">Vikundi 3 au zaidi</text>
+<rect class="np" x="430" y="185" width="130" height="40" rx="10"/><text class="c b" x="495" y="210" style="font-size:12.5px">Counts / makundi</text>
+<g class="la"><path d="M125 225 L80 263"/><path d="M165 225 L210 263"/><path d="M355 225 L355 263"/><path d="M495 225 L495 263"/></g>
+<g><rect class="nt" x="10" y="265" width="130" height="78" rx="10"/><text class="c s" x="75" y="284">Wanajitegemea</text><text class="c b" x="75" y="304">Welch t-test</text><text class="c s" x="75" y="322">au Mann-Whitney U</text></g>
+<g><rect class="nt" x="150" y="265" width="130" height="78" rx="10"/><text class="c s" x="215" y="284">Watu wale wale</text><text class="c b" x="215" y="304">Paired t-test</text><text class="c s" x="215" y="322">au Wilcoxon</text></g>
+<g><rect class="nt" x="290" y="265" width="130" height="78" rx="10"/><text class="c s" x="355" y="284">Numeric</text><text class="c b" x="355" y="304">ANOVA / Welch</text><text class="c s" x="355" y="322">au Kruskal-Wallis</text></g>
+<g><rect class="nt" x="430" y="265" width="130" height="78" rx="10"/><text class="c s" x="495" y="284">Categorical × cat.</text><text class="c b" x="495" y="304">Chi-square</text><text class="c s" x="495" y="322">au Fisher</text></g>
+<g class="la"><path d="M680 140 L640 263"/><path d="M740 140 L780 263"/></g>
+<g><rect class="nb" x="575" y="265" width="130" height="78" rx="10"/><text class="c s" x="640" y="284">Linear, normal</text><text class="c b" x="640" y="304">Pearson r</text><text class="c s" x="640" y="322">scatter kwanza</text></g>
+<g><rect class="nb" x="715" y="265" width="130" height="78" rx="10"/><text class="c s" x="780" y="284">Rank / outliers</text><text class="c b" x="780" y="304">Spearman ρ</text><text class="c s" x="780" y="322">au Kendall τ</text></g>
+<path class="la" d="M925 140 L925 163"/>
+<g><rect class="ng" x="860" y="165" width="130" height="56" rx="10"/><text class="c s" x="925" y="184">Outcome numeric</text><text class="c b" x="925" y="204">Linear regression</text>
+<rect class="ng" x="860" y="227" width="130" height="56" rx="10"/><text class="c s" x="925" y="246">Yes / No</text><text class="c b" x="925" y="266">Logistic regression</text>
+<rect class="ng" x="860" y="289" width="130" height="56" rx="10"/><text class="c s" x="925" y="308">Idadi (counts)</text><text class="c b" x="925" y="328">Poisson / NB</text></g>
+<text class="h" x="10" y="366" style="fill:var(--coral)">Welch ni chaguo-msingi salama: haihitaji variances sawa.</text>
+<rect class="np" x="10" y="384" width="980" height="90" rx="12" style="stroke-dasharray:8 5"/>
+<text class="m" x="28" y="410">Kabla ya kila test, kagua:</text>
+<text class="b" x="28" y="438">1. Assumptions</text><text class="s" x="28" y="456">Shapiro-Wilk au Q-Q, Levene's, independence</text>
+<text class="b" x="360" y="438">2. Ripoti kamili</text><text class="s" x="360" y="456">statistic, df, p, effect size, 95% CI, n</text>
+<text class="b" x="690" y="438">3. Tests nyingi</text><text class="s" x="690" y="456">rekebisha na Holm/Bonferroni; post-hoc baada ya ANOVA</text>
+</svg></div><figcaption>Mti huu unashughulikia kesi za kawaida. Kwa kesi ngumu (data ya kurudiwa, makundi ndani ya makundi, muda hadi tukio) tumia mwongozo mkubwa wa Data Analysis wa DAMIC.</figcaption></figure>
+</section>
+
+<section class="s" id="mshauri">
+<span class="tag">Mfumo wa mshauri</span>
+<h2>Mshauri wa SAFARI: uko hatua gani?</h2>
+<p class="lead">Chagua herufi ya hatua uliyopo. Mshauri anakuonyesha maswali ya kujiuliza, kazi za kufanya, makosa ya kuepuka, na kitu cha kutoa kabla ya kuendelea. Bonyeza "Nimemaliza" hatua ikikamilika.</p>
+<div id="mentor">
+<div class="tabs" role="tablist" aria-label="Hatua za SAFARI" id="mt"></div>
+<div id="mp" role="tabpanel" aria-live="polite"></div>
+<div class="bar" aria-hidden="true"><i id="mbar"></i></div><div style="font-size:.85rem;color:var(--muted)" id="mlab"></div>
+</div>
+</section>
+
+<section class="s" id="ramani">
+<span class="tag">Ramani yako binafsi</span>
+<h2>Jipime: ujuzi wako uko wapi leo?</h2>
+<p class="lead">Jipe alama 0 hadi 5 kwa kila nguzo. Picha inaonyesha umbo la ujuzi wako, na unapewa nguzo ya kuanza nayo. Rudia kila baada ya hatua ya ngazi na uone umbo likikua.</p>
+<figure class="fig"><div class="rad">
+<div class="dg"><svg id="radar" viewBox="0 0 520 460" style="min-width:380px" role="img" aria-label="Chati ya radar ya ujuzi wa nguzo saba za mtumiaji."></svg></div>
+<div><div class="sl" id="sl"></div></div>
+</div><figcaption id="rtip" style="font-size:1rem;color:var(--fg)"></figcaption></figure>
+</section>
+<section class="s" id="miradi">
+<span class="tag">Hatua ya sita: jenga ushahidi</span>
+<h2>Miradi minne ya kuanzia</h2>
+<p class="lead">Mradi mmoja uliokamilika una thamani kuliko vyeti vitano. Kila mradi uishie na ripoti ya ukurasa mmoja na uwekwe kwenye folda safi (au GitHub) yenye README. Hizi ni data za umma au za kubuni; usitumie data ya siri ya mtu bila ruhusa.</p>
+<div class="cards">
+<div class="card"><span class="pill p-b">Mradi 1 · Excel</span><h4>Mauzo ya duka dogo</h4><p><b>Swali:</b> Bidhaa gani huleta faida kubwa zaidi kila mwezi?</p><p><b>Toa:</b> data iliyosafishwa, pivot table, chati 3, hitimisho la sentensi 5.</p></div>
+<div class="card"><span class="pill p-g">Mradi 2 · SQL</span><h4>Data ya umma ya afya au elimu</h4><p><b>Swali:</b> Mkoa gani una kiwango cha juu zaidi cha tatizo fulani, na kimebadilikaje kwa miaka?</p><p><b>Toa:</b> query 10 za SQL zenye maelezo, jedwali la matokeo, chati mbili.</p></div>
+<div class="card"><span class="pill p-t">Mradi 3 · Takwimu</span><h4>Linganisha vikundi viwili</h4><p><b>Swali:</b> Je, alama za kundi A na B zinatofautiana kitakwimu?</p><p><b>Toa:</b> assumptions (Shapiro-Wilk, Levene's), test sahihi, effect size, CI, na ripoti kwa lugha rahisi.</p></div>
+<div class="card"><span class="pill p-r">Mradi 4 · Mwisho</span><h4>SAFARI nzima kwenye dashboard</h4><p><b>Swali:</b> chagua fani unayopenda.</p><p><b>Toa:</b> swali, cleaning log, uchambuzi, dashboard (Power BI/Tableau), executive summary, na pendekezo.</p></div>
+</div>
+<div class="call"><p class="note" style="margin:0">Vyanzo vya data ya umma vya kutafuta: tovuti za takwimu za serikali (kwa Tanzania, Ofisi ya Taifa ya Takwimu), Benki ya Dunia, Our World in Data, na Kaggle. Hakikisha leseni inaruhusu matumizi.</p></div>
+</section>
+
+<section class="s" id="somo">
+<span class="tag">Kwa mwalimu: kikao cha leo</span>
+<h2>Jinsi ya kumfundisha mwanafunzi mpya leo (saa 2)</h2>
+<p class="lead">Mfumo wa hatua tano unaofuata mzunguko wa kujifunza: onyesha, eleza, fanya pamoja, acha afanye mwenyewe, kisha afundishe tena. Kila hatua ina muda wake.</p>
+<figure class="fig"><div class="dg"><svg viewBox="0 0 920 170" style="min-width:760px" role="img" aria-label="Ratiba ya kikao cha dakika 120: picha kubwa dakika 10, SAFARI na mfano dakika 20, fanya pamoja dakika 30, mwanafunzi anafanya mwenyewe dakika 30, anafundisha tena dakika 20, kazi ya nyumbani dakika 10.">
+<rect class="nt" x="20" y="30" width="73" height="76"/><text class="c b" x="56" y="62" style="font-size:12px">Picha</text><text class="c b" x="56" y="78" style="font-size:12px">kubwa</text><text class="c s" x="56" y="124">dak 0-10</text>
+<rect class="nb" x="93" y="30" width="147" height="76"/><text class="c b" x="166" y="62">SAFARI</text><text class="c b" x="166" y="78">na mfano</text><text class="c s" x="166" y="124">dak 10-30</text>
+<rect class="ng" x="240" y="30" width="220" height="76"/><text class="c b" x="350" y="62">Fanya pamoja</text><text class="c s" x="350" y="80">wewe unaonyesha</text><text class="c s" x="350" y="124">dak 30-60</text>
+<rect class="nt" x="460" y="30" width="220" height="76"/><text class="c b" x="570" y="62">Anafanya mwenyewe</text><text class="c s" x="570" y="80">wewe unaangalia tu</text><text class="c s" x="570" y="124">dak 60-90</text>
+<rect class="nb" x="680" y="30" width="147" height="76"/><text class="c b" x="753" y="62">Anafundisha</text><text class="c b" x="753" y="78">tena</text><text class="c s" x="753" y="124">dak 90-110</text>
+<rect class="ng" x="827" y="30" width="73" height="76"/><text class="c b" x="863" y="62" style="font-size:12px">Kazi ya</text><text class="c b" x="863" y="78" style="font-size:12px">nyumbani</text><text class="c s" x="863" y="124">dak 110-120</text>
+<text class="h" x="20" y="22">Dakika 120</text><text class="h" x="480" y="154" style="fill:var(--coral)">Nusu ya muda ni mazoezi ya mwanafunzi, si mhadhara</text>
+</svg></div><figcaption>Kanuni: asiyefanya hajifunzi. Mhadhara usizidi dakika 30 za kikao chote.</figcaption></figure>
+<ol style="max-width:78ch">
+<li><b>Picha kubwa (dak 10):</b> onyesha ramani ya nguzo 7 na mzunguko wa SAFARI. Mwambie achore kwenye daftari lake.</li>
+<li><b>SAFARI na mfano (dak 20):</b> pitia hatua sita kwa mfano mmoja mdogo (mfano alama za wanafunzi 20). Onyesha mtego mmoja kwa kila hatua.</li>
+<li><b>Fanya pamoja (dak 30):</b> mpe dataset ndogo yenye makosa ya makusudi (duplicate, thamani 999, outlier moja). Fanyeni S, A na F pamoja; yeye anaongoza na wewe unauliza "kwa nini?".</li>
+<li><b>Anafanya mwenyewe (dak 30):</b> afanye A na I (analiza kwa mti wa test, kisha ripoti ya sentensi 3). Wewe usisaidie; andika makosa tu.</li>
+<li><b>Anafundisha tena (dak 20):</b> aeleze SAFARI kwa maneno yake kwako bila kuangalia. Pale anapokwama ndipo pa kurudia kesho.</li>
+<li><b>Kazi ya nyumbani (dak 10):</b> mradi 1 (Excel), ratiba ya dakika 30 kila siku, na siku ya kikao kijacho (siku 3 baadaye kwa kurudia).</li>
+</ol>
+<div class="call"><p style="margin:0"><b>Mfumo wa kujifunza wa mwanafunzi:</b> baada ya kikao, ampe kiungo cha ukurasa huu. Atumie "Mshauri wa SAFARI" kila anapoanza uchambuzi mpya na "Ramani yako" kila baada ya hatua ya ngazi. Kwa maelezo ya kina ya kila test na kusoma output, tumia Mwongozo mkubwa wa Data Analysis wa kiwango cha kimataifa uliotengenezwa awali.</p></div>
+</section>
+</main>
+
+<footer><div class="wrap"><div class="in">
+<div><h3>DAMIC GLOBAL SERVICES</h3><p>Data. Statistics. Insight.</p><p>Kujenga wachambuzi wa data wa kiwango cha kimataifa.</p></div>
+<div><h3>Mwandaaji</h3><p><b>Mr. Michael Jibulika</b></p><p>BSc. Mathematics &amp; Statistics, UDOM</p></div>
+<div><h3>Wasiliana</h3><p>Simu: +255774303294 <button class="cbtn" data-copy="+255774303294">Nakili</button></p><p>Barua pepe: jibulikamichael@gmail.com <button class="cbtn" data-copy="jibulikamichael@gmail.com">Nakili</button></p></div>
+</div></div></footer>
+
+<script>
+(function(){
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* Mentor */
+var L=['S','A','F','A','R','I'];
+var ST=[
+{t:'S · Swali',q:['Uamuzi gani utategemea jibu?','Metric inamaanisha nini hasa?','Nani atatumia jibu hili?'],d:['Andika swali kwa sentensi moja','Andika H₀, H₁ na α kabla ya kuona data','Andika mpango mfupi wa uchambuzi (SAP)'],x:['Kuanza bila swali','Maswali yasiyopimika','Kubadilisha swali baada ya kuona data'],o:'Ukurasa mmoja: swali, metrics, hypotheses na mpango.'},
+{t:'A · Angalia data',q:['Data ilikusanywaje na nani?','Kila column ina maana gani na unit gani?','Idadi ya rows inalingana na chanzo?'],d:['Soma data dictionary','Angalia shape, types, head na tail','Hesabu missing kwa kila column'],x:['Kuamini data bila kukagua','Namba zilizosomwa kama text','Kuhariri raw file'],o:'Muhtasari wa data: n, columns, matatizo ya awali.'},
+{t:'F · Fanya usafi',q:['Missing ni MCAR, MAR au MNAR?','Outlier hii ni kosa au thamani halisi?','Kila mabadiliko nimeyaandika?'],d:['Shughulikia duplicates kwa sababu iliyoandikwa','Sanifisha makundi na units','Chunguza outliers kwa njia mbili kisha uamue'],x:['Kufuta outlier halisi','Mean imputation ya haraka','Join bila kukagua row count'],o:'Data safi (iliyo kando na raw) na cleaning log.'},
+{t:'A · Analiza',q:['Variable ni ya aina gani?','Vikundi vingapi, vinajitegemea?','Assumptions zimetimia (normality, Levene)?'],d:['Fanya EDA kwa chati na summary','Kagua assumptions','Chagua test kwa mti na ripoti effect size na CI'],x:['Test isiyo sahihi','p-hacking','Kusoma mstari usio sahihi wa output'],o:'Matokeo: statistic, df, p, effect size, 95% CI, n.'},
+{t:'R · Rudia na hakiki',q:['Hitimisho linabaki nikiondoa outliers?','Linabaki nikitumia test mbadala?','Code inatoa matokeo yale yale nikiirudia?'],d:['Fanya sensitivity analysis','Kokotoa namba muhimu kwa njia ya pili','Endesha code upya kutoka raw'],x:['Kutorudia code','Data leakage','Kutokaguliwa na mtu mwingine'],o:'Orodha ya ukaguzi uliopita na matokeo ya sensitivity.'},
+{t:'I · Isimulie',q:['Mkurugenzi ataelewa ndani ya sekunde 30?','Namba za text na table zinalingana?','Nimetaja limitations?'],d:['Andika executive summary','Chati/jedwali moja kwa ujumbe mmoja','Toa pendekezo linalotekelezeka'],x:['Kudai causation','Kumwaga namba nyingi','Kuficha limitations'],o:'Ripoti au dashboard yenye pendekezo.'}
+];
+var done=ld('safari-done',[0,0,0,0,0,0]),cur=0,mt=document.getElementById('mt'),mp=document.getElementById('mp');
+function li(a){return '<ul>'+a.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul>'}
+function mr(){
+ mt.innerHTML=L.map(function(l,i){return '<button type="button" role="tab" aria-selected="'+(i===cur)+'" class="'+(done[i]?'done':'')+'" data-i="'+i+'" aria-label="Hatua '+ST[i].t+'">'+l+'</button>'}).join('');
+ var s=ST[cur];
+ mp.innerHTML='<h3>'+s.t+'</h3><div class="cols"><div class="card"><h4>Jiulize</h4>'+li(s.q)+'</div><div class="card"><h4>Fanya</h4>'+li(s.d)+'</div><div class="card x"><h4>Epuka</h4>'+li(s.x)+'</div><div class="card"><h4>Utoe</h4><p>'+s.o+'</p></div></div><button type="button" class="mdone" id="md">'+(done[cur]?'Rudisha: bado sijamaliza':'Nimemaliza hatua hii')+'</button>';
+ var n=done.reduce(function(a,b){return a+b},0);
+ document.getElementById('mbar').style.width=(n*100/6)+'%';document.getElementById('mlab').textContent='Umemaliza '+n+' kati ya 6 za SAFARI';
+ [].forEach.call(mt.querySelectorAll('button'),function(b){b.onclick=function(){cur=+b.dataset.i;mr()}});
+ document.getElementById('md').onclick=function(){done[cur]=done[cur]?0:1;sv('safari-done',done);if(done[cur]&&cur<5)cur++;mr()};
+}
+mr();
+/* Radar */
+var P=['Swali','Takwimu','Data','Kuona','Hadithi','Fani','Maadili'];
+var TP=['Geuza matatizo 5 ya biashara kuwa maswali ya data yenye metric na muda.','Jifunze p-value, CI na effect size, kisha tumia mti wa test kwa mifano 3.','Andika data dictionary na orodha ya matatizo ya ubora ya dataset moja.','Chora upya chati 3 mbaya kwa kutumia kanuni za chati.','Andika executive summary ya sentensi 3 kwa matokeo yoyote.','Chagua fani moja, andika KPIs 5 na jinsi zinavyopimwa.','Weka folda raw/clean/code/outputs na cleaning log ya mabadiliko matatu.'];
+var rv=ld('safari-radar',[2,2,2,2,2,2,2]);
+var cx=260,cy=230,R=150;
+function pt(v,i){var a=(-90+i*360/7)*Math.PI/180;return [cx+R*v/5*Math.cos(a),cy+R*v/5*Math.sin(a)]}
+function poly(v){return v.map(function(x,i){var p=pt(x,i);return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+function rr(){
+ var s='';
+ for(var k=1;k<=5;k++){s+='<polygon points="'+poly(P.map(function(){return k}))+'" fill="none" style="stroke:var(--line);stroke-width:1.5"/>'}
+ P.forEach(function(n,i){var e=pt(5,i),l=pt(6.05,i),c=Math.cos((-90+i*360/7)*Math.PI/180);
+  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" style="stroke:var(--line);stroke-width:1.5"/>';
+  s+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+4).toFixed(1)+'" class="b" text-anchor="'+(c>.3?'start':c<-.3?'end':'middle')+'">'+n+' '+rv[i]+'</text>'});
+ s+='<polygon points="'+poly(rv)+'" class="nt" style="fill-opacity:.75"/>';
+ rv.forEach(function(v,i){var p=pt(v,i);s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" style="fill:var(--teal);stroke:var(--fg);stroke-width:2"/>'});
+ document.getElementById('radar').innerHTML=s;
+ var m=Math.min.apply(null,rv),idx=rv.indexOf(m),sum=rv.reduce(function(a,b){return a+b},0);
+ document.getElementById('rtip').innerHTML=sum>=28?'Umbo lako ni imara. Hatua inayofuata: jenga mradi kamili wa SAFARI (Mradi 4).':'<b>Anza na nguzo ya '+P[idx]+'</b> (alama '+m+'). '+TP[idx];
+}
+var sl=document.getElementById('sl');
+sl.innerHTML=P.map(function(n,i){return '<label for="r'+i+'"><span>'+(i+1)+'. '+n+'</span><output id="o'+i+'">'+rv[i]+'</output><input id="r'+i+'" type="range" min="0" max="5" step="1" value="'+rv[i]+'"></label>'}).join('');
+P.forEach(function(n,i){document.getElementById('r'+i).addEventListener('input',function(e){rv[i]=+e.target.value;document.getElementById('o'+i).textContent=rv[i];sv('safari-radar',rv);rr()})});
+rr();
+/* copy */
+[].forEach.call(document.querySelectorAll('.cbtn'),function(b){b.addEventListener('click',function(){var v=b.dataset.copy,o=b.textContent,ok=function(){b.textContent='Imenakiliwa';setTimeout(function(){b.textContent=o},1500)};try{navigator.clipboard.writeText(v).then(ok,function(){})}catch(e){}})});
+})();
+</script>
+
+</body></html>
