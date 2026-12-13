@@ -19,7 +19,11 @@ import {
 } from 'lucide-react';
 import { LESSON_SLIDES, SYSTEM_AUDIO, type LessonSlide } from '../data/lessons';
 import { WhiteboardSlide } from './WhiteboardSlides';
-import { getUnlockedAudioContext } from '../utils/audioUnlock';
+import {
+  getSharedHtmlAudio,
+  getUnlockedAudioContext,
+  markHtmlAudioUnlocked
+} from '../utils/audioUnlock';
 
 interface ClassroomStageProps {
   studentName: string;
@@ -84,7 +88,9 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   const [hasStartedAudioOnce, setHasStartedAudioOnce] = useState(false);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
 
-  // Dual-tier bulletproof playback: Web Audio API (permanently unlocked on 1st gesture -> 0ms gapless & never stalls across cues) + HTMLAudioElement fallback
+  // Dual-tier bulletproof playback:
+  // 1) Pre-decoded Web Audio BufferSource (0ms gapless when background-cached)
+  // 2) Persistent pre-unlocked HTMLAudioElement streaming (starts immediately in <150ms with zero fetch/decode blocking)
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sourceNodeRef = useRef<AudioBufferSourceNode | null>(null);
   const startedCtxTimeRef = useRef<number>(0);
@@ -92,6 +98,8 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   const pausedOffsetRef = useRef<number>(0);
   const activeDurationRef = useRef<number>(0);
   const tickTimerRef = useRef<number | null>(null);
+  const loadingWatchdogRef = useRef<number | null>(null);
+  const prefetchTimerRef = useRef<number | null>(null);
 
   const rawBytesCacheRef = useRef<Map<string, ArrayBuffer>>(new Map());
   const inflightFetchRef = useRef<Map<string, Promise<ArrayBuffer | null>>>(new Map());
@@ -145,6 +153,13 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     }
   }, [activeCueId]);
 
+  const clearLoadingWatchdog = () => {
+    if (loadingWatchdogRef.current !== null) {
+      window.clearTimeout(loadingWatchdogRef.current);
+      loadingWatchdogRef.current = null;
+    }
+  };
+
   const fetchAudioBytes = (relPath: string): Promise<ArrayBuffer | null> => {
     if (!relPath) return Promise.resolve(null);
     const cached = rawBytesCacheRef.current.get(relPath);
@@ -153,7 +168,10 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     if (existing) return existing;
 
     const url = resolveAsset(relPath);
-    const p = fetch(url)
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 12000) : null;
+
+    const p = fetch(url, controller ? { signal: controller.signal } : undefined)
       .then(async (r) => {
         if (!r.ok) return null;
         const ct = r.headers.get('content-type') || '';
@@ -165,6 +183,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
       })
       .catch(() => null)
       .finally(() => {
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
         inflightFetchRef.current.delete(relPath);
       });
 
@@ -172,33 +191,87 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     return p;
   };
 
+  const getNextClipToPreload = (relPath: string): string | null => {
+    if (relPath === SYSTEM_AUDIO.intro.filename) {
+      return SYSTEM_AUDIO.ready.filename;
+    }
+    if (relPath === SYSTEM_AUDIO.ready.filename) {
+      return LESSON_SLIDES[0]?.cues[0]?.audio || null;
+    }
+    if (relPath === SYSTEM_AUDIO.praise.filename) {
+      const nextIdx = Math.min(slideIndexRef.current + 1, LESSON_SLIDES.length - 1);
+      return LESSON_SLIDES[nextIdx]?.cues[0]?.audio || null;
+    }
+    if (relPath === SYSTEM_AUDIO.check.filename) {
+      const curSlide = LESSON_SLIDES[slideIndexRef.current];
+      return SYSTEM_AUDIO.praise.filename || curSlide?.audioSimple || null;
+    }
+    const curSlide = LESSON_SLIDES[slideIndexRef.current];
+    if (!curSlide) return null;
+    const cueIdx = curSlide.cues.findIndex((c) => c.audio === relPath);
+    if (cueIdx !== -1) {
+      if (cueIdx < curSlide.cues.length - 1) {
+        return curSlide.cues[cueIdx + 1].audio;
+      }
+      return SYSTEM_AUDIO.check.filename;
+    }
+    if (relPath === curSlide.audioSimple) {
+      return SYSTEM_AUDIO.checkAfterSimple.filename;
+    }
+    return null;
+  };
+
+  // Preload ONLY ONE upcoming clip quietly in the background after playback has started
+  const scheduleSinglePrefetch = (currentRel: string) => {
+    if (prefetchTimerRef.current !== null) {
+      window.clearTimeout(prefetchTimerRef.current);
+      prefetchTimerRef.current = null;
+    }
+    const nextRel = getNextClipToPreload(currentRel);
+    if (!nextRel || decodedCacheRef.current.has(nextRel)) return;
+
+    prefetchTimerRef.current = window.setTimeout(async () => {
+      const bytes = await fetchAudioBytes(nextRel);
+      if (!bytes) return;
+      const ctx = audioCtxRef.current;
+      if (ctx && ctx.state === 'running' && !decodedCacheRef.current.has(nextRel)) {
+        try {
+          const decoded = await ctx.decodeAudioData(bytes.slice(0));
+          decodedCacheRef.current.set(nextRel, decoded);
+        } catch {
+          // ignore decode error during prefetch; HTML streaming still handles it cleanly
+        }
+      }
+    }, 350);
+  };
+
   useEffect(() => {
-    Object.values(SYSTEM_AUDIO).forEach((item) => {
-      void fetchAudioBytes(item.filename);
-    });
+    // Only warm up the very first welcome audio on onboarding mount so sockets stay completely free
+    if (phaseRef.current === 'onboarding') {
+      void fetchAudioBytes(SYSTEM_AUDIO.intro.filename);
+    }
   }, []);
 
-  useEffect(() => {
-    slide.cues.forEach((cue) => {
-      void fetchAudioBytes(cue.audio);
-    });
-    void fetchAudioBytes(slide.audioSimple);
-    const next = LESSON_SLIDES[currentSlideIndex + 1];
-    if (next && next.cues[0]) {
-      void fetchAudioBytes(next.cues[0].audio);
-    }
-  }, [currentSlideIndex, slide]);
-
-  const unlockAudioContext = (): AudioContext | null => {
+  const unlockAudioContext = (primeHtml = false): AudioContext | null => {
     const ctx = getUnlockedAudioContext();
     if (ctx) {
       audioCtxRef.current = ctx;
+    }
+    if (!htmlPlayerRef.current) {
+      htmlPlayerRef.current = getSharedHtmlAudio(primeHtml);
+    } else if (primeHtml) {
+      getSharedHtmlAudio(true);
     }
     return ctx;
   };
 
   const stopActivePlayback = (preserveOffset = false) => {
     playTokenRef.current += 1;
+    clearLoadingWatchdog();
+    if (prefetchTimerRef.current !== null) {
+      window.clearTimeout(prefetchTimerRef.current);
+      prefetchTimerRef.current = null;
+    }
     if (tickTimerRef.current !== null) {
       window.clearInterval(tickTimerRef.current);
       tickTimerRef.current = null;
@@ -224,10 +297,19 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     }
 
     if (htmlPlayerRef.current) {
-      if (preserveOffset && !Number.isNaN(htmlPlayerRef.current.currentTime)) {
-        pausedOffsetRef.current = htmlPlayerRef.current.currentTime;
+      const audio = htmlPlayerRef.current;
+      audio.onended = null;
+      audio.ontimeupdate = null;
+      audio.onerror = null;
+      audio.onplaying = null;
+      audio.oncanplay = null;
+      audio.onloadedmetadata = null;
+      if (preserveOffset && !Number.isNaN(audio.currentTime) && audio.currentTime > 0) {
+        pausedOffsetRef.current = audio.currentTime;
+      } else if (!preserveOffset) {
+        pausedOffsetRef.current = 0;
       }
-      htmlPlayerRef.current.pause();
+      audio.pause();
     }
 
     setIsPlaying(false);
@@ -235,6 +317,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   };
 
   const handleClipEnded = () => {
+    clearLoadingWatchdog();
     if (tickTimerRef.current !== null) {
       window.clearInterval(tickTimerRef.current);
       tickTimerRef.current = null;
@@ -313,125 +396,16 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     }
   };
 
-  const playWithHtmlFallback = (relPath: string, offsetSec: number, token: number) => {
-    if (!htmlPlayerRef.current) {
-      htmlPlayerRef.current = new Audio();
-      htmlPlayerRef.current.preload = 'auto';
-    }
-    const audio = htmlPlayerRef.current;
-    audio.onended = () => {
-      if (playTokenRef.current === token) handleClipEnded();
-    };
-    audio.ontimeupdate = () => {
-      if (playTokenRef.current !== token || activeChannelRef.current !== 'lesson') return;
-      if (!audio.duration || Number.isNaN(audio.duration)) return;
-      setCurrentTimeSec(audio.currentTime);
-      setDurationSec(audio.duration);
-      setClipProgressPct((audio.currentTime / audio.duration) * 100);
-    };
-    audio.onerror = () => {
-      if (playTokenRef.current === token) {
-        setIsPlaying(false);
-        setIsLoadingClip(false);
-        setAudioStatusMsg('Bonyeza Play hapa ili kuanza sauti ya Mr. Michael.');
-      }
-    };
-
-    const url = resolveAsset(relPath);
-    if (audio.getAttribute('data-rel') !== relPath) {
-      audio.src = url;
-      audio.setAttribute('data-rel', relPath);
-    }
-    if (offsetSec > 0 && !Number.isNaN(audio.duration)) {
-      audio.currentTime = offsetSec;
-    } else if (offsetSec === 0) {
-      try {
-        audio.currentTime = 0;
-      } catch {
-        // ignore before metadata loaded
-      }
-    }
-    audio.playbackRate = playbackRateRef.current;
-    audio
-      .play()
-      .then(() => {
-        if (playTokenRef.current === token) {
-          setIsPlaying(true);
-          setIsLoadingClip(false);
-          setAudioStatusMsg('');
-        }
-      })
-      .catch(() => {
-        if (playTokenRef.current === token) {
-          setIsPlaying(false);
-          setIsLoadingClip(false);
-          setAudioStatusMsg('Bonyeza Play hapa ili kuanza sauti ya Mr. Michael.');
-        }
-      });
-  };
-
-  const startClip = async (
+  const playWithWebAudio = (
+    audioBuf: AudioBuffer,
+    ctx: AudioContext,
     relPath: string,
+    offsetSec: number,
     channel: ChannelKind,
-    afterAction: SystemAfterAction = 'none',
-    resumeIfSame = false,
-    explicitOffsetSec?: number
+    token: number
   ) => {
-    if (!relPath) return;
-    const isSameClip =
-      resumeIfSame && currentRelRef.current === relPath && pausedOffsetRef.current > 0;
-    const offsetSec =
-      explicitOffsetSec !== undefined ? explicitOffsetSec : isSameClip ? pausedOffsetRef.current : 0;
-
-    stopActivePlayback(false);
-    const token = ++playTokenRef.current;
-    activeChannelRef.current = channel;
-    systemNextActionRef.current = afterAction;
-    currentRelRef.current = relPath;
-    setAudioStatusMsg('');
-    setHasStartedAudioOnce(true);
-
-    const ctx = audioCtxRef.current || unlockAudioContext();
-    if (!ctx) {
-      playWithHtmlFallback(relPath, offsetSec, token);
-      return;
-    }
-
-    if (ctx.state === 'suspended') {
-      try {
-        await ctx.resume();
-      } catch {
-        // handled below
-      }
-    }
-
-    let audioBuf = decodedCacheRef.current.get(relPath) || null;
-    if (!audioBuf) {
-      setIsLoadingClip(true);
-      const bytes = await fetchAudioBytes(relPath);
-      if (playTokenRef.current !== token) return;
-      if (!bytes) {
-        playWithHtmlFallback(relPath, offsetSec, token);
-        return;
-      }
-      try {
-        // Copy bytes before decodeAudioData so the cached ArrayBuffer is never detached
-        audioBuf = await ctx.decodeAudioData(bytes.slice(0));
-        decodedCacheRef.current.set(relPath, audioBuf);
-      } catch {
-        if (playTokenRef.current !== token) return;
-        playWithHtmlFallback(relPath, offsetSec, token);
-        return;
-      }
-    }
-
-    if (playTokenRef.current !== token) return;
+    clearLoadingWatchdog();
     setIsLoadingClip(false);
-
-    if (ctx.state !== 'running') {
-      playWithHtmlFallback(relPath, offsetSec, token);
-      return;
-    }
 
     const safeOffset = Math.min(Math.max(0, offsetSec), Math.max(0, audioBuf.duration - 0.05));
     const source = ctx.createBufferSource();
@@ -457,6 +431,8 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
 
     source.start(0, safeOffset);
     setIsPlaying(true);
+    setAudioStatusMsg('');
+    scheduleSinglePrefetch(relPath);
 
     if (channel === 'lesson') {
       tickTimerRef.current = window.setInterval(() => {
@@ -469,6 +445,190 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
         setClipProgressPct((clamped / audioBuf.duration) * 100);
       }, 150);
     }
+  };
+
+  const tryWebAudioFallback = async (
+    relPath: string,
+    offsetSec: number,
+    channel: ChannelKind,
+    token: number
+  ): Promise<boolean> => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state !== 'running') return false;
+    const bytes = await fetchAudioBytes(relPath);
+    if (playTokenRef.current !== token || !bytes) return false;
+    try {
+      const audioBuf = await ctx.decodeAudioData(bytes.slice(0));
+      decodedCacheRef.current.set(relPath, audioBuf);
+      if (playTokenRef.current !== token) return false;
+      playWithWebAudio(audioBuf, ctx, relPath, offsetSec, channel, token);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const playWithHtmlStream = (
+    relPath: string,
+    offsetSec: number,
+    channel: ChannelKind,
+    token: number
+  ) => {
+    const audio = htmlPlayerRef.current || getSharedHtmlAudio(false) || new Audio();
+    htmlPlayerRef.current = audio;
+    audio.preload = 'auto';
+
+    setIsLoadingClip(true);
+    clearLoadingWatchdog();
+    loadingWatchdogRef.current = window.setTimeout(async () => {
+      if (playTokenRef.current !== token) return;
+      // Streaming stalled > 6s: try Web Audio fallback once, otherwise unlock UI cleanly
+      const recovered = await tryWebAudioFallback(relPath, offsetSec, channel, token);
+      if (!recovered && playTokenRef.current === token) {
+        setIsLoadingClip(false);
+        setIsPlaying(false);
+        setAudioStatusMsg('Mtandao umechelewesha sauti hii. Bonyeza Play Sasa kujaribu tena.');
+      }
+    }, 6000);
+
+    audio.onplaying = () => {
+      if (playTokenRef.current !== token) return;
+      clearLoadingWatchdog();
+      markHtmlAudioUnlocked();
+      setIsLoadingClip(false);
+      setIsPlaying(true);
+      setAudioStatusMsg('');
+      scheduleSinglePrefetch(relPath);
+    };
+
+    audio.oncanplay = () => {
+      if (playTokenRef.current !== token) return;
+      setIsLoadingClip(false);
+    };
+
+    audio.onended = () => {
+      if (playTokenRef.current === token) handleClipEnded();
+    };
+
+    audio.ontimeupdate = () => {
+      if (playTokenRef.current !== token) return;
+      if (!audio.duration || Number.isNaN(audio.duration)) return;
+      activeDurationRef.current = audio.duration;
+      if (channel === 'lesson') {
+        setCurrentTimeSec(audio.currentTime);
+        setDurationSec(audio.duration);
+        setClipProgressPct((audio.currentTime / audio.duration) * 100);
+      }
+    };
+
+    audio.onerror = async () => {
+      if (playTokenRef.current !== token) return;
+      clearLoadingWatchdog();
+      const recovered = await tryWebAudioFallback(relPath, offsetSec, channel, token);
+      if (!recovered && playTokenRef.current === token) {
+        setIsPlaying(false);
+        setIsLoadingClip(false);
+        setAudioStatusMsg('Bonyeza Play Sasa ili kuanza sauti ya Mr. Michael.');
+      }
+    };
+
+    const url = resolveAsset(relPath);
+    if (audio.getAttribute('data-rel') !== relPath || !audio.src || audio.src.startsWith('data:')) {
+      audio.src = url;
+      audio.setAttribute('data-rel', relPath);
+    } else if (audio.error) {
+      audio.load();
+    }
+
+    const applyOffset = () => {
+      if (playTokenRef.current !== token) return;
+      if (offsetSec > 0 && !Number.isNaN(audio.duration)) {
+        audio.currentTime = Math.min(offsetSec, Math.max(0, audio.duration - 0.1));
+      } else if (offsetSec === 0) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // ignore before metadata
+        }
+      }
+    };
+
+    if (audio.readyState >= 1) {
+      applyOffset();
+    } else {
+      audio.onloadedmetadata = applyOffset;
+    }
+
+    audio.playbackRate = playbackRateRef.current;
+    audio
+      .play()
+      .then(() => {
+        if (playTokenRef.current === token) {
+          clearLoadingWatchdog();
+          markHtmlAudioUnlocked();
+          setIsPlaying(true);
+          setIsLoadingClip(false);
+          setAudioStatusMsg('');
+          scheduleSinglePrefetch(relPath);
+        }
+      })
+      .catch(async () => {
+        if (playTokenRef.current !== token) return;
+        const recovered = await tryWebAudioFallback(relPath, offsetSec, channel, token);
+        if (!recovered && playTokenRef.current === token) {
+          clearLoadingWatchdog();
+          setIsPlaying(false);
+          setIsLoadingClip(false);
+          setAudioStatusMsg('Bonyeza Play Sasa ili kuanza sauti ya Mr. Michael.');
+        }
+      });
+  };
+
+  const startClip = async (
+    relPath: string,
+    channel: ChannelKind,
+    afterAction: SystemAfterAction = 'none',
+    resumeIfSame = false,
+    explicitOffsetSec?: number
+  ) => {
+    if (!relPath) return;
+    const isSameClip =
+      resumeIfSame && currentRelRef.current === relPath && pausedOffsetRef.current > 0;
+    const offsetSec =
+      explicitOffsetSec !== undefined ? explicitOffsetSec : isSameClip ? pausedOffsetRef.current : 0;
+
+    stopActivePlayback(false);
+    const token = ++playTokenRef.current;
+    activeChannelRef.current = channel;
+    systemNextActionRef.current = afterAction;
+    currentRelRef.current = relPath;
+    setAudioStatusMsg('');
+    setHasStartedAudioOnce(true);
+
+    // Check if this clip was already pre-decoded in memory for 0ms gapless playback
+    const cachedBuf = decodedCacheRef.current.get(relPath);
+    const ctx = audioCtxRef.current;
+    if (cachedBuf && ctx && ctx.state === 'running') {
+      playWithWebAudio(cachedBuf, ctx, relPath, offsetSec, channel, token);
+      return;
+    }
+
+    // If raw bytes were already cached (e.g. welcome audio) and Web Audio is running, decode quickly
+    const rawBytes = rawBytesCacheRef.current.get(relPath);
+    if (rawBytes && ctx && ctx.state === 'running') {
+      try {
+        const audioBuf = await ctx.decodeAudioData(rawBytes.slice(0));
+        decodedCacheRef.current.set(relPath, audioBuf);
+        if (playTokenRef.current !== token) return;
+        playWithWebAudio(audioBuf, ctx, relPath, offsetSec, channel, token);
+        return;
+      } catch {
+        // fall through to streaming HTMLAudio
+      }
+    }
+
+    // Otherwise stream immediately via pre-unlocked HTMLAudio (<150ms, never blocks on full download)
+    playWithHtmlStream(relPath, offsetSec, channel, token);
   };
 
   // Update playback rate smoothly even mid-playback

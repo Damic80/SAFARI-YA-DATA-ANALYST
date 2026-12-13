@@ -16,7 +16,7 @@ import { ClassroomStage } from './components/ClassroomStage';
 import { WhiteboardSlide } from './components/WhiteboardSlides';
 import { SafariMentor, SkillRadar } from './components/SafariTools';
 import { exportSafariNotesPptx } from './utils/exportPptx';
-import { getUnlockedAudioContext } from './utils/audioUnlock';
+import { getSharedHtmlAudio, getUnlockedAudioContext } from './utils/audioUnlock';
 
 type ActiveSection = 'darasa' | 'maktaba' | 'mshauri' | 'ramani';
 
@@ -121,6 +121,7 @@ export default function App() {
 
   const jumpToLessonInClassroom = (idx: number) => {
     getUnlockedAudioContext();
+    getSharedHtmlAudio(false);
     handleChangeSlideIndex(idx);
     setPlayRequestKey((k) => k + 1);
     setActiveSection('darasa');

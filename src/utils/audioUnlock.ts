@@ -1,6 +1,11 @@
-// Shared AudioContext singleton so unlocking on any button click (including navigation from Maktaba/Header)
-// unlocks Web Audio playback across the entire classroom session.
+// Shared AudioContext + HTMLAudioElement singletons so unlocking on any button click
+// (including navigation from Maktaba/Header) unlocks playback across the entire session.
 let sharedCtx: AudioContext | null = null;
+let sharedHtmlAudio: HTMLAudioElement | null = null;
+let htmlAudioPrimed = false;
+
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 export function getUnlockedAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -25,4 +30,33 @@ export function getUnlockedAudioContext(): AudioContext | null {
     // ignore unlock ping failure
   }
   return sharedCtx;
+}
+
+export function getSharedHtmlAudio(primeSilentIfFresh = false): HTMLAudioElement | null {
+  if (typeof window === 'undefined') return null;
+  if (!sharedHtmlAudio) {
+    sharedHtmlAudio = new Audio();
+    sharedHtmlAudio.preload = 'auto';
+  }
+  if (primeSilentIfFresh && !htmlAudioPrimed) {
+    htmlAudioPrimed = true;
+    try {
+      sharedHtmlAudio.src = SILENT_WAV_DATA_URI;
+      const p = sharedHtmlAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (sharedHtmlAudio && sharedHtmlAudio.src === SILENT_WAV_DATA_URI) {
+            sharedHtmlAudio.pause();
+          }
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore silent prime error
+    }
+  }
+  return sharedHtmlAudio;
+}
+
+export function markHtmlAudioUnlocked(): void {
+  htmlAudioPrimed = true;
 }
