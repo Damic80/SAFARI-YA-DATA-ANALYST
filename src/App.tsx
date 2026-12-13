@@ -16,7 +16,11 @@ import { ClassroomStage } from './components/ClassroomStage';
 import { WhiteboardSlide } from './components/WhiteboardSlides';
 import { SafariMentor, SkillRadar } from './components/SafariTools';
 import { exportSafariNotesPptx } from './utils/exportPptx';
-import { getSharedHtmlAudio, getUnlockedAudioContext } from './utils/audioUnlock';
+import {
+  primeHtmlAudioForGesture,
+  prioritizeSlideAudio,
+  warmupInitialAudio
+} from './utils/audioUnlock';
 
 type ActiveSection = 'darasa' | 'maktaba' | 'mshauri' | 'ramani';
 
@@ -71,6 +75,14 @@ export default function App() {
     }
   }, [dark]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      warmupInitialAudio(currentSlideIndex);
+    }, 200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSaveStudentName = (name: string) => {
     setStudentName(name);
     try {
@@ -120,8 +132,8 @@ export default function App() {
   };
 
   const jumpToLessonInClassroom = (idx: number) => {
-    getUnlockedAudioContext();
-    getSharedHtmlAudio(false);
+    primeHtmlAudioForGesture();
+    prioritizeSlideAudio(idx);
     handleChangeSlideIndex(idx);
     setPlayRequestKey((k) => k + 1);
     setActiveSection('darasa');
