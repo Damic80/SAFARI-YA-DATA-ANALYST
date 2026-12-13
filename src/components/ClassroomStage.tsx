@@ -568,7 +568,16 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
 
     if (curPhase === 'onboarding') {
       if (isPlaying) stopActivePlayback(true);
-      else void startClip(SYSTEM_AUDIO.intro.filename, 'system', 'none', true);
+      else startClip(SYSTEM_AUDIO.intro.filename, 'system', 'none', true);
+      return;
+    }
+
+    if (curPhase === 'readying') {
+      if (isPlaying) {
+        stopActivePlayback(true);
+      } else if (currentRelRef.current) {
+        startClip(currentRelRef.current, 'system', systemNextActionRef.current, true);
+      }
       return;
     }
 
