@@ -56,93 +56,110 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
     return (
       <div className="space-y-5">
         <div className="wb-card-sm p-3 md:p-4 overflow-x-auto bg-[var(--surface-alt)]">
-          <svg viewBox="0 0 900 540" className="w-full min-w-[640px] h-auto" role="img" aria-label="Nguzo saba za Data Analyst">
+          <svg viewBox="0 0 920 560" className="w-full min-w-[660px] h-auto" role="img" aria-label="Nguzo saba za Data Analyst">
             <g stroke="var(--line)" strokeWidth="2.5" strokeDasharray="6 5" fill="none">
-              <path d="M450 250 L450 110" />
-              <path d="M450 250 L690 135" />
-              <path d="M450 250 L745 295" />
-              <path d="M450 250 L585 415" />
-              <path d="M450 250 L315 415" />
-              <path d="M450 250 L155 295" />
-              <path d="M450 250 L210 135" />
+              <path d="M460 250 L460 110" />
+              <path d="M460 250 L705 135" />
+              <path d="M460 250 L760 295" />
+              <path d="M460 250 L595 415" />
+              <path d="M460 250 L325 415" />
+              <path d="M460 250 L160 295" />
+              <path d="M460 250 L215 135" />
             </g>
-            <path d="M450 320 L450 472" stroke="var(--gold)" strokeWidth="2.5" strokeDasharray="6 5" fill="none" />
+            <path d="M460 320 L460 476" stroke="var(--gold)" strokeWidth="2.5" strokeDasharray="6 5" fill="none" />
 
-            <circle cx="450" cy="250" r="68" className="wb-node-gold" />
-            <text x="450" y="246" textAnchor="middle" className="svg-title text-[17px]">Data</text>
-            <text x="450" y="268" textAnchor="middle" className="svg-title text-[17px]">Analyst</text>
+            <circle cx="460" cy="250" r="70" className="wb-node-gold" />
+            <text x="460" y="242" textAnchor="middle" className="svg-title text-[17px]">Data</text>
+            <text x="460" y="264" textAnchor="middle" className="svg-title text-[17px]">Analyst</text>
+            <text x="460" y="284" textAnchor="middle" className="svg-muted text-[10.5px]">Mtoa Majibu Sahihi</text>
 
-            <g opacity={activeCueId && activeCueId !== 'picha-green' ? 0.45 : 1}>
-              <rect x="355" y="34" width="190" height="60" rx="12" className="wb-node-teal" />
-              <text x="450" y="60" textAnchor="middle" className="font-bold text-[14px]">1. Kuuliza swali sahihi</text>
-              <text x="450" y="80" textAnchor="middle" className="svg-muted text-[11.5px]">Problem framing</text>
+            <g
+              opacity={!activeCueId || activeCueId === 'picha-green' ? 1 : 0.4}
+              onClick={() => onSelectCue?.('picha-green')}
+              style={{ cursor: onSelectCue ? 'pointer' : 'default' }}
+            >
+              <rect x="360" y="28" width="200" height="64" rx="12" className="wb-node-teal" />
+              <text x="460" y="54" textAnchor="middle" className="font-bold text-[14px]">1. Kuuliza swali sahihi</text>
+              <text x="460" y="74" textAnchor="middle" className="svg-muted text-[11px]">Problem framing (Kabla ya code)</text>
 
-              <rect x="605" y="102" width="190" height="60" rx="12" className="wb-node-teal" />
-              <text x="700" y="128" textAnchor="middle" className="font-bold text-[14px]">2. Fikra za takwimu</text>
-              <text x="700" y="148" textAnchor="middle" className="svg-muted text-[11.5px]">Statistical thinking</text>
+              <rect x="615" y="100" width="200" height="64" rx="12" className="wb-node-teal" />
+              <text x="715" y="126" textAnchor="middle" className="font-bold text-[14px]">2. Fikra za takwimu</text>
+              <text x="715" y="146" textAnchor="middle" className="svg-muted text-[11px]">p-value, CI, Effect size</text>
 
-              <rect x="655" y="265" width="195" height="60" rx="12" className="wb-node-teal" />
-              <text x="752" y="291" textAnchor="middle" className="font-bold text-[14px]">3. Kuelewa data</text>
-              <text x="752" y="311" textAnchor="middle" className="svg-muted text-[11.5px]">Data literacy</text>
-            </g>
-
-            <g opacity={activeCueId && activeCueId !== 'picha-blue' ? 0.45 : 1}>
-              <rect x="495" y="388" width="190" height="60" rx="12" className="wb-node-blue" />
-              <text x="590" y="414" textAnchor="middle" className="font-bold text-[14px]">4. Kuona &amp; kuchora</text>
-              <text x="590" y="434" textAnchor="middle" className="svg-muted text-[11.5px]">Visualization</text>
-
-              <rect x="215" y="388" width="190" height="60" rx="12" className="wb-node-blue" />
-              <text x="310" y="414" textAnchor="middle" className="font-bold text-[14px]">5. Kusimulia hadithi</text>
-              <text x="310" y="434" textAnchor="middle" className="svg-muted text-[11.5px]">Storytelling</text>
+              <rect x="665" y="263" width="205" height="64" rx="12" className="wb-node-teal" />
+              <text x="767" y="289" textAnchor="middle" className="font-bold text-[14px]">3. Kuelewa data</text>
+              <text x="767" y="309" textAnchor="middle" className="svg-muted text-[11px]">Data literacy, ubora, mapengo</text>
             </g>
 
-            <g opacity={activeCueId && activeCueId !== 'picha-gold' ? 0.45 : 1}>
-              <rect x="50" y="265" width="195" height="60" rx="12" className="wb-node-gold" />
-              <text x="147" y="291" textAnchor="middle" className="font-bold text-[14px]">6. Kujua fani/biashara</text>
-              <text x="147" y="311" textAnchor="middle" className="svg-muted text-[11.5px]">Domain knowledge</text>
+            <g
+              opacity={!activeCueId || activeCueId === 'picha-blue' ? 1 : 0.4}
+              onClick={() => onSelectCue?.('picha-blue')}
+              style={{ cursor: onSelectCue ? 'pointer' : 'default' }}
+            >
+              <rect x="502" y="388" width="200" height="64" rx="12" className="wb-node-blue" />
+              <text x="602" y="414" textAnchor="middle" className="font-bold text-[14px]">4. Kuona &amp; kuchora</text>
+              <text x="602" y="434" textAnchor="middle" className="svg-muted text-[11px]">Chati safi (Sekunde 3)</text>
 
-              <rect x="105" y="102" width="195" height="60" rx="12" className="wb-node-gold" />
-              <text x="202" y="128" textAnchor="middle" className="font-bold text-[14px]">7. Maadili &amp; nidhamu</text>
-              <text x="202" y="148" textAnchor="middle" className="svg-muted text-[11.5px]">Ethics &amp; docs</text>
+              <rect x="218" y="388" width="200" height="64" rx="12" className="wb-node-blue" />
+              <text x="318" y="414" textAnchor="middle" className="font-bold text-[14px]">5. Kusimulia hadithi</text>
+              <text x="318" y="434" textAnchor="middle" className="svg-muted text-[11px]">Storytelling &amp; Mapendekezo</text>
             </g>
 
-            <g opacity={activeCueId && activeCueId !== 'picha-tools' ? 0.45 : 1}>
-              <rect x="295" y="472" width="310" height="46" rx="10" className="wb-node-paper" strokeDasharray="7 5" />
-              <text x="450" y="500" textAnchor="middle" className="font-bold text-[14px]">Zana: Excel · SQL · Python · Power BI</text>
-              <text x="625" y="500" className="svg-hand text-[20px]" style={{ fill: 'var(--coral)' }}>Zana ni gari, nguzo 7 ni dereva</text>
+            <g
+              opacity={!activeCueId || activeCueId === 'picha-gold' ? 1 : 0.4}
+              onClick={() => onSelectCue?.('picha-gold')}
+              style={{ cursor: onSelectCue ? 'pointer' : 'default' }}
+            >
+              <rect x="50" y="263" width="205" height="64" rx="12" className="wb-node-gold" />
+              <text x="152" y="289" textAnchor="middle" className="font-bold text-[14px]">6. Kujua fani/biashara</text>
+              <text x="152" y="309" textAnchor="middle" className="svg-muted text-[11px]">Domain KPIs za sekta</text>
+
+              <rect x="105" y="100" width="205" height="64" rx="12" className="wb-node-gold" />
+              <text x="207" y="126" textAnchor="middle" className="font-bold text-[14px]">7. Maadili &amp; nidhamu</text>
+              <text x="207" y="146" textAnchor="middle" className="svg-muted text-[11px]">Faragha, raw/clean, log</text>
             </g>
 
-            <text x="32" y="42" className="svg-hand text-[18px]" style={{ fill: 'var(--teal)' }}>kijani = kufikiri</text>
-            <text x="32" y="64" className="svg-hand text-[18px]" style={{ fill: 'var(--blue)' }}>buluu = kuwasilisha</text>
-            <text x="32" y="86" className="svg-hand text-[18px]" style={{ fill: 'var(--gold)' }}>njano = muktadha</text>
+            <g
+              opacity={!activeCueId || activeCueId === 'picha-tools' ? 1 : 0.4}
+              onClick={() => onSelectCue?.('picha-tools')}
+              style={{ cursor: onSelectCue ? 'pointer' : 'default' }}
+            >
+              <rect x="245" y="476" width="430" height="58" rx="12" className="wb-node-paper" strokeDasharray="7 5" />
+              <text x="460" y="500" textAnchor="middle" className="font-bold text-[14px]">Zana (Gari): Excel → SQL → Power BI → Python</text>
+              <text x="460" y="520" textAnchor="middle" className="svg-muted text-[11px]">Zana hubadilika; Nguzo 7 (S-T-D-O-H-F-M) ndizo dereva wa milele</text>
+            </g>
+
+            <text x="24" y="36" className="svg-hand text-[17px]" style={{ fill: 'var(--teal)' }}>kijani = kufikiri (1–3)</text>
+            <text x="24" y="58" className="svg-hand text-[17px]" style={{ fill: 'var(--blue)' }}>buluu = kuwasilisha (4–5)</text>
+            <text x="24" y="80" className="svg-hand text-[17px]" style={{ fill: 'var(--gold)' }}>njano = muktadha (6–7)</text>
           </svg>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
           <Spot id="picha-myth" activeId={activeCueId} onSelect={onSelectCue} className="p-3.5 border-2 border-[var(--coral)] bg-[var(--coral-soft)]/55">
-            <div className="text-xs font-bold uppercase tracking-wider text-[var(--coral)] mb-1">Dhana Potofu</div>
-            <p className="text-xs font-semibold mb-1">"Nijifunze Python kwanza, ndipo niwe analyst."</p>
-            <p className="text-[11px] text-[var(--muted)]">Ukweli: Kampuni zinalipa kwa majibu sahihi ya biashara.</p>
+            <div className="text-xs font-bold uppercase tracking-wider text-[var(--coral)] mb-1">Dhana Potofu vs Ukweli</div>
+            <p className="text-xs font-semibold mb-1">Potofu: &quot;Nijifunze Python kwanza, ndipo niwe analyst.&quot;</p>
+            <p className="text-[11px] text-[var(--muted)]">Ukweli: Kampuni zinalipa kwa majibu sahihi ya biashara, si wingi wa code.</p>
           </Spot>
           <Spot id="picha-green" activeId={activeCueId} onSelect={onSelectCue} className="p-3.5 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/55">
-            <div className="text-xs font-bold uppercase tracking-wider text-[var(--teal)] mb-1">Kijani · Kufikiri</div>
-            <p className="text-xs font-semibold mb-1">Swali + Takwimu + Data</p>
-            <p className="text-[11px] text-[var(--muted)]">Msingi wa uchambuzi sahihi kabla ya kuchora chati.</p>
+            <div className="text-xs font-bold uppercase tracking-wider text-[var(--teal)] mb-1">Kijani · Kufikiri (S-T-D)</div>
+            <p className="text-xs font-semibold mb-1">1. Swali + 2. Takwimu + 3. Data</p>
+            <p className="text-[11px] text-[var(--muted)]">Msingi wa uchambuzi sahihi kabla ya kufungua Excel au Python.</p>
           </Spot>
           <Spot id="picha-blue" activeId={activeCueId} onSelect={onSelectCue} className="p-3.5 border-2 border-[var(--blue)] bg-[var(--blue-soft)]/55">
-            <div className="text-xs font-bold uppercase tracking-wider text-[var(--blue)] mb-1">Buluu · Kuwasilisha</div>
-            <p className="text-xs font-semibold mb-1">Visualization + Hadithi</p>
-            <p className="text-[11px] text-[var(--muted)]">Chati safi na hadithi ya kueleweka ndani ya sekunde 30.</p>
+            <div className="text-xs font-bold uppercase tracking-wider text-[var(--blue)] mb-1">Buluu · Kuwasilisha (O-H)</div>
+            <p className="text-xs font-semibold mb-1">4. Kuona + 5. Hadithi</p>
+            <p className="text-[11px] text-[var(--muted)]">Chati safi isiyodanganya na pendekezo linaloeleweka ndani ya sekunde 30.</p>
           </Spot>
           <Spot id="picha-gold" activeId={activeCueId} onSelect={onSelectCue} className="p-3.5 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/55">
-            <div className="text-xs font-bold uppercase tracking-wider text-[var(--gold)] mb-1">Njano · Muktadha</div>
-            <p className="text-xs font-semibold mb-1">Biashara &amp; Maadili</p>
-            <p className="text-[11px] text-[var(--muted)]">Kujua KPIs za sekta, faragha ya data na cleaning log.</p>
+            <div className="text-xs font-bold uppercase tracking-wider text-[var(--gold)] mb-1">Njano · Muktadha (F-M)</div>
+            <p className="text-xs font-semibold mb-1">6. Biashara + 7. Maadili</p>
+            <p className="text-[11px] text-[var(--muted)]">Kujua KPIs za sekta, kulinda faragha na kuandika cleaning log.</p>
           </Spot>
           <Spot id="picha-tools" activeId={activeCueId} onSelect={onSelectCue} className="p-3.5 border-2 border-[var(--fg)] bg-[var(--surface-alt)]">
             <div className="text-xs font-bold uppercase tracking-wider text-[var(--fg)] mb-1">Zana (Gari)</div>
-            <p className="text-xs font-semibold mb-1">Excel, SQL, BI, Python</p>
-            <p className="text-[11px] text-[var(--muted)]">Vyombo vya kutekeleza vinavyoongozwa na nguzo saba.</p>
+            <p className="text-xs font-semibold mb-1">Excel, SQL, Power BI, Python</p>
+            <p className="text-[11px] text-[var(--muted)]">Vyombo vya kutekeleza vinavyoongozwa na nguzo saba za akili.</p>
           </Spot>
         </div>
       </div>
@@ -151,35 +168,35 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
 
   if (slideId === 'safari') {
     const stations = [
-      { id: 'safari-s', letter: 'S', title: 'Swali', trap: 'Kuanza bila swali', tasks: ['Andika swali moja wazi', 'Tambua uamuzi wa biashara', 'Weka H₀, H₁ na α mapema'], color: 'teal' },
-      { id: 'safari-a1', letter: 'A', title: 'Angalia Data', trap: 'Kuamini data tu', tasks: ['Idadi ya rows & columns', 'Data types (tarehe, namba)', 'Soma data dictionary'], color: 'blue' },
-      { id: 'safari-f', letter: 'F', title: 'Fanya Usafi', trap: 'Kufuta outlier halisi', tasks: ['Shughulikia missing & duplicates', 'Chunguza outliers kabla ya kufuta', 'Andika Cleaning Log'], color: 'gold' },
-      { id: 'safari-a2', letter: 'A', title: 'Analiza', trap: 'Test isiyo sahihi', tasks: ['EDA (summary + chati)', 'Kagua assumptions', 'Ripoti p, effect size & CI'], color: 'teal' },
-      { id: 'safari-r', letter: 'R', title: 'Rudia & Hakiki', trap: 'Kutorudia code', tasks: ['Sensitivity analysis', 'Kokotoa kwa njia ya pili', 'Endesha upya kutoka raw'], color: 'blue' },
-      { id: 'safari-i', letter: 'I', title: 'Isimulie', trap: 'Kudai causation ovyo', tasks: ['Executive summary fupi', 'Chati 1 = ujumbe 1', 'Pendekezo la kutekelezeka'], color: 'gold' }
+      { id: 'safari-s', letter: 'S', title: 'Swali', trap: 'Kuanza bila swali', out: 'Ukurasa 1: Swali & H₀', tasks: ['Andika swali moja wazi', 'Tambua uamuzi wa biashara', 'Weka H₀, H₁ na α mapema'], color: 'teal' },
+      { id: 'safari-a1', letter: 'A', title: 'Angalia Data', trap: 'Kuamini data tu', out: 'Muhtasari: n, types, mapengo', tasks: ['Idadi ya rows & columns', 'Data types (tarehe, namba)', 'Soma data dictionary'], color: 'blue' },
+      { id: 'safari-f', letter: 'F', title: 'Fanya Usafi', trap: 'Kufuta outlier halisi', out: 'Data safi + Cleaning Log', tasks: ['Shughulikia missing & duplicates', 'Chunguza outliers kabla ya kufuta', 'Andika Cleaning Log'], color: 'gold' },
+      { id: 'safari-a2', letter: 'A', title: 'Analiza', trap: 'Test isiyo sahihi', out: 'p-value + Effect size + CI', tasks: ['EDA (summary + chati)', 'Kagua assumptions', 'Ripoti p, effect size & CI'], color: 'teal' },
+      { id: 'safari-r', letter: 'R', title: 'Rudia & Hakiki', trap: 'Kutorudia code', out: 'Sensitivity & Code Rerun OK', tasks: ['Sensitivity analysis', 'Kokotoa kwa njia ya pili', 'Endesha upya kutoka raw'], color: 'blue' },
+      { id: 'safari-i', letter: 'I', title: 'Isimulie', trap: 'Kudai causation ovyo', out: 'Ripoti + Pendekezo', tasks: ['Executive summary fupi', 'Chati 1 = ujumbe 1', 'Pendekezo la kutekelezeka'], color: 'gold' }
     ];
 
     const svgNodes = [
-      { id: 'safari-s', x: 80, letter: 'S', title: 'Swali', sub: 'Andika swali & H₀', trap: 'Kuanza bila swali', cls: 'wb-node-teal' },
-      { id: 'safari-a1', x: 240, letter: 'A', title: 'Angalia data', sub: 'Rows, types, dict', trap: 'Kuamini data tu', cls: 'wb-node-blue' },
-      { id: 'safari-f', x: 400, letter: 'F', title: 'Fanya usafi', sub: 'Missing & outliers', trap: 'Kufuta outlier halisi', cls: 'wb-node-gold' },
-      { id: 'safari-a2', x: 560, letter: 'A', title: 'Analiza', sub: 'EDA, assumptions, test', trap: 'Test isiyo sahihi', cls: 'wb-node-teal' },
-      { id: 'safari-r', x: 720, letter: 'R', title: 'Rudia & hakiki', sub: 'Sensitivity, rerun', trap: 'Kutorudia code', cls: 'wb-node-blue' },
-      { id: 'safari-i', x: 880, letter: 'I', title: 'Isimulie', sub: 'Chati & pendekezo', trap: 'Kudai causation', cls: 'wb-node-gold' }
+      { id: 'safari-s', x: 80, letter: 'S', title: 'Swali', sub: 'Swali & H₀', out: '→ Mpango (SAP)', trap: 'Kuanza bila swali', cls: 'wb-node-teal' },
+      { id: 'safari-a1', x: 240, letter: 'A', title: 'Angalia data', sub: 'Rows, types, dict', out: '→ Summary ya awali', trap: 'Kuamini data tu', cls: 'wb-node-blue' },
+      { id: 'safari-f', x: 400, letter: 'F', title: 'Fanya usafi', sub: 'Missing & outliers', out: '→ Clean + Log', trap: 'Kufuta outlier halisi', cls: 'wb-node-gold' },
+      { id: 'safari-a2', x: 560, letter: 'A', title: 'Analiza', sub: 'EDA & test sahihi', out: '→ p, Effect & CI', trap: 'Test isiyo sahihi', cls: 'wb-node-teal' },
+      { id: 'safari-r', x: 720, letter: 'R', title: 'Rudia & hakiki', sub: 'Sensitivity, rerun', out: '→ Uhakika 100%', trap: 'Kutorudia code', cls: 'wb-node-blue' },
+      { id: 'safari-i', x: 880, letter: 'I', title: 'Isimulie', sub: 'Chati & hatua', out: '→ Ripoti & Hatua', trap: 'Kudai causation', cls: 'wb-node-gold' }
     ];
 
     return (
       <div className="space-y-5">
         <div className="wb-card-sm p-3 md:p-4 overflow-x-auto bg-[var(--surface-alt)]">
-          <svg viewBox="0 0 960 390" className="w-full min-w-[740px] h-auto" role="img" aria-label="Mzunguko wa SAFARI na Mitego">
+          <svg viewBox="0 0 960 410" className="w-full min-w-[740px] h-auto" role="img" aria-label="Mzunguko wa SAFARI na Mitego">
             {svgNodes.map((n, i) => {
               const active = !activeCueId || activeCueId === n.id;
               return (
                 <g key={n.id} opacity={active ? 1 : 0.35} onClick={() => onSelectCue?.(n.id)} style={{ cursor: onSelectCue ? 'pointer' : 'default' }}>
-                  <rect x={n.x - 64} y={14} width={128} height={48} rx="9" className="wb-node-coral" />
-                  <text x={n.x} y={32} textAnchor="middle" className="font-bold text-[10.5px]" style={{ fill: 'var(--coral)' }}>MTEGO</text>
-                  <text x={n.x} y={49} textAnchor="middle" className="text-[11px] font-semibold">{n.trap}</text>
-                  <line x1={n.x} y1={62} x2={n.x} y2={92} stroke="var(--coral)" strokeWidth="2.5" />
+                  <rect x={n.x - 66} y={12} width={132} height={48} rx="9" className="wb-node-coral" />
+                  <text x={n.x} y={30} textAnchor="middle" className="font-bold text-[10px]" style={{ fill: 'var(--coral)' }}>MTEGO</text>
+                  <text x={n.x} y={47} textAnchor="middle" className="text-[11px] font-semibold">{n.trap}</text>
+                  <line x1={n.x} y1={60} x2={n.x} y2={92} stroke="var(--coral)" strokeWidth="2.5" />
                   <polygon points={`${n.x - 5},88 ${n.x + 5},88 ${n.x},96`} fill="var(--coral)" />
 
                   <circle cx={n.x} cy={142} r={42} className={n.cls} />
@@ -194,12 +211,13 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
 
                   <text x={n.x} y={208} textAnchor="middle" className="font-bold text-[14px]">{n.title}</text>
                   <text x={n.x} y={226} textAnchor="middle" className="svg-muted text-[11px]">{n.sub}</text>
+                  <text x={n.x} y={244} textAnchor="middle" className="font-bold text-[10.5px]" style={{ fill: 'var(--teal)' }}>{n.out}</text>
                 </g>
               );
             })}
-            <path d="M880 245 C880 340 680 355 480 355 C280 355 80 340 80 250" fill="none" stroke="var(--fg)" strokeWidth="2.5" strokeDasharray="7 5" />
-            <polygon points="75,254 85,254 80,244" fill="var(--fg)" />
-            <text x="480" y="378" textAnchor="middle" className="svg-hand text-[20px]">Matokeo mazuri huzaa swali jipya, safari inaanza tena!</text>
+            <path d="M880 260 C880 355 680 370 480 370 C280 370 80 355 80 265" fill="none" stroke="var(--fg)" strokeWidth="2.5" strokeDasharray="7 5" />
+            <polygon points="75,269 85,269 80,259" fill="var(--fg)" />
+            <text x="480" y="395" textAnchor="middle" className="svg-hand text-[20px]">Matokeo mazuri huzaa swali jipya, safari inaanza tena!</text>
           </svg>
         </div>
 
@@ -230,11 +248,14 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
                     </div>
                   </div>
                 </div>
-                <ul className="space-y-1 text-sm text-[var(--fg)] pl-4 list-disc">
+                <ul className="space-y-1 text-sm text-[var(--fg)] pl-4 list-disc mb-2">
                   {st.tasks.map((t) => (
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
+                <div className="text-xs font-bold text-[var(--teal)] border-t border-[var(--line)] pt-1.5">
+                  Zao (Deliverable): {st.out}
+                </div>
               </Spot>
             );
           })}
@@ -288,12 +309,12 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
 
   if (slideId === 'ngazi-12') {
     const steps = [
-      { id: 'ngazi-step-1', wk: 'Wiki 1–2', name: 'Misingi ya Data', detail: 'Aina za data, swali zuri, mean/median', y: 240, h: 95, cls: 'wb-node-teal' },
-      { id: 'ngazi-step-1', wk: 'Wiki 3–4', name: 'Excel', detail: 'Usafi wa data, XLOOKUP, Pivot, chati', y: 198, h: 137, cls: 'wb-node-blue' },
-      { id: 'ngazi-step-2', wk: 'Wiki 5–6', name: 'SQL', detail: 'SELECT, WHERE, JOINs, GROUP BY', y: 156, h: 179, cls: 'wb-node-gold' },
-      { id: 'ngazi-step-2', wk: 'Wiki 7–8', name: 'Takwimu', detail: 'Hypothesis tests, p-value, CI, effect', y: 114, h: 221, cls: 'wb-node-teal' },
-      { id: 'ngazi-step-3', wk: 'Wiki 9–10', name: 'Power BI / Viz', detail: 'Star schema, DAX, dashboards', y: 72, h: 263, cls: 'wb-node-blue' },
-      { id: 'ngazi-step-3', wk: 'Wiki 11–12', name: 'Mradi Kamili', detail: 'SAFARI + GitHub + Python', y: 30, h: 305, cls: 'wb-node-gold' }
+      { id: 'ngazi-step-1', wk: 'Wiki 1–2', name: 'Misingi ya Data', line1: 'Aina za data & swali', line2: 'Mean, Median & SD', y: 245, h: 105, cls: 'wb-node-teal' },
+      { id: 'ngazi-step-1', wk: 'Wiki 3–4', name: 'Excel', line1: 'TRIM, XLOOKUP & SUMIFS', line2: 'Pivot Tables & Chati', y: 202, h: 148, cls: 'wb-node-blue' },
+      { id: 'ngazi-step-2', wk: 'Wiki 5–6', name: 'SQL', line1: 'SELECT, WHERE, JOINs', line2: 'GROUP BY, CTE & Window', y: 159, h: 191, cls: 'wb-node-gold' },
+      { id: 'ngazi-step-2', wk: 'Wiki 7–8', name: 'Takwimu', line1: 'Hypothesis tests, p-value', line2: 'Effect size & 95% CI', y: 116, h: 234, cls: 'wb-node-teal' },
+      { id: 'ngazi-step-3', wk: 'Wiki 9–10', name: 'Power BI / Viz', line1: 'Power Query ETL & Star', line2: 'DAX & Z-Pattern Dashboard', y: 73, h: 277, cls: 'wb-node-blue' },
+      { id: 'ngazi-step-3', wk: 'Wiki 11–12', name: 'Mradi Kamili', line1: 'SAFARI kamili & GitHub', line2: 'Kisha Python & Pandas!', y: 30, h: 320, cls: 'wb-node-gold' }
     ];
 
     const methods = [
@@ -307,24 +328,25 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
     return (
       <div className="space-y-5">
         <div className="wb-card-sm p-3 md:p-4 overflow-x-auto bg-[var(--surface-alt)]">
-          <svg viewBox="0 0 940 355" className="w-full min-w-[700px] h-auto" role="img" aria-label="Ngazi ya Wiki 12">
-            <line x1="20" y1="335" x2="920" y2="335" stroke="var(--fg)" strokeWidth="2.5" />
+          <svg viewBox="0 0 960 370" className="w-full min-w-[740px] h-auto" role="img" aria-label="Ngazi ya Wiki 12">
+            <line x1="20" y1="350" x2="940" y2="350" stroke="var(--fg)" strokeWidth="2.5" />
             {steps.map((s, idx) => {
-              const x = 30 + idx * 148;
+              const x = 25 + idx * 152;
               const active = !activeCueId || activeCueId === s.id;
               return (
                 <g key={s.wk} opacity={active ? 1 : 0.35} onClick={() => onSelectCue?.(s.id)} style={{ cursor: onSelectCue ? 'pointer' : 'default' }}>
-                  <rect x={x} y={s.y} width={144} height={s.h} className={s.cls} />
-                  <text x={x + 10} y={s.y + 22} className="font-bold text-[12px]">{s.wk}</text>
-                  <text x={x + 10} y={s.y + 42} className="svg-title text-[14px]">{s.name}</text>
-                  <text x={x + 10} y={s.y + 60} className="svg-muted text-[10.5px]">{s.detail.slice(0, 22)}</text>
+                  <rect x={x} y={s.y} width={148} height={s.h} rx="8" className={s.cls} />
+                  <text x={x + 10} y={s.y + 21} className="font-bold text-[12px]">{s.wk}</text>
+                  <text x={x + 10} y={s.y + 42} className="svg-title text-[14.5px]">{s.name}</text>
+                  <text x={x + 10} y={s.y + 62} className="svg-muted text-[10.5px]">{s.line1}</text>
+                  <text x={x + 10} y={s.y + 78} className="svg-muted text-[10.5px]">{s.line2}</text>
                 </g>
               );
             })}
-            <line x1="842" y1="30" x2="842" y2="4" stroke="var(--fg)" strokeWidth="2" />
-            <polygon points="842,4 888,12 842,22" fill="var(--coral)" stroke="var(--fg)" strokeWidth="1.5" />
-            <text x="615" y="24" className="svg-hand text-[19px]">Kisha: Python, Git &amp; Fani yako</text>
-            <text x="58" y="220" className="svg-hand text-[20px]" style={{ fill: 'var(--coral)' }}>Anza hapa!</text>
+            <line x1="859" y1="30" x2="859" y2="4" stroke="var(--fg)" strokeWidth="2" />
+            <polygon points="859,4 906,12 859,22" fill="var(--coral)" stroke="var(--fg)" strokeWidth="1.5" />
+            <text x="580" y="24" className="svg-hand text-[19px]">Kisha: Python, Git &amp; Fani yako</text>
+            <text x="52" y="228" className="svg-hand text-[20px]" style={{ fill: 'var(--coral)' }}>Anza hapa!</text>
           </svg>
         </div>
 
@@ -336,7 +358,7 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
                 <span className="font-mono-code text-xs font-bold text-[var(--muted)]">Hatua {idx + 1}/6</span>
               </div>
               <h4 className="font-bold text-base mb-1">{s.name}</h4>
-              <p className="text-xs text-[var(--muted)]">{s.detail}</p>
+              <p className="text-xs text-[var(--muted)]">{s.line1} · {s.line2}</p>
             </Spot>
           ))}
         </div>
@@ -361,12 +383,42 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
     const levels = [
       { id: 'funnel-1', w: 'w-full', bg: 'bg-[var(--coral-soft)] border-[var(--coral)]', title: '1. Tatizo la Biashara (Kubwa, halipimiki)', ex: '"Mauzo yanashuka na hatujui kwa nini."' },
       { id: 'funnel-2', w: 'w-[90%] mx-auto', bg: 'bg-[var(--teal-soft)] border-[var(--teal)]', title: '2. Swali la Data (SMART: Mahali + Kipimo + Muda)', ex: '"Wastani wa mauzo ya wiki Dodoma ulishuka kiasi gani kati ya Q2 na Q3?"' },
-      { id: 'funnel-3', w: 'w-[78%] mx-auto', bg: 'bg-[var(--blue-soft)] border-[var(--blue)]', title: '3. Metric & Chanzo cha Data', ex: 'Metric: Mauzo ya wiki (TZS) · Chanzo: Jedwali rasmi la mauzo.' },
+      { id: 'funnel-3', w: 'w-[78%] mx-auto', bg: 'bg-[var(--blue-soft)] border-[var(--blue)]', title: '3. Metric & KPI Dictionary (Fasili Moja)', ex: 'Net Revenue = Bei × Idadi − Punguzo · Active Customer = Nunua ≤ siku 30.' },
       { id: 'funnel-4', w: 'w-[66%] mx-auto', bg: 'bg-[var(--gold-soft)] border-[var(--gold)]', title: '4. Uamuzi wa Kuchukua Hatua', ex: 'Tuongeze matangazo Mkoa wa Dodoma au tubadilishe bei?' }
     ];
 
     return (
       <div className="space-y-4">
+        <div className="wb-card-sm p-3 md:p-4 overflow-x-auto bg-[var(--surface-alt)]">
+          <svg viewBox="0 0 920 330" className="w-full min-w-[680px] h-auto" role="img" aria-label="Funeli ya kuchuja tatizo hadi uamuzi">
+            <text x="460" y="24" textAnchor="middle" className="svg-hand text-[20px]">Chuja tatizo pana liwe swali linalopimika na uamuzi wa pesa!</text>
+
+            <g opacity={!activeCueId || activeCueId === 'funnel-1' ? 1 : 0.35} onClick={() => onSelectCue?.('funnel-1')} style={{ cursor: onSelectCue ? 'pointer' : 'default' }}>
+              <polygon points="70,40 850,40 800,104 120,104" className="wb-node-coral" />
+              <text x="460" y="66" textAnchor="middle" className="font-bold text-[14px]">1. Tatizo la Biashara: &quot;Mauzo yanashuka na hatujui kwa nini&quot;</text>
+              <text x="460" y="88" textAnchor="middle" className="svg-muted text-[11.5px]">Bado ni pana mno — huwezi kulijibu kwa SQL au Excel moja kwa moja ❌</text>
+            </g>
+
+            <g opacity={!activeCueId || activeCueId === 'funnel-2' ? 1 : 0.35} onClick={() => onSelectCue?.('funnel-2')} style={{ cursor: onSelectCue ? 'pointer' : 'default' }}>
+              <polygon points="128,112 792,112 742,176 178,176" className="wb-node-teal" />
+              <text x="460" y="138" textAnchor="middle" className="font-bold text-[14px]">2. Swali la Data (SMART): Mahali (Dodoma) + Kipimo (TZS) + Muda (Q2 vs Q3)</text>
+              <text x="460" y="160" textAnchor="middle" className="svg-muted text-[11.5px]">Specific · Measurable · Achievable · Relevant · Time-bound ✓</text>
+            </g>
+
+            <g opacity={!activeCueId || activeCueId === 'funnel-3' ? 1 : 0.35} onClick={() => onSelectCue?.('funnel-3')} style={{ cursor: onSelectCue ? 'pointer' : 'default' }}>
+              <polygon points="186,184 734,184 684,248 236,248" className="wb-node-blue" />
+              <text x="460" y="210" textAnchor="middle" className="font-bold text-[14px]">3. KPI Dictionary: Net Revenue = Bei × Idadi − Punguzo</text>
+              <text x="460" y="232" textAnchor="middle" className="svg-muted text-[11.5px]">Idara zote zitumie tafsiri moja (mf. Mteja hai = aliyenunua ndani ya siku 30)</text>
+            </g>
+
+            <g opacity={!activeCueId || activeCueId === 'funnel-4' ? 1 : 0.35} onClick={() => onSelectCue?.('funnel-4')} style={{ cursor: onSelectCue ? 'pointer' : 'default' }}>
+              <polygon points="244,256 676,256 626,318 294,318" className="wb-node-gold" />
+              <text x="460" y="282" textAnchor="middle" className="font-bold text-[14px]">4. Uamuzi wa Hatua (Actionable Decision)</text>
+              <text x="460" y="303" textAnchor="middle" className="svg-muted text-[11.5px]">Ongeza matangazo Dodoma au badili bei kabla ya msimu ujao!</text>
+            </g>
+          </svg>
+        </div>
+
         <div className="space-y-2.5">
           {levels.map((lv) => (
             <Spot key={lv.id} id={lv.id} activeId={activeCueId} onSelect={onSelectCue} className={`${lv.w} p-4 border-2 ${lv.bg}`}>
@@ -382,7 +434,7 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
           </div>
           <div className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--surface-alt)]">
             <h4 className="font-bold text-[var(--blue)] mb-1">Fafanua Metric (KPI Dictionary)</h4>
-            <p className="text-xs text-[var(--muted)]">"Mteja hai" ni nani? Aliyenunua ndani ya siku 30? Revenue ni kabla au baada ya punguzo/VAT? Andika fasili moja tu.</p>
+            <p className="text-xs text-[var(--muted)]">&quot;Mteja hai&quot; ni nani? Aliyenunua ndani ya siku 30? Revenue ni kabla au baada ya punguzo/VAT? Andika fasili moja tu.</p>
           </div>
           <div className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--surface-alt)]">
             <h4 className="font-bold text-[var(--coral)] mb-1">Epuka (HARKing)</h4>
@@ -427,15 +479,25 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <Spot id="stats-center" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/35">
             <h4 className="font-bold text-sm mb-1">1. Eneo la Kati (95% · H₀)</h4>
-            <p className="text-xs text-[var(--muted)]">Matokeo yakianguka hapa, huenda ni mabadiliko ya kawaida ya sampuli — bado hatuna ushahidi wa kutosha.</p>
+            <p className="text-xs text-[var(--muted)]">Matokeo yakianguka hapa, huenda ni mabadiliko ya kawaida ya sampuli — bado hatuna ushahidi wa kutosha kukataa H₀.</p>
           </Spot>
           <Spot id="stats-tails" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--coral)] bg-[var(--coral-soft)]/35">
             <h4 className="font-bold text-sm mb-1">2. Mikia ya p-value (&lt; 0.05)</h4>
             <p className="text-xs text-[var(--muted)]">Nukta ikianguka kwenye mkia mwekundu, ni nadra sana kutokea kwa bahati. Tahadhari: p-hacking hairuhusiwi!</p>
           </Spot>
-          <Spot id="stats-effect" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--blue)] bg-[var(--blue-soft)]/35">
-            <h4 className="font-bold text-sm mb-1">3. Effect Size &amp; 95% CI</h4>
-            <p className="text-xs text-[var(--muted)]">p-value haielezi ukubwa wa faida. Daima ripoti Effect Size (mf. Cohen&apos;s d) na wigo wa uhakika (95% CI).</p>
+          <Spot id="stats-effect" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--blue)] bg-[var(--blue-soft)]/35 space-y-2">
+            <h4 className="font-bold text-sm">3. Effect Size &amp; 95% Confidence Interval</h4>
+            <svg viewBox="0 0 280 68" className="w-full h-14 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+              <line x1="20" y1="36" x2="260" y2="36" stroke="var(--line)" strokeWidth="2" />
+              <line x1="72" y1="12" x2="72" y2="54" stroke="var(--coral)" strokeWidth="2" strokeDasharray="3 3" />
+              <text x="72" y="64" textAnchor="middle" className="svg-muted text-[9px]">0 (Hakuna tofauti)</text>
+              <line x1="125" y1="36" x2="235" y2="36" stroke="var(--teal)" strokeWidth="4" />
+              <line x1="125" y1="28" x2="125" y2="44" stroke="var(--teal)" strokeWidth="2.5" />
+              <line x1="235" y1="28" x2="235" y2="44" stroke="var(--teal)" strokeWidth="2.5" />
+              <circle cx="180" cy="36" r="5" fill="var(--teal)" stroke="var(--fg)" strokeWidth="1.5" />
+              <text x="180" y="20" textAnchor="middle" className="font-bold text-[10px]" style={{ fill: 'var(--teal)' }}>+12% [95% CI: +5% .. +19%]</text>
+            </svg>
+            <p className="text-xs text-[var(--muted)]">p-value haielezi ukubwa wa faida. Ripoti Effect Size (Cohen&apos;s d, r) + 95% CI.</p>
           </Spot>
         </div>
 
@@ -532,26 +594,41 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl border-2 border-[var(--line)] bg-[var(--surface-alt)]">
-            <h4 className="font-bold text-sm mb-2">Aina 3 za Missing Data (Data Zilizopotea)</h4>
-            <ul className="text-xs space-y-1.5 text-[var(--muted)]">
-              <li><b>MCAR (Random kabisa):</b> Mtandao ulikatika kwa bahati mbaya.</li>
-              <li><b>MAR (Inategemea nyingine):</b> Vijana hawajajaza kipato kuliko wazee.</li>
-              <li><b>MNAR (Si bahati mbaya):</b> Matajiri wakubwa wameficha kipato chao — ukifuta unaharibu ukweli!</li>
+        <Spot id="scale-ratio" activeId={activeCueId} onSelect={onSelectCue} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-1">
+          <div className="p-4 rounded-xl border-2 border-[var(--line)] bg-[var(--surface-alt)] space-y-2">
+            <h4 className="font-bold text-sm">Aina 3 za Missing Data (Mapengo)</h4>
+            <div className="grid grid-cols-3 gap-1.5 text-center font-mono-code text-[10px]">
+              <div className="p-1.5 rounded bg-[var(--teal-soft)] border border-[var(--teal)]"><b>MCAR</b><br />Bahati tu</div>
+              <div className="p-1.5 rounded bg-[var(--blue-soft)] border border-[var(--blue)]"><b>MAR</b><br />Kwa Kigezo</div>
+              <div className="p-1.5 rounded bg-[var(--coral-soft)] border border-[var(--coral)]"><b>MNAR</b><br />Siri/Ficho</div>
+            </div>
+            <ul className="text-xs space-y-1 text-[var(--muted)]">
+              <li><b>MCAR:</b> Mtandao ulikatika kwa bahati mbaya.</li>
+              <li><b>MAR:</b> Vijana hawakujaza kipato kuliko wazee.</li>
+              <li><b>MNAR:</b> Matajiri wameficha kipato — ukifuta unaharibu ukweli!</li>
             </ul>
           </div>
-          <div className="p-4 rounded-xl border-2 border-[var(--line)] bg-[var(--surface-alt)]">
-            <h4 className="font-bold text-sm mb-2">Sampling &amp; Survivorship Bias</h4>
-            <p className="text-xs text-[var(--muted)] mb-1.5"><b>Selection Bias:</b> Ukihoji wateja walioko dukani tu, hutajua kwa nini wengine waligoma kuja!</p>
-            <p className="text-xs text-[var(--muted)]"><b>Survivorship Bias:</b> Usiangalie biashara zilizofanikiwa tu; chunguza pia zilizofungwa.</p>
+          <div className="p-4 rounded-xl border-2 border-[var(--line)] bg-[var(--surface-alt)] space-y-2">
+            <h4 className="font-bold text-sm">Sampling &amp; Survivorship Bias</h4>
+            <svg viewBox="0 0 260 56" className="w-full h-14 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+              <circle cx="48" cy="28" r="18" className="wb-node-teal" />
+              <text x="48" y="32" textAnchor="middle" className="font-bold text-[9.5px]">Waliopo</text>
+              <line x1="72" y1="28" x2="108" y2="28" stroke="var(--coral)" strokeWidth="2" strokeDasharray="3 2" />
+              <rect x="112" y="10" width="136" height="36" rx="6" className="wb-node-coral" />
+              <text x="180" y="25" textAnchor="middle" className="font-bold text-[9.5px]">Walioondoka / Kufungwa</text>
+              <text x="180" y="39" textAnchor="middle" className="svg-muted text-[9px]">Usiwasahau kwenye sampuli!</text>
+            </svg>
+            <p className="text-xs text-[var(--muted)]"><b>Selection &amp; Survivorship Bias:</b> Ukihoji wateja dukani au biashara hai pekee, unapotea sababu za walioshindwa!</p>
           </div>
-          <div className="p-4 rounded-xl border-2 border-[var(--line)] bg-[var(--surface-alt)]">
-            <h4 className="font-bold text-sm mb-2">Data Dictionary &amp; Outliers</h4>
-            <p className="text-xs text-[var(--muted)] mb-2">Kabla ya uchambuzi, andika jina la kila column, maana yake, unit (TZS, kg, %) na thamani halali.</p>
-            <p className="text-xs font-semibold text-[var(--coral)]">Usifute outlier bila kuchunguza kwa njia 2 (IQR na Z-score) kama ni kosa la kuandika au ukweli!</p>
+          <div className="p-4 rounded-xl border-2 border-[var(--line)] bg-[var(--surface-alt)] space-y-2">
+            <h4 className="font-bold text-sm">Data Dictionary &amp; Outliers</h4>
+            <div className="p-2 rounded bg-[var(--surface)] border border-[var(--line)] font-mono-code text-[10.5px]">
+              <b>column:</b> mauzo_tzs | <b>unit:</b> TZS | <b>min:</b> 0
+            </div>
+            <p className="text-xs text-[var(--muted)]">Andika maana, unit, na mipaka halali ya kila column.</p>
+            <p className="text-xs font-semibold text-[var(--coral)]">Chunguza outlier kwa njia 2 (IQR &amp; Z-score) kabla ya kuamua kufuta au kubakiza!</p>
           </div>
-        </div>
+        </Spot>
       </div>
     );
   }
@@ -561,24 +638,28 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
       <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <Spot id="viz-bar" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)]">
-            <svg viewBox="0 0 180 90" className="w-full h-24 mb-2">
-              <line x1="16" y1="10" x2="16" y2="80" stroke="var(--fg)" strokeWidth="2" />
-              <line x1="16" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
-              <rect x="28" y="22" width="24" height="58" className="wb-node-teal" />
-              <rect x="64" y="38" width="24" height="42" className="wb-node-blue" />
-              <rect x="100" y="52" width="24" height="28" className="wb-node-blue" />
-              <rect x="136" y="64" width="24" height="16" className="wb-node-blue" />
+            <svg viewBox="0 0 180 96" className="w-full h-24 mb-2">
+              <line x1="20" y1="10" x2="20" y2="80" stroke="var(--fg)" strokeWidth="2" />
+              <line x1="20" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
+              <text x="8" y="83" className="font-mono-code text-[9px]">0</text>
+              <rect x="30" y="18" width="24" height="62" className="wb-node-teal" />
+              <rect x="65" y="36" width="24" height="44" className="wb-node-blue" />
+              <rect x="100" y="50" width="24" height="30" className="wb-node-blue" />
+              <rect x="135" y="64" width="24" height="16" className="wb-node-blue" />
+              <text x="95" y="92" textAnchor="middle" className="svg-muted text-[9px]">Imepangwa (Kubwa → Ndogo)</text>
             </svg>
             <h4 className="font-bold text-sm">Kipi ni kikubwa?</h4>
             <p className="text-xs text-[var(--teal)] font-semibold">Bar Chart (iliyopangwa, ianze 0)</p>
           </Spot>
 
           <Spot id="viz-line" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)]">
-            <svg viewBox="0 0 180 90" className="w-full h-24 mb-2">
-              <line x1="16" y1="10" x2="16" y2="80" stroke="var(--fg)" strokeWidth="2" />
-              <line x1="16" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
-              <polyline points="26,65 58,52 90,60 122,32 156,20" fill="none" stroke="var(--teal)" strokeWidth="3" />
+            <svg viewBox="0 0 180 96" className="w-full h-24 mb-2">
+              <line x1="20" y1="10" x2="20" y2="80" stroke="var(--fg)" strokeWidth="2" />
+              <line x1="20" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
+              <polyline points="28,66 60,52 92,58 124,30 156,20" fill="none" stroke="var(--teal)" strokeWidth="3" />
               <circle cx="156" cy="20" r="4.5" fill="var(--coral)" />
+              <text x="150" y="14" textAnchor="end" className="font-bold text-[9px]" style={{ fill: 'var(--coral)' }}>+24%</text>
+              <text x="95" y="92" textAnchor="middle" className="svg-muted text-[9px]">Jan → Mei (Muda)</text>
             </svg>
             <h4 className="font-bold text-sm">Imebadilikaje?</h4>
             <p className="text-xs text-[var(--teal)] font-semibold">Line Chart (mwenendo kwa muda)</p>
@@ -586,31 +667,33 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
 
           <Spot id="viz-scatter-hist" activeId={activeCueId} onSelect={onSelectCue} className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="p-4 wb-card-sm bg-[var(--surface-alt)]">
-              <svg viewBox="0 0 180 90" className="w-full h-24 mb-2">
-                <line x1="16" y1="10" x2="16" y2="80" stroke="var(--fg)" strokeWidth="2" />
-                <line x1="16" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
-                <line x1="26" y1="70" x2="160" y2="18" stroke="var(--muted)" strokeDasharray="4 3" strokeWidth="1.5" />
+              <svg viewBox="0 0 180 96" className="w-full h-24 mb-2">
+                <line x1="20" y1="10" x2="20" y2="80" stroke="var(--fg)" strokeWidth="2" />
+                <line x1="20" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
+                <line x1="28" y1="70" x2="160" y2="18" stroke="var(--muted)" strokeDasharray="4 3" strokeWidth="1.5" />
                 <circle cx="34" cy="66" r="3.5" fill="var(--blue)" />
                 <circle cx="56" cy="54" r="3.5" fill="var(--blue)" />
                 <circle cx="80" cy="48" r="3.5" fill="var(--blue)" />
                 <circle cx="105" cy="36" r="3.5" fill="var(--blue)" />
                 <circle cx="132" cy="28" r="3.5" fill="var(--blue)" />
                 <circle cx="152" cy="20" r="3.5" fill="var(--blue)" />
+                <text x="95" y="92" textAnchor="middle" className="svg-muted text-[9px]">Kigezo X vs Y (+ Trend line)</text>
               </svg>
               <h4 className="font-bold text-sm">Vinahusiana?</h4>
               <p className="text-xs text-[var(--teal)] font-semibold">Scatter Plot + Trend line</p>
             </div>
 
             <div className="p-4 wb-card-sm bg-[var(--surface-alt)]">
-              <svg viewBox="0 0 180 90" className="w-full h-24 mb-2">
-                <line x1="16" y1="10" x2="16" y2="80" stroke="var(--fg)" strokeWidth="2" />
-                <line x1="16" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
-                <rect x="26" y="64" width="20" height="16" className="wb-node-gold" />
-                <rect x="46" y="42" width="20" height="38" className="wb-node-gold" />
-                <rect x="66" y="20" width="20" height="60" className="wb-node-gold" />
-                <rect x="86" y="34" width="20" height="46" className="wb-node-gold" />
-                <rect x="106" y="54" width="20" height="26" className="wb-node-gold" />
-                <rect x="126" y="68" width="20" height="12" className="wb-node-gold" />
+              <svg viewBox="0 0 180 96" className="w-full h-24 mb-2">
+                <line x1="20" y1="10" x2="20" y2="80" stroke="var(--fg)" strokeWidth="2" />
+                <line x1="20" y1="80" x2="170" y2="80" stroke="var(--fg)" strokeWidth="2" />
+                <rect x="28" y="64" width="20" height="16" className="wb-node-gold" />
+                <rect x="48" y="42" width="20" height="38" className="wb-node-gold" />
+                <rect x="68" y="20" width="20" height="60" className="wb-node-gold" />
+                <rect x="88" y="34" width="20" height="46" className="wb-node-gold" />
+                <rect x="108" y="54" width="20" height="26" className="wb-node-gold" />
+                <rect x="128" y="68" width="20" height="12" className="wb-node-gold" />
+                <text x="95" y="92" textAnchor="middle" className="svg-muted text-[9px]">Vikapu vya thamani (Skewness)</text>
               </svg>
               <h4 className="font-bold text-sm">Imetawanyikaje?</h4>
               <p className="text-xs text-[var(--teal)] font-semibold">Histogram / Boxplot</p>
@@ -618,27 +701,49 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
           </Spot>
         </div>
 
-        <Spot id="viz-makeover" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)]">
-          <h4 className="font-bold text-sm mb-3">Mtindo wa Data With Baraa: Chati Mbaya vs Chati Bora</h4>
+        <Spot id="viz-makeover" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)] space-y-3">
+          <h4 className="font-bold text-sm">Mtindo wa Data With Baraa: Chati Mbaya vs Chati Bora (Sekunde 3 Tu!)</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-3.5 rounded-xl border border-[var(--coral)] bg-[var(--coral-soft)]/35">
-              <div className="font-bold text-[var(--coral)] mb-1.5 flex items-center gap-1.5">
-                <X className="w-4 h-4" /> Epuka Haya (Kelele &amp; Udanganyifu)
+            <div className="p-3.5 rounded-xl border border-[var(--coral)] bg-[var(--coral-soft)]/35 space-y-2">
+              <div className="font-bold text-[var(--coral)] flex items-center gap-1.5">
+                <X className="w-4 h-4" /> Chati Mbaya (Inadanganya Macho)
               </div>
+              <svg viewBox="0 0 280 110" className="w-full h-24 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+                <text x="140" y="16" textAnchor="middle" className="font-bold text-[10px]">Mauzo 2026 (Kichwa Butu ❌)</text>
+                <line x1="34" y1="24" x2="34" y2="90" stroke="var(--fg)" strokeWidth="1.5" />
+                <line x1="34" y1="90" x2="260" y2="90" stroke="var(--fg)" strokeWidth="1.5" />
+                <text x="6" y="92" className="font-mono-code text-[8.5px]" style={{ fill: 'var(--coral)' }}>90%❌</text>
+                <rect x="50" y="30" width="32" height="60" fill="#e11d48" />
+                <rect x="102" y="42" width="32" height="48" fill="#f59e0b" />
+                <rect x="154" y="65" width="32" height="25" fill="#10b981" />
+                <rect x="206" y="80" width="32" height="10" fill="#6366f1" />
+                <text x="140" y="104" textAnchor="middle" className="svg-muted text-[8.5px]">Axis haikuanza 0! Rangi za kelele + Pie ya vipande 12</text>
+              </svg>
               <ul className="space-y-1 text-[var(--muted)] list-disc pl-4">
-                <li>Pie chart yenye vipande 12 na 3D</li>
-                <li>Kukata axis ya bar chart isianze sifuri (inakuza tofauti ndogo)</li>
-                <li>Rangi za rainbow zisizo na ujumbe &amp; kichwa butu (&quot;Mauzo 2026&quot;)</li>
+                <li>Kukata axis ya bar chart (inaonyesha tofauti ndogo kama kubwa!)</li>
+                <li>Pie chart ya vipande vingi, 3D, na rangi za rainbow zisizo na ujumbe</li>
               </ul>
             </div>
-            <div className="p-3.5 rounded-xl border border-[var(--teal)] bg-[var(--teal-soft)]/35">
-              <div className="font-bold text-[var(--teal)] mb-1.5 flex items-center gap-1.5">
-                <Check className="w-4 h-4" /> Fanya Hivi (Ujumbe Ndani ya Sekunde 3)
+
+            <div className="p-3.5 rounded-xl border border-[var(--teal)] bg-[var(--teal-soft)]/35 space-y-2">
+              <div className="font-bold text-[var(--teal)] flex items-center gap-1.5">
+                <Check className="w-4 h-4" /> Chati Bora (Baraa Standard)
               </div>
+              <svg viewBox="0 0 280 110" className="w-full h-24 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+                <text x="140" y="16" textAnchor="middle" className="font-bold text-[10px]" style={{ fill: 'var(--teal)' }}>Mwanza ilishuka 18% baada ya Machi ✓</text>
+                <line x1="34" y1="24" x2="34" y2="90" stroke="var(--fg)" strokeWidth="1.5" />
+                <line x1="34" y1="90" x2="260" y2="90" stroke="var(--fg)" strokeWidth="1.5" />
+                <text x="16" y="92" className="font-mono-code text-[9px]">0%</text>
+                <rect x="50" y="34" width="32" height="56" fill="#cbd5e1" stroke="var(--fg)" strokeWidth="1" />
+                <rect x="102" y="38" width="32" height="52" fill="#cbd5e1" stroke="var(--fg)" strokeWidth="1" />
+                <rect x="154" y="42" width="32" height="48" fill="#cbd5e1" stroke="var(--fg)" strokeWidth="1" />
+                <rect x="206" y="60" width="32" height="30" className="wb-node-coral" />
+                <text x="222" y="54" textAnchor="middle" className="font-bold text-[9px]" style={{ fill: 'var(--coral)' }}>-18%</text>
+                <text x="140" y="104" textAnchor="middle" className="svg-muted text-[8.5px]">Chanzo: Mauzo Q1–Q2 (TZS) · Colorblind-safe</text>
+              </svg>
               <ul className="space-y-1 text-[var(--fg)] list-disc pl-4">
-                <li>Kichwa kiseme matokeo: &quot;Mauzo ya Mwanza yalishuka 18% baada ya Machi&quot;</li>
-                <li>Rangi moja ya kuvuta jicho kwenye bar/nukta kuu, nyingine kijivu hafifu</li>
-                <li>Colorblind-safe, desimali sawa na chanzo cha data chini</li>
+                <li>Kichwa kiseme matokeo moja kwa moja; rangi moja ya kuvuta jicho</li>
+                <li>Colorblind-safe, desimali sawa, na chanzo cha data chini</li>
               </ul>
             </div>
           </div>
@@ -651,13 +756,13 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
     return (
       <div className="space-y-5">
         <Spot id="story-arc" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)] overflow-x-auto">
-          <div className="font-bold text-sm mb-2">Nguzo 5 · Mkunjo wa Hadithi (Anza na Executive Summary)</div>
-          <svg viewBox="0 0 860 210" className="w-full min-w-[600px] h-auto">
+          <div className="font-bold text-sm mb-2">Nguzo 5 · Mkunjo wa Hadithi (Anza na Executive Summary ya Sekunde 30)</div>
+          <svg viewBox="0 0 860 215" className="w-full min-w-[600px] h-auto">
             <path d="M55 160 C160 160 210 110 315 105 S490 35 570 45 S720 115 805 85" fill="none" stroke="var(--teal)" strokeWidth="3.5" />
-            <circle cx="55" cy="160" r="9" className="wb-node-gold" />
-            <circle cx="315" cy="105" r="9" className="wb-node-coral" />
-            <circle cx="570" cy="45" r="9" className="wb-node-teal" />
-            <circle cx="805" cy="85" r="9" className="wb-node-blue" />
+            <circle cx="55" cy="160" r="10" className="wb-node-gold" />
+            <circle cx="315" cy="105" r="10" className="wb-node-coral" />
+            <circle cx="570" cy="45" r="10" className="wb-node-teal" />
+            <circle cx="805" cy="85" r="10" className="wb-node-blue" />
             <text x="55" y="138" textAnchor="middle" className="font-bold text-[13px]">1. Muktadha</text>
             <text x="55" y="185" textAnchor="middle" className="svg-muted text-[11px]">Tulikuwa wapi?</text>
             <text x="315" y="82" textAnchor="middle" className="font-bold text-[13px]">2. Tatizo</text>
@@ -666,27 +771,40 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
             <text x="570" y="70" textAnchor="middle" className="svg-muted text-[11px]">Data inasema nini?</text>
             <text x="795" y="64" textAnchor="end" className="font-bold text-[13px]">4. Pendekezo</text>
             <text x="795" y="112" textAnchor="end" className="svg-muted text-[11px]">Tufanye nini sasa?</text>
+            <text x="430" y="206" textAnchor="middle" className="svg-hand text-[18px]" style={{ fill: 'var(--coral)' }}>Kumbuka: Bosi hana saa 2 — mpe jibu la Pendekezo ukurasa wa kwanza!</text>
           </svg>
         </Spot>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Spot id="domain-kpis" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/35">
-            <h4 className="font-bold text-sm mb-2">Nguzo 6 · Kujua Fani / Biashara (Domain KPIs)</h4>
+          <Spot id="domain-kpis" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/35 space-y-2.5">
+            <h4 className="font-bold text-sm">Nguzo 6 · Kujua Fani / Biashara (Sekta 6 &amp; KPIs)</h4>
             <ul className="text-xs space-y-1.5 text-[var(--fg)]">
-              <li><b>Biashara &amp; Rejareja:</b> Gross Margin, Repeat Customer Rate, Stock Turnover.</li>
-              <li><b>Afya (Hospitali):</b> Patient Wait Time, Bed Occupancy, Readmission Rate.</li>
-              <li><b>Kilimo &amp; Fedha:</b> Mavuno kwa Ekari, Default Rate (Mikopo), Churn Rate.</li>
+              <li><b>Biashara &amp; Rejareja:</b> Gross Margin %, Repeat Customer Rate, Stock Turnover.</li>
+              <li><b>Afya (Hospitali):</b> Patient Wait Time (dak), Bed Occupancy %, Readmission Rate.</li>
+              <li><b>Kilimo, Fedha, Usafiri &amp; Utalii:</b> Mavuno/ekari, Default Rate (mikopo), On-time Delivery, Booking Occupancy.</li>
             </ul>
+            <p className="text-[11px] font-semibold text-[var(--gold)]">Kanuni: Jifunze misamiati 20 ya sekta yako na uliza wataalamu mapema!</p>
           </Spot>
 
-          <Spot id="ethics-folders" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/35">
-            <h4 className="font-bold text-sm mb-2">Nguzo 7 · Maadili &amp; Nidhamu (Folda 4 za Mradi)</h4>
-            <div className="grid grid-cols-2 gap-2 font-mono-code text-xs mb-2">
-              <div className="p-2 rounded border border-[var(--line)] bg-[var(--surface)]"><b>raw/</b> · Usiguse!</div>
-              <div className="p-2 rounded border border-[var(--line)] bg-[var(--surface)]"><b>clean/</b> · Data safi</div>
-              <div className="p-2 rounded border border-[var(--line)] bg-[var(--surface)]"><b>code/</b> · SQL/Python</div>
-              <div className="p-2 rounded border border-[var(--line)] bg-[var(--surface)]"><b>outputs/</b> · Ripoti</div>
-            </div>
+          <Spot id="ethics-folders" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/35 space-y-2.5">
+            <h4 className="font-bold text-sm">Nguzo 7 · Maadili &amp; Nidhamu (Mtiririko wa Folda 4)</h4>
+            <svg viewBox="0 0 420 62" className="w-full h-16 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+              <rect x="8" y="10" width="84" height="42" rx="6" className="wb-node-coral" />
+              <text x="50" y="29" textAnchor="middle" className="font-mono-code font-bold text-[10px]">raw/ 🔒</text>
+              <text x="50" y="43" textAnchor="middle" className="svg-muted text-[8.5px]">Usihariri!</text>
+              <line x1="94" y1="31" x2="112" y2="31" stroke="var(--fg)" strokeWidth="2" />
+              <rect x="114" y="10" width="84" height="42" rx="6" className="wb-node-blue" />
+              <text x="156" y="29" textAnchor="middle" className="font-mono-code font-bold text-[10px]">code/</text>
+              <text x="156" y="43" textAnchor="middle" className="svg-muted text-[8.5px]">SQL / Python</text>
+              <line x1="200" y1="31" x2="218" y2="31" stroke="var(--fg)" strokeWidth="2" />
+              <rect x="220" y="10" width="84" height="42" rx="6" className="wb-node-teal" />
+              <text x="262" y="29" textAnchor="middle" className="font-mono-code font-bold text-[10px]">clean/</text>
+              <text x="262" y="43" textAnchor="middle" className="svg-muted text-[8.5px]">+ Cleaning Log</text>
+              <line x1="306" y1="31" x2="324" y2="31" stroke="var(--fg)" strokeWidth="2" />
+              <rect x="326" y="10" width="86" height="42" rx="6" className="wb-node-gold" />
+              <text x="369" y="29" textAnchor="middle" className="font-mono-code font-bold text-[10px]">outputs/</text>
+              <text x="369" y="43" textAnchor="middle" className="svg-muted text-[8.5px]">Chati &amp; Ripoti</text>
+            </svg>
             <p className="text-xs text-[var(--muted)]">Linda faragha (anonymization), andika Cleaning Log, na usifiche matokeo mabaya.</p>
           </Spot>
         </div>
@@ -936,7 +1054,7 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Spot id="eda-boxplot" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/25">
             <h4 className="font-bold text-base mb-2">1. EDA: Anatomia ya Boxplot &amp; Skewness (IQR)</h4>
-            <svg viewBox="0 0 420 170" className="w-full h-auto mb-2">
+            <svg viewBox="0 0 420 175" className="w-full h-auto mb-2">
               <line x1="20" y1="135" x2="400" y2="135" stroke="var(--fg)" strokeWidth="2" />
               <line x1="65" y1="75" x2="125" y2="75" stroke="var(--fg)" strokeWidth="2.5" />
               <line x1="65" y1="60" x2="65" y2="90" stroke="var(--fg)" strokeWidth="2.5" />
@@ -951,8 +1069,9 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
               <text x="125" y="122" textAnchor="middle" className="font-bold text-[11px]">Q1 (25%)</text>
               <text x="175" y="34" textAnchor="middle" className="font-bold text-[12px]" style={{ fill: 'var(--coral)' }}>Median (50%)</text>
               <text x="245" y="122" textAnchor="middle" className="font-bold text-[11px]">Q3 (75%)</text>
-              <text x="375" y="56" textAnchor="middle" className="font-bold text-[11px]" style={{ fill: 'var(--coral)' }}>Outliers (&gt; 1.5×IQR)</text>
-              <text x="210" y="158" textAnchor="middle" className="svg-hand text-[17px]">Right-skewed: mkia upande wa kulia → Mean &gt; Median</text>
+              <text x="315" y="122" textAnchor="middle" className="svg-muted text-[11px]">Max</text>
+              <text x="372" y="56" textAnchor="middle" className="font-bold text-[10.5px]" style={{ fill: 'var(--coral)' }}>Outliers (&gt; 1.5×IQR)</text>
+              <text x="210" y="160" textAnchor="middle" className="svg-hand text-[17px]">Right-skewed: mkia upande wa kulia → Mean &gt; Median</text>
             </svg>
             <p className="text-xs text-[var(--muted)]">
               IQR = Q3 − Q1 (50% ya data iliyo katikati). Daima kagua Boxplot &amp; Histogram kabla ya kuchagua test!
@@ -961,7 +1080,7 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
 
           <Spot id="eda-confounder" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--coral)] bg-[var(--coral-soft)]/25">
             <h4 className="font-bold text-base mb-2">2. Mtego: Correlation ≠ Causation (Confounder)</h4>
-            <svg viewBox="0 0 420 170" className="w-full h-auto mb-2">
+            <svg viewBox="0 0 420 175" className="w-full h-auto mb-2">
               <rect x="135" y="12" width="150" height="44" rx="10" className="wb-node-gold" />
               <text x="210" y="32" textAnchor="middle" className="font-bold text-[12px]">Confounder (Siri)</text>
               <text x="210" y="48" textAnchor="middle" className="svg-muted text-[11px]">Joto / Msimu wa Mvua</text>
@@ -979,6 +1098,7 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
 
               <line x1="178" y1="126" x2="242" y2="126" stroke="var(--coral)" strokeWidth="2" strokeDasharray="4 3" />
               <text x="210" y="121" textAnchor="middle" className="font-bold text-[12px]" style={{ fill: 'var(--coral)' }}>SIYO</text>
+              <text x="210" y="166" textAnchor="middle" className="svg-hand text-[16px]">Kuambatana pamoja hakumaanishi kimoja kimesababisha kingine!</text>
             </svg>
             <p className="text-xs text-[var(--muted)]">
               Pia jihadhari na <b>Simpson&apos;s Paradox</b>: mwenendo wa jumla unaweza kugeuka ukitenganisha makundi madogo (mf. umri/mkoa).
@@ -986,11 +1106,34 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
           </Spot>
         </div>
 
-        <Spot id="eda-ab" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)]">
-          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <Spot id="eda-ab" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)] space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <h4 className="font-bold text-sm">3. A/B Testing ya Kitaalamu (Njia Pekee ya Kuthibitisha Causation)</h4>
             <span className="font-hand text-lg text-[var(--teal)]">Randomization ndiyo siri ya haki!</span>
           </div>
+          <svg viewBox="0 0 860 110" className="w-full min-w-[600px] h-auto bg-[var(--surface)] rounded-xl border border-[var(--line)]">
+            <rect x="14" y="30" width="140" height="48" rx="8" className="wb-node-gold" />
+            <text x="84" y="51" textAnchor="middle" className="font-bold text-[11.5px]">Watumiaji (100%)</text>
+            <text x="84" y="67" textAnchor="middle" className="svg-muted text-[10px]">Sample size (80% Power)</text>
+
+            <path d="M156 54 L220 54 L265 26" fill="none" stroke="var(--fg)" strokeWidth="2" />
+            <path d="M220 54 L265 82" fill="none" stroke="var(--fg)" strokeWidth="2" />
+            <text x="190" y="45" textAnchor="middle" className="font-bold text-[10px]" style={{ fill: 'var(--teal)' }}>50/50 Split</text>
+
+            <rect x="268" y="8" width="185" height="40" rx="8" className="wb-node-blue" />
+            <text x="360" y="26" textAnchor="middle" className="font-bold text-[11px]">Kundi A (Control)</text>
+            <text x="360" y="40" textAnchor="middle" className="svg-muted text-[10px]">Bei / Mpangilio wa Zamani</text>
+
+            <rect x="268" y="62" width="185" height="40" rx="8" className="wb-node-teal" />
+            <text x="360" y="80" textAnchor="middle" className="font-bold text-[11px]">Kundi B (Treatment)</text>
+            <text x="360" y="94" textAnchor="middle" className="svg-muted text-[10px]">Mabadiliko Mapya</text>
+
+            <path d="M456 28 L515 54 M456 82 L515 54 L548 54" fill="none" stroke="var(--fg)" strokeWidth="2" />
+            <rect x="550" y="20" width="294" height="68" rx="9" className="wb-node-coral" />
+            <text x="697" y="42" textAnchor="middle" className="font-bold text-[11.5px]">Linganisha (Usikatize Mapema!)</text>
+            <text x="697" y="60" textAnchor="middle" className="svg-muted text-[10px]">Primary Metric (mf. Mauzo) + p-value &amp; CI</text>
+            <text x="697" y="76" textAnchor="middle" className="font-bold text-[10px]" style={{ fill: 'var(--coral)' }}>Guardrails: Faida, Kasi, &amp; Malalamiko</text>
+          </svg>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
             <div className="p-3 rounded-lg border border-[var(--line)] bg-[var(--surface)]">
               <div className="font-bold text-[var(--teal)] mb-1">1. Randomization</div>
@@ -1018,8 +1161,8 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Spot id="tool-excel" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/30">
-            <h4 className="font-bold text-base mb-2">Excel · Fomula 4 za Dhahabu</h4>
+          <Spot id="tool-excel" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/30 space-y-2.5">
+            <h4 className="font-bold text-base">Excel · Fomula 4 za Dhahabu &amp; Pivot Flow</h4>
             <div className="space-y-2 text-xs font-mono-code">
               <div className="p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--line)]">
                 <b>=TRIM(CLEAN(PROPER(A2)))</b>
@@ -1034,31 +1177,31 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
                 <div className="font-sans text-[var(--muted)] mt-0.5">Hujumlisha mauzo kwa vigezo vingi kwa wakati mmoja.</div>
               </div>
               <div className="p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--line)]">
-                <b>Pivot Tables + Slicers</b>
-                <div className="font-sans text-[var(--muted)] mt-0.5">Muhtasari wa maelfu ya mistari kwa kubofya tu.</div>
+                <b>Rows 10,000 → Pivot Table + Slicers → Muhtasari (Mkoa × Bidhaa)</b>
+                <div className="font-sans text-[var(--muted)] mt-0.5">Muhtasari wa maelfu ya mistari kwa kubofya tu bila fomula ngumu.</div>
               </div>
             </div>
           </Spot>
 
           <Spot id="tool-sql-order" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--blue)] bg-[var(--blue-soft)]/30">
-            <h4 className="font-bold text-base mb-2">SQL · Mpangilio wa Kompyuta vs Kuandika</h4>
+            <h4 className="font-bold text-base mb-2">SQL · Mpangilio wa Kompyuta (1 → 6) vs Kuandika</h4>
             <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--line)] font-mono-code text-xs space-y-1 mb-3">
-              <div><span className="text-[var(--blue)] font-bold">SELECT</span> mkoa, <span className="text-[var(--teal)]">SUM</span>(mauzo) AS jumla <span className="text-[var(--muted)]">// 5</span></div>
-              <div><span className="text-[var(--blue)] font-bold">FROM</span> mauzo_2026 m <span className="text-[var(--muted)]">// 1 (inaanzia hapa!)</span></div>
+              <div><span className="text-[var(--blue)] font-bold">SELECT</span> mkoa, <span className="text-[var(--teal)]">SUM</span>(mauzo) AS jumla <span className="text-[var(--muted)]">// 5 (Chagua)</span></div>
+              <div><span className="text-[var(--blue)] font-bold">FROM</span> mauzo_2026 m <span className="text-[var(--muted)]">// 1 (Inaanzia hapa!)</span></div>
               <div><span className="text-[var(--blue)] font-bold">LEFT JOIN</span> wateja w ON m.wateja_id = w.id <span className="text-[var(--muted)]">// 1b</span></div>
-              <div><span className="text-[var(--blue)] font-bold">WHERE</span> tarehe &gt;= &apos;2026-01-01&apos; <span className="text-[var(--muted)]">// 2 (chuja mistari)</span></div>
-              <div><span className="text-[var(--blue)] font-bold">GROUP BY</span> mkoa <span className="text-[var(--muted)]">// 3 (kusanya makundi)</span></div>
-              <div><span className="text-[var(--blue)] font-bold">HAVING</span> SUM(mauzo) &gt; 1000000 <span className="text-[var(--muted)]">// 4 (chuja makundi)</span></div>
-              <div><span className="text-[var(--blue)] font-bold">ORDER BY</span> jumla DESC; <span className="text-[var(--muted)]">// 6 (panga)</span></div>
+              <div><span className="text-[var(--blue)] font-bold">WHERE</span> tarehe &gt;= &apos;2026-01-01&apos; <span className="text-[var(--muted)]">// 2 (Chuja mistari)</span></div>
+              <div><span className="text-[var(--blue)] font-bold">GROUP BY</span> mkoa <span className="text-[var(--muted)]">// 3 (Kusanya makundi)</span></div>
+              <div><span className="text-[var(--blue)] font-bold">HAVING</span> SUM(mauzo) &gt; 1000000 <span className="text-[var(--muted)]">// 4 (Chuja makundi)</span></div>
+              <div><span className="text-[var(--blue)] font-bold">ORDER BY</span> jumla DESC; <span className="text-[var(--muted)]">// 6 (Panga)</span></div>
             </div>
-            <p className="text-xs text-[var(--muted)]">Kanuni ya Baraa: ukielewa mpangilio huu wa 1 → 6, hutachanganya WHERE na HAVING kamwe!</p>
+            <p className="text-xs text-[var(--muted)]">Kanuni ya Baraa: WHERE huchuja mistari KABLA ya GROUP BY; HAVING huchuja makundi BAADA ya GROUP BY!</p>
           </Spot>
         </div>
 
         <Spot id="tool-sql-joins" activeId={activeCueId} onSelect={onSelectCue} className="p-4 wb-card-sm bg-[var(--surface-alt)] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="font-bold text-sm">Michoro ya Venn ya SQL JOINs (Wateja = A, Malipo = B)</h4>
-            <span className="text-xs font-semibold text-[var(--coral)]">Tahadhari: Kagua row count baada ya JOIN kuzuia Join Explosion!</span>
+            <span className="text-xs font-semibold text-[var(--coral)]">Tahadhari: Kagua COUNT(*) kabla &amp; baada ya JOIN kuzuia Join Explosion!</span>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-xs">
             {[
@@ -1083,13 +1226,16 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
               </div>
             ))}
           </div>
+          <div className="p-2.5 rounded-lg border border-[var(--coral)] bg-[var(--coral-soft)]/30 text-xs font-mono-code text-center">
+            Join Explosion: Meza A (rows 2 zenye ID=5) × Meza B (rows 3 zenye ID=5) = <b className="text-[var(--coral)]">6 rows (Mauzo yanazidishwa mara 3 ❌!)</b>
+          </div>
         </Spot>
 
-        <Spot id="tool-sql-pro" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/25">
-          <h4 className="font-bold text-sm mb-2">SQL ya Kiwango cha Juu (CTEs &amp; Window Functions — Baraa Favorite)</h4>
+        <Spot id="tool-sql-pro" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/25 space-y-2.5">
+          <h4 className="font-bold text-sm">SQL ya Kiwango cha Juu (CTEs &amp; Window Functions — Baraa Favorite)</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono-code text-xs">
             <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--line)] space-y-0.5">
-              <div className="font-sans font-bold text-[var(--gold)] mb-1">CTE (WITH) — Gawanya tatizo hatua kwa hatua</div>
+              <div className="font-sans font-bold text-[var(--gold)] mb-1">CTE (WITH) — Gawanya tatizo kubwa hatua kwa hatua</div>
               <div><b>WITH</b> mauzo_mkoa <b>AS</b> (</div>
               <div className="pl-3">SELECT mkoa, wateja_id, SUM(kiasi) AS jumla</div>
               <div className="pl-3">FROM mauzo GROUP BY mkoa, wateja_id</div>
@@ -1103,6 +1249,9 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
               <div>FROM mauzo_mkoa;</div>
             </div>
           </div>
+          <div className="text-xs text-[var(--muted)]">
+            <b>Tofauti Kuu:</b> <code>GROUP BY</code> hukusanya rows 10 zikawa row 1; <code>OVER (PARTITION BY ...)</code> huhifadhi rows zote 10 na kuongeza nafasi au jumla ya mkoa pembeni!
+          </div>
         </Spot>
       </div>
     );
@@ -1112,48 +1261,68 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Spot id="bi-star-schema" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/25">
-            <h4 className="font-bold text-base mb-2">Power Query (ETL) &amp; Star Schema (Mchoro wa Nyota)</h4>
-            <svg viewBox="0 0 420 220" className="w-full h-auto mb-2">
-              <line x1="210" y1="110" x2="75" y2="50" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
-              <line x1="210" y1="110" x2="345" y2="50" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
-              <line x1="210" y1="110" x2="75" y2="175" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
-              <line x1="210" y1="110" x2="345" y2="175" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
+          <Spot id="bi-star-schema" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--gold)] bg-[var(--gold-soft)]/25 space-y-2.5">
+            <h4 className="font-bold text-base">Power Query (ETL) &amp; Star Schema (Mchoro wa Nyota)</h4>
+            <div className="p-2 rounded-lg bg-[var(--surface)] border border-[var(--line)] font-mono-code text-[11px] text-center">
+              <b>ETL:</b> Extract (CSV/SQL) → Transform (Power Query Safisha) → Load (Star Schema)
+            </div>
+            <svg viewBox="0 0 420 215" className="w-full h-auto">
+              <line x1="210" y1="108" x2="75" y2="48" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1="210" y1="108" x2="345" y2="48" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1="210" y1="108" x2="75" y2="170" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1="210" y1="108" x2="345" y2="170" stroke="var(--fg)" strokeWidth="2" strokeDasharray="4 3" />
 
-              <rect x="145" y="75" width="130" height="70" rx="10" className="wb-node-gold" />
-              <text x="210" y="102" textAnchor="middle" className="font-bold text-[13px]">FACT: Mauzo</text>
-              <text x="210" y="122" textAnchor="middle" className="svg-muted text-[11px]">IDs, Kiasi, TZS</text>
+              <rect x="145" y="73" width="130" height="70" rx="10" className="wb-node-gold" />
+              <text x="210" y="100" textAnchor="middle" className="font-bold text-[13px]">FACT: Mauzo</text>
+              <text x="210" y="120" textAnchor="middle" className="svg-muted text-[11px]">IDs, Kiasi, TZS</text>
 
-              <rect x="15" y="22" width="115" height="48" rx="8" className="wb-node-teal" />
-              <text x="72" y="50" textAnchor="middle" className="font-bold text-[12px]">Dim: Wateja</text>
+              <rect x="15" y="20" width="115" height="48" rx="8" className="wb-node-teal" />
+              <text x="72" y="48" textAnchor="middle" className="font-bold text-[12px]">Dim: Wateja</text>
 
-              <rect x="290" y="22" width="115" height="48" rx="8" className="wb-node-teal" />
-              <text x="347" y="50" textAnchor="middle" className="font-bold text-[12px]">Dim: Bidhaa</text>
+              <rect x="290" y="20" width="115" height="48" rx="8" className="wb-node-teal" />
+              <text x="347" y="48" textAnchor="middle" className="font-bold text-[12px]">Dim: Bidhaa</text>
 
-              <rect x="15" y="150" width="115" height="48" rx="8" className="wb-node-blue" />
-              <text x="72" y="178" textAnchor="middle" className="font-bold text-[12px]">Dim: Kalenda</text>
+              <rect x="15" y="146" width="115" height="48" rx="8" className="wb-node-blue" />
+              <text x="72" y="174" textAnchor="middle" className="font-bold text-[12px]">Dim: Kalenda</text>
 
-              <rect x="290" y="150" width="115" height="48" rx="8" className="wb-node-blue" />
-              <text x="347" y="178" textAnchor="middle" className="font-bold text-[12px]">Dim: Matawi</text>
+              <rect x="290" y="146" width="115" height="48" rx="8" className="wb-node-blue" />
+              <text x="347" y="174" textAnchor="middle" className="font-bold text-[12px]">Dim: Matawi</text>
             </svg>
-            <p className="text-xs text-[var(--muted)]">Safisha kwanza kwenye <b>Power Query (ETL)</b>, kisha tenganisha Fact Table na Dimension Tables.</p>
+            <p className="text-xs text-[var(--muted)]">Safisha kwanza kwenye <b>Power Query (ETL)</b>, kisha tenganisha Fact Table (matukio) na Dimension Tables (maelezo).</p>
           </Spot>
 
           <div className="space-y-4">
             <Spot id="bi-dax" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--blue)] bg-[var(--blue-soft)]/30 space-y-2.5">
-              <h4 className="font-bold text-sm">DAX Measures (Filter Context) &amp; Muundo wa Z-Pattern</h4>
+              <h4 className="font-bold text-sm">DAX Filter Context &amp; Z-Pattern Dashboard Wireframe</h4>
               <div className="font-mono-code text-xs space-y-1 bg-[var(--surface)] p-3 rounded-lg border border-[var(--line)]">
                 <div><b>Jumla Mauzo =</b> SUM(FactMauzo[Kiasi_TZS])</div>
                 <div><b>Wastani =</b> DIVIDE([Jumla Mauzo], COUNTROWS(FactMauzo), 0)</div>
                 <div><b>Mauzo Dodoma =</b> CALCULATE([Jumla Mauzo], DimMatawi[Mkoa] = &quot;Dodoma&quot;)</div>
               </div>
-              <div className="text-xs text-[var(--muted)]">
-                <b>Mpangilio wa Dashboard (Z-Pattern):</b> Juu = KPI Cards 3–4 + Slicers; Kati = Chati za Mwenendo; Chini = Jedwali la Maelezo.
-              </div>
+              <svg viewBox="0 0 380 128" className="w-full h-auto bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+                <rect x="10" y="10" width="112" height="28" rx="5" className="wb-node-teal" />
+                <text x="66" y="28" textAnchor="middle" className="font-bold text-[9.5px]">KPI 1: Mauzo</text>
+                <rect x="134" y="10" width="112" height="28" rx="5" className="wb-node-gold" />
+                <text x="190" y="28" textAnchor="middle" className="font-bold text-[9.5px]">KPI 2: Faida %</text>
+                <rect x="258" y="10" width="112" height="28" rx="5" className="wb-node-blue" />
+                <text x="314" y="28" textAnchor="middle" className="font-bold text-[9.5px]">KPI 3: Wateja</text>
+
+                <rect x="10" y="46" width="210" height="42" rx="5" className="wb-node-paper" />
+                <text x="115" y="70" textAnchor="middle" className="font-bold text-[10px]">Mwenendo kwa Miezi (Line)</text>
+                <rect x="228" y="46" width="142" height="42" rx="5" className="wb-node-paper" />
+                <text x="299" y="70" textAnchor="middle" className="font-bold text-[10px]">Mikoa Bora (Bar)</text>
+
+                <rect x="10" y="95" width="360" height="24" rx="5" className="wb-node-paper" />
+                <text x="190" y="111" textAnchor="middle" className="svg-muted text-[9.5px]">Jedwali la Maelezo ya Chini (Drill-through Details)</text>
+                <path d="M24 24 L350 24 L30 68 L350 106" fill="none" stroke="var(--coral)" strokeWidth="1.8" strokeDasharray="4 3" />
+              </svg>
             </Spot>
 
-            <Spot id="py-pandas" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/30">
-              <h4 className="font-bold text-sm mb-2">Python &amp; Pandas (Kazi Kubwa)</h4>
+            <Spot id="py-pandas" activeId={activeCueId} onSelect={onSelectCue} className="p-4 border-2 border-[var(--teal)] bg-[var(--teal-soft)]/30 space-y-2">
+              <h4 className="font-bold text-sm">Python &amp; Pandas (Mtiririko wa Kazi Kubwa)</h4>
+              <div className="p-2 rounded-lg bg-[var(--surface)] border border-[var(--line)] font-mono-code text-[10.5px] text-center">
+                read_csv() → info() &amp; isna() → merge() → groupby() → .to_csv()
+              </div>
               <div className="font-mono-code text-xs space-y-1 bg-[var(--surface)] p-3 rounded-lg border border-[var(--line)]">
                 <div>import pandas as pd</div>
                 <div>df = pd.read_csv(&quot;raw/mauzo.csv&quot;)</div>
@@ -1177,11 +1346,23 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
               <GitBranch className="w-4 h-4 text-[var(--teal)]" />
               <h4 className="font-bold text-base">1. Git &amp; GitHub Portfolio README</h4>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-center font-mono-code text-xs">
-              <div className="p-2 rounded-lg bg-[var(--surface)] border border-[var(--line)]">1. git add .</div>
-              <div className="p-2 rounded-lg bg-[var(--surface)] border border-[var(--line)]">2. git commit</div>
-              <div className="p-2 rounded-lg bg-[var(--surface)] border border-[var(--line)]">3. git push</div>
-            </div>
+            <svg viewBox="0 0 420 74" className="w-full h-auto bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+              <rect x="8" y="14" width="84" height="46" rx="7" className="wb-node-gold" />
+              <text x="50" y="34" textAnchor="middle" className="font-bold text-[10px]">Kompyuta</text>
+              <text x="50" y="48" textAnchor="middle" className="svg-muted text-[9px]">Code &amp; Charts</text>
+              <line x1="94" y1="37" x2="112" y2="37" stroke="var(--fg)" strokeWidth="2" />
+              <rect x="114" y="14" width="86" height="46" rx="7" className="wb-node-blue" />
+              <text x="157" y="34" textAnchor="middle" className="font-mono-code font-bold text-[10px]">git add .</text>
+              <text x="157" y="48" textAnchor="middle" className="svg-muted text-[9px]">Andaa faili</text>
+              <line x1="202" y1="37" x2="220" y2="37" stroke="var(--fg)" strokeWidth="2" />
+              <rect x="222" y="14" width="86" height="46" rx="7" className="wb-node-teal" />
+              <text x="265" y="34" textAnchor="middle" className="font-mono-code font-bold text-[9.5px]">git commit</text>
+              <text x="265" y="48" textAnchor="middle" className="svg-muted text-[9px]">Hifadhi toleo</text>
+              <line x1="310" y1="37" x2="328" y2="37" stroke="var(--fg)" strokeWidth="2" />
+              <rect x="330" y="14" width="82" height="46" rx="7" className="wb-node-coral" />
+              <text x="371" y="34" textAnchor="middle" className="font-mono-code font-bold text-[9.5px]">git push</text>
+              <text x="371" y="48" textAnchor="middle" className="svg-muted text-[9px]">GitHub Live!</text>
+            </svg>
             <ul className="text-xs space-y-1.5 list-disc pl-4 text-[var(--fg)]">
               <li><b>Swali la Biashara:</b> Mradi ulikuwa unatatua tatizo gani hasa?</li>
               <li><b>Zana &amp; Folda:</b> <code>raw/</code>, <code>clean/</code>, <code>code/</code>, <code>outputs/</code>.</li>
@@ -1196,11 +1377,13 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
               <h4 className="font-bold text-base">2. Sheria za Kutumia AI Kwa Busara</h4>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-lg border border-[var(--teal)] bg-[var(--teal-soft)]/35">
-                <b className="text-[var(--teal)]">RUHUSA:</b> Kuandika rasimu ya SQL/Pandas, kutafsiri error messages, au kupanga muundo wa README.
+              <div className="p-3 rounded-lg border-2 border-[var(--teal)] bg-[var(--teal-soft)]/40">
+                <b className="text-[var(--teal)]">✓ RUHUSA (Taa ya Kijani):</b>
+                <p className="mt-1 text-[var(--fg)]">Kuandika rasimu ya SQL/Pandas, kutafsiri error messages, au kupanga muundo wa README.</p>
               </div>
-              <div className="p-2.5 rounded-lg border border-[var(--coral)] bg-[var(--coral-soft)]/45">
-                <b className="text-[var(--coral)]">MARUFUKU:</b> Kuweka majina/namba za simu/siri za wateja kwenye AI ya bure, au kukopi matokeo bila kuhakiki kwenye data halisi!
+              <div className="p-3 rounded-lg border-2 border-[var(--coral)] bg-[var(--coral-soft)]/45">
+                <b className="text-[var(--coral)]">✕ MARUFUKU (Taa Nyekundu):</b>
+                <p className="mt-1 text-[var(--fg)]">Kuweka majina/namba za simu/siri za wateja kwenye AI ya bure, au kukopi matokeo bila kuhakiki kwenye data halisi!</p>
               </div>
             </div>
           </Spot>
@@ -1211,6 +1394,23 @@ export const WhiteboardSlide: React.FC<WhiteboardSlideProps> = ({
             <Briefcase className="w-4 h-4 text-[var(--gold)]" />
             <h4 className="font-bold text-sm">3. Formula ya Kufaulu Interview &amp; Take-Home Case (STAR + SAFARI)</h4>
           </div>
+          <svg viewBox="0 0 860 72" className="w-full min-w-[580px] h-auto bg-[var(--surface)] rounded-lg border border-[var(--line)]">
+            <rect x="12" y="12" width="190" height="48" rx="8" className="wb-node-teal" />
+            <text x="107" y="32" textAnchor="middle" className="font-bold text-[11px]">1. Fafanua Kwanza</text>
+            <text x="107" y="48" textAnchor="middle" className="svg-muted text-[9.5px]">Uliza scope, kodi &amp; KPIs</text>
+            <line x1="204" y1="36" x2="226" y2="36" stroke="var(--fg)" strokeWidth="2" />
+            <rect x="228" y="12" width="190" height="48" rx="8" className="wb-node-blue" />
+            <text x="323" y="32" textAnchor="middle" className="font-bold text-[11px]">2. Kagua Ubora</text>
+            <text x="323" y="48" textAnchor="middle" className="svg-muted text-[9.5px]">Missing, duplicates, outliers</text>
+            <line x1="420" y1="36" x2="442" y2="36" stroke="var(--fg)" strokeWidth="2" />
+            <rect x="444" y="12" width="190" height="48" rx="8" className="wb-node-gold" />
+            <text x="539" y="32" textAnchor="middle" className="font-bold text-[11px]">3. Eleza Sababu</text>
+            <text x="539" y="48" textAnchor="middle" className="svg-muted text-[9.5px]">Segmentation ya makundi</text>
+            <line x1="636" y1="36" x2="658" y2="36" stroke="var(--fg)" strokeWidth="2" />
+            <rect x="660" y="12" width="188" height="48" rx="8" className="wb-node-coral" />
+            <text x="754" y="32" textAnchor="middle" className="font-bold text-[11px]">4. Pendekezo la Pesa</text>
+            <text x="754" y="48" textAnchor="middle" className="svg-muted text-[9.5px]">Okoa gharama / ongeza faida</text>
+          </svg>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="p-3 rounded-lg border border-[var(--line)] bg-[var(--surface)]">
               <div className="font-bold text-[var(--teal)] mb-1">1. Fafanua Kwanza</div>
