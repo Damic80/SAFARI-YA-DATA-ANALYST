@@ -16,6 +16,7 @@ import { ClassroomStage } from './components/ClassroomStage';
 import { WhiteboardSlide } from './components/WhiteboardSlides';
 import { SafariMentor, SkillRadar } from './components/SafariTools';
 import { exportSafariNotesPptx } from './utils/exportPptx';
+import { getUnlockedAudioContext } from './utils/audioUnlock';
 
 type ActiveSection = 'darasa' | 'maktaba' | 'mshauri' | 'ramani';
 
@@ -54,6 +55,7 @@ export default function App() {
   });
   const [isExporting, setIsExporting] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [playRequestKey, setPlayRequestKey] = useState(0);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -118,7 +120,9 @@ export default function App() {
   };
 
   const jumpToLessonInClassroom = (idx: number) => {
+    getUnlockedAudioContext();
     handleChangeSlideIndex(idx);
+    setPlayRequestKey((k) => k + 1);
     setActiveSection('darasa');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -249,6 +253,8 @@ export default function App() {
               currentSlideIndex={currentSlideIndex}
               onChangeSlideIndex={handleChangeSlideIndex}
               onDownloadNotes={handleDownloadNotes}
+              playRequestKey={playRequestKey}
+              onPlayRequestConsumed={() => setPlayRequestKey(0)}
             />
 
             <div className="mt-10 grid grid-cols-1 gap-8">

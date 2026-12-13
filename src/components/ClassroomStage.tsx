@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { LESSON_SLIDES, SYSTEM_AUDIO, type LessonSlide } from '../data/lessons';
 import { WhiteboardSlide } from './WhiteboardSlides';
+import { getUnlockedAudioContext } from '../utils/audioUnlock';
 
 interface ClassroomStageProps {
   studentName: string;
@@ -28,6 +29,8 @@ interface ClassroomStageProps {
   currentSlideIndex: number;
   onChangeSlideIndex: (index: number) => void;
   onDownloadNotes: () => void;
+  playRequestKey?: number;
+  onPlayRequestConsumed?: () => void;
 }
 
 type LessonPhase =
@@ -48,7 +51,8 @@ function resolveAsset(relPath: string): string {
     const base = import.meta.env.BASE_URL || './';
     const normalizedBase = base.endsWith('/') ? base : `${base}/`;
     if (normalizedBase.startsWith('./') || normalizedBase === '') {
-      return new URL(clean, window.location.href).href;
+      // document.baseURI strips hashes/queries cleanly and respects subpath directories on GitHub Pages
+      return new URL(clean, document.baseURI || window.location.href).href;
     }
     return new URL(`${normalizedBase}${clean}`, window.location.origin).href;
   }
@@ -62,13 +66,16 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   onMarkSlideComplete,
   currentSlideIndex,
   onChangeSlideIndex,
-  onDownloadNotes
+  onDownloadNotes,
+  playRequestKey = 0,
+  onPlayRequestConsumed
 }) => {
   const [nameInput, setNameInput] = useState(studentName);
   const [phase, setPhase] = useState<LessonPhase>(studentName ? 'teaching' : 'onboarding');
   const [mode, setMode] = useState<NarrationMode>('main');
   const [activeCueIndex, setActiveCueIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoadingClip, setIsLoadingClip] = useState(false);
   const [clipProgressPct, setClipProgressPct] = useState(0);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
@@ -77,16 +84,29 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   const [hasStartedAudioOnce, setHasStartedAudioOnce] = useState(false);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
 
-  // Single unified HTMLAudioElement so user-gesture unlock persists cleanly across all clip transitions
-  const playerRef = useRef<HTMLAudioElement | null>(null);
-  const blobCacheRef = useRef<Map<string, string>>(new Map());
+  // Dual-tier bulletproof playback: Web Audio API (permanently unlocked on 1st gesture -> 0ms gapless & never stalls across cues) + HTMLAudioElement fallback
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const sourceNodeRef = useRef<AudioBufferSourceNode | null>(null);
+  const startedCtxTimeRef = useRef<number>(0);
+  const startOffsetRef = useRef<number>(0);
+  const pausedOffsetRef = useRef<number>(0);
+  const activeDurationRef = useRef<number>(0);
+  const tickTimerRef = useRef<number | null>(null);
+
+  const rawBytesCacheRef = useRef<Map<string, ArrayBuffer>>(new Map());
+  const inflightFetchRef = useRef<Map<string, Promise<ArrayBuffer | null>>>(new Map());
+  const decodedCacheRef = useRef<Map<string, AudioBuffer>>(new Map());
+  const htmlPlayerRef = useRef<HTMLAudioElement | null>(null);
+
   const activeChannelRef = useRef<ChannelKind>('system');
   const systemNextActionRef = useRef<SystemAfterAction>('none');
   const currentRelRef = useRef<string>('');
   const playTokenRef = useRef<number>(0);
   const lastScrolledSpotRef = useRef<string | null>(null);
+  const prevSlideIndexRef = useRef<number>(currentSlideIndex);
+  const handledPlayKeyRef = useRef<number>(0);
 
-  // Synced refs for native audio event callbacks
+  // Synced refs for native async callbacks
   const slideIndexRef = useRef<number>(currentSlideIndex);
   slideIndexRef.current = currentSlideIndex;
   const activeCueIndexRef = useRef<number>(activeCueIndex);
@@ -125,237 +145,396 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     }
   }, [activeCueId]);
 
-  const preloadAsset = (relPath: string) => {
-    if (!relPath || blobCacheRef.current.has(relPath)) return;
+  const fetchAudioBytes = (relPath: string): Promise<ArrayBuffer | null> => {
+    if (!relPath) return Promise.resolve(null);
+    const cached = rawBytesCacheRef.current.get(relPath);
+    if (cached) return Promise.resolve(cached);
+    const existing = inflightFetchRef.current.get(relPath);
+    if (existing) return existing;
+
     const url = resolveAsset(relPath);
-    fetch(url)
-      .then((r) => (r.ok ? r.blob() : null))
-      .then((blob) => {
-        if (blob && blob.size > 1000) {
-          blobCacheRef.current.set(relPath, URL.createObjectURL(blob));
-        }
+    const p = fetch(url)
+      .then(async (r) => {
+        if (!r.ok) return null;
+        const ct = r.headers.get('content-type') || '';
+        if (ct.includes('text/html')) return null;
+        const buf = await r.arrayBuffer();
+        if (buf.byteLength < 2000) return null;
+        rawBytesCacheRef.current.set(relPath, buf);
+        return buf;
       })
-      .catch(() => {});
+      .catch(() => null)
+      .finally(() => {
+        inflightFetchRef.current.delete(relPath);
+      });
+
+    inflightFetchRef.current.set(relPath, p);
+    return p;
   };
 
   useEffect(() => {
-    Object.values(SYSTEM_AUDIO).forEach((item) => preloadAsset(item.filename));
-    return () => {
-      blobCacheRef.current.forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
-      blobCacheRef.current.clear();
-    };
+    Object.values(SYSTEM_AUDIO).forEach((item) => {
+      void fetchAudioBytes(item.filename);
+    });
   }, []);
 
   useEffect(() => {
-    slide.cues.forEach((cue) => preloadAsset(cue.audio));
-    preloadAsset(slide.audioSimple);
+    slide.cues.forEach((cue) => {
+      void fetchAudioBytes(cue.audio);
+    });
+    void fetchAudioBytes(slide.audioSimple);
     const next = LESSON_SLIDES[currentSlideIndex + 1];
     if (next && next.cues[0]) {
-      preloadAsset(next.cues[0].audio);
+      void fetchAudioBytes(next.cues[0].audio);
     }
   }, [currentSlideIndex, slide]);
 
-  const getSrc = (relPath: string) =>
-    blobCacheRef.current.get(relPath) || resolveAsset(relPath);
-
-  const ensurePlayer = (): HTMLAudioElement => {
-    if (!playerRef.current) {
-      const audio = new Audio();
-      audio.preload = 'auto';
-      playerRef.current = audio;
+  const unlockAudioContext = (): AudioContext | null => {
+    const ctx = getUnlockedAudioContext();
+    if (ctx) {
+      audioCtxRef.current = ctx;
     }
-    return playerRef.current;
+    return ctx;
   };
 
-  const stopPlayback = () => {
+  const stopActivePlayback = (preserveOffset = false) => {
     playTokenRef.current += 1;
-    const player = playerRef.current;
-    if (player) {
-      player.pause();
+    if (tickTimerRef.current !== null) {
+      window.clearInterval(tickTimerRef.current);
+      tickTimerRef.current = null;
     }
+
+    if (sourceNodeRef.current) {
+      const node = sourceNodeRef.current;
+      sourceNodeRef.current = null;
+      node.onended = null;
+      if (preserveOffset && audioCtxRef.current && activeDurationRef.current > 0) {
+        const elapsed =
+          (audioCtxRef.current.currentTime - startedCtxTimeRef.current) * playbackRateRef.current +
+          startOffsetRef.current;
+        pausedOffsetRef.current = Math.min(Math.max(0, elapsed), activeDurationRef.current);
+      } else if (!preserveOffset) {
+        pausedOffsetRef.current = 0;
+      }
+      try {
+        node.stop();
+      } catch {
+        // already stopped
+      }
+    }
+
+    if (htmlPlayerRef.current) {
+      if (preserveOffset && !Number.isNaN(htmlPlayerRef.current.currentTime)) {
+        pausedOffsetRef.current = htmlPlayerRef.current.currentTime;
+      }
+      htmlPlayerRef.current.pause();
+    }
+
     setIsPlaying(false);
+    setIsLoadingClip(false);
   };
 
-  const startClip = (
+  const handleClipEnded = () => {
+    if (tickTimerRef.current !== null) {
+      window.clearInterval(tickTimerRef.current);
+      tickTimerRef.current = null;
+    }
+    sourceNodeRef.current = null;
+    pausedOffsetRef.current = 0;
+
+    if (activeChannelRef.current === 'lesson') {
+      const curSlide = LESSON_SLIDES[slideIndexRef.current];
+      const curMode = modeRef.current;
+      const curCueIdx = activeCueIndexRef.current;
+
+      if (curMode === 'main' && curSlide && curCueIdx < curSlide.cues.length - 1) {
+        const nextCueIdx = curCueIdx + 1;
+        activeCueIndexRef.current = nextCueIdx;
+        setActiveCueIndex(nextCueIdx);
+        setClipProgressPct(0);
+        setCurrentTimeSec(0);
+        setDurationSec(0);
+        void startClip(curSlide.cues[nextCueIdx].audio, 'lesson', 'none', false);
+        return;
+      }
+
+      setIsPlaying(false);
+      setClipProgressPct(100);
+
+      if (curMode === 'simple') {
+        setPhase('checking-after-simple');
+        void startClip(SYSTEM_AUDIO.checkAfterSimple.filename, 'system', 'none', false);
+      } else {
+        setPhase('checking');
+        void startClip(SYSTEM_AUDIO.check.filename, 'system', 'none', false);
+      }
+      return;
+    }
+
+    setIsPlaying(false);
+    const action = systemNextActionRef.current;
+    systemNextActionRef.current = 'none';
+
+    if (action === 'start-slide-1') {
+      const firstSlide = LESSON_SLIDES[0];
+      slideIndexRef.current = 0;
+      activeCueIndexRef.current = 0;
+      modeRef.current = 'main';
+      onChangeSlideIndex(0);
+      setPhase('teaching');
+      setMode('main');
+      setActiveCueIndex(0);
+      setClipProgressPct(0);
+      setCurrentTimeSec(0);
+      setDurationSec(0);
+      setQuizAnswer(null);
+      lastScrolledSpotRef.current = null;
+      if (firstSlide.cues[0]) {
+        void startClip(firstSlide.cues[0].audio, 'lesson', 'none', false);
+      }
+    } else if (action === 'next-slide') {
+      const nextIdx = Math.min(slideIndexRef.current + 1, LESSON_SLIDES.length - 1);
+      const nextSlide = LESSON_SLIDES[nextIdx];
+      slideIndexRef.current = nextIdx;
+      activeCueIndexRef.current = 0;
+      modeRef.current = 'main';
+      onChangeSlideIndex(nextIdx);
+      setPhase('teaching');
+      setMode('main');
+      setActiveCueIndex(0);
+      setClipProgressPct(0);
+      setCurrentTimeSec(0);
+      setDurationSec(0);
+      setQuizAnswer(null);
+      lastScrolledSpotRef.current = null;
+      if (nextSlide.cues[0]) {
+        void startClip(nextSlide.cues[0].audio, 'lesson', 'none', false);
+      }
+    }
+  };
+
+  const playWithHtmlFallback = (relPath: string, offsetSec: number, token: number) => {
+    if (!htmlPlayerRef.current) {
+      htmlPlayerRef.current = new Audio();
+      htmlPlayerRef.current.preload = 'auto';
+    }
+    const audio = htmlPlayerRef.current;
+    audio.onended = () => {
+      if (playTokenRef.current === token) handleClipEnded();
+    };
+    audio.ontimeupdate = () => {
+      if (playTokenRef.current !== token || activeChannelRef.current !== 'lesson') return;
+      if (!audio.duration || Number.isNaN(audio.duration)) return;
+      setCurrentTimeSec(audio.currentTime);
+      setDurationSec(audio.duration);
+      setClipProgressPct((audio.currentTime / audio.duration) * 100);
+    };
+    audio.onerror = () => {
+      if (playTokenRef.current === token) {
+        setIsPlaying(false);
+        setIsLoadingClip(false);
+        setAudioStatusMsg('Bonyeza Play hapa ili kuanza sauti ya Mr. Michael.');
+      }
+    };
+
+    const url = resolveAsset(relPath);
+    if (audio.getAttribute('data-rel') !== relPath) {
+      audio.src = url;
+      audio.setAttribute('data-rel', relPath);
+    }
+    if (offsetSec > 0 && !Number.isNaN(audio.duration)) {
+      audio.currentTime = offsetSec;
+    } else if (offsetSec === 0) {
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // ignore before metadata loaded
+      }
+    }
+    audio.playbackRate = playbackRateRef.current;
+    audio
+      .play()
+      .then(() => {
+        if (playTokenRef.current === token) {
+          setIsPlaying(true);
+          setIsLoadingClip(false);
+          setAudioStatusMsg('');
+        }
+      })
+      .catch(() => {
+        if (playTokenRef.current === token) {
+          setIsPlaying(false);
+          setIsLoadingClip(false);
+          setAudioStatusMsg('Bonyeza Play hapa ili kuanza sauti ya Mr. Michael.');
+        }
+      });
+  };
+
+  const startClip = async (
     relPath: string,
     channel: ChannelKind,
     afterAction: SystemAfterAction = 'none',
-    resumeIfSame = false
+    resumeIfSame = false,
+    explicitOffsetSec?: number
   ) => {
     if (!relPath) return;
-    const player = ensurePlayer();
+    const isSameClip =
+      resumeIfSame && currentRelRef.current === relPath && pausedOffsetRef.current > 0;
+    const offsetSec =
+      explicitOffsetSec !== undefined ? explicitOffsetSec : isSameClip ? pausedOffsetRef.current : 0;
+
+    stopActivePlayback(false);
     const token = ++playTokenRef.current;
     activeChannelRef.current = channel;
     systemNextActionRef.current = afterAction;
+    currentRelRef.current = relPath;
     setAudioStatusMsg('');
     setHasStartedAudioOnce(true);
 
-    const isSameClip =
-      resumeIfSame && currentRelRef.current === relPath && Boolean(player.src) && !player.ended;
-    if (!isSameClip) {
-      currentRelRef.current = relPath;
-      player.pause();
-      player.src = getSrc(relPath);
-      player.currentTime = 0;
+    const ctx = audioCtxRef.current || unlockAudioContext();
+    if (!ctx) {
+      playWithHtmlFallback(relPath, offsetSec, token);
+      return;
     }
-    player.playbackRate = playbackRateRef.current;
 
-    const p = player.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
-        if (playTokenRef.current === token) {
-          setIsPlaying(true);
-          setAudioStatusMsg('');
-        }
-      }).catch((err: unknown) => {
+    if (ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {
+        // handled below
+      }
+    }
+
+    let audioBuf = decodedCacheRef.current.get(relPath) || null;
+    if (!audioBuf) {
+      setIsLoadingClip(true);
+      const bytes = await fetchAudioBytes(relPath);
+      if (playTokenRef.current !== token) return;
+      if (!bytes) {
+        playWithHtmlFallback(relPath, offsetSec, token);
+        return;
+      }
+      try {
+        // Copy bytes before decodeAudioData so the cached ArrayBuffer is never detached
+        audioBuf = await ctx.decodeAudioData(bytes.slice(0));
+        decodedCacheRef.current.set(relPath, audioBuf);
+      } catch {
         if (playTokenRef.current !== token) return;
-        const name = (err as { name?: string })?.name || '';
-        if (name === 'AbortError') return;
-        // Fallback to direct URL if a blob URL wasn't ready or failed
-        const directUrl = resolveAsset(relPath);
-        if (player.src !== directUrl) {
-          player.src = directUrl;
-          player.playbackRate = playbackRateRef.current;
-          player
-            .play()
-            .then(() => {
-              if (playTokenRef.current === token) {
-                setIsPlaying(true);
-                setAudioStatusMsg('');
-              }
-            })
-            .catch(() => {
-              if (playTokenRef.current === token) {
-                setIsPlaying(false);
-                setAudioStatusMsg('Bonyeza kitufe cha Play hapa ili kuanza sauti ya Mr. Michael.');
-              }
-            });
-          return;
-        }
-        setIsPlaying(false);
-        setAudioStatusMsg('Bonyeza kitufe cha Play hapa ili kuanza sauti ya Mr. Michael.');
-      });
-    } else {
-      setIsPlaying(true);
+        playWithHtmlFallback(relPath, offsetSec, token);
+        return;
+      }
+    }
+
+    if (playTokenRef.current !== token) return;
+    setIsLoadingClip(false);
+
+    if (ctx.state !== 'running') {
+      playWithHtmlFallback(relPath, offsetSec, token);
+      return;
+    }
+
+    const safeOffset = Math.min(Math.max(0, offsetSec), Math.max(0, audioBuf.duration - 0.05));
+    const source = ctx.createBufferSource();
+    source.buffer = audioBuf;
+    source.playbackRate.value = playbackRateRef.current;
+    source.connect(ctx.destination);
+
+    sourceNodeRef.current = source;
+    activeDurationRef.current = audioBuf.duration;
+    startOffsetRef.current = safeOffset;
+    startedCtxTimeRef.current = ctx.currentTime;
+
+    if (channel === 'lesson') {
+      setDurationSec(audioBuf.duration);
+      setCurrentTimeSec(safeOffset);
+      setClipProgressPct((safeOffset / audioBuf.duration) * 100);
+    }
+
+    source.onended = () => {
+      if (playTokenRef.current !== token) return;
+      handleClipEnded();
+    };
+
+    source.start(0, safeOffset);
+    setIsPlaying(true);
+
+    if (channel === 'lesson') {
+      tickTimerRef.current = window.setInterval(() => {
+        if (playTokenRef.current !== token || !audioCtxRef.current) return;
+        const elapsed =
+          (audioCtxRef.current.currentTime - startedCtxTimeRef.current) * playbackRateRef.current +
+          startOffsetRef.current;
+        const clamped = Math.min(elapsed, audioBuf.duration);
+        setCurrentTimeSec(clamped);
+        setClipProgressPct((clamped / audioBuf.duration) * 100);
+      }, 150);
     }
   };
 
+  // Update playback rate smoothly even mid-playback
   useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.playbackRate = playbackRate;
+    if (htmlPlayerRef.current) {
+      htmlPlayerRef.current.playbackRate = playbackRate;
     }
+    const node = sourceNodeRef.current;
+    const ctx = audioCtxRef.current;
+    if (node && ctx && isPlaying) {
+      // Re-anchor current offset before changing rate so progress clock stays accurate
+      const currentPos =
+        (ctx.currentTime - startedCtxTimeRef.current) * node.playbackRate.value +
+        startOffsetRef.current;
+      startOffsetRef.current = currentPos;
+      startedCtxTimeRef.current = ctx.currentTime;
+      node.playbackRate.value = playbackRate;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playbackRate]);
 
+  // Sync external navigation (e.g., clicking "Msikilize Mr. Michael" in Maktaba or "Miradi" in Header)
   useEffect(() => {
-    const player = ensurePlayer();
+    const slideChanged = prevSlideIndexRef.current !== currentSlideIndex;
+    const requestTriggered = playRequestKey > 0 && handledPlayKeyRef.current !== playRequestKey;
+    prevSlideIndexRef.current = currentSlideIndex;
+    if (requestTriggered) {
+      handledPlayKeyRef.current = playRequestKey;
+      onPlayRequestConsumed?.();
+    }
 
-    const handleTimeUpdate = () => {
-      if (activeChannelRef.current !== 'lesson') return;
-      if (!player.duration || Number.isNaN(player.duration)) return;
-      const pct = (player.currentTime / player.duration) * 100;
-      setCurrentTimeSec(player.currentTime);
-      setDurationSec(player.duration);
-      setClipProgressPct(pct);
-    };
+    if (!slideChanged && !requestTriggered) return;
 
-    const handleEnded = () => {
-      if (activeChannelRef.current === 'lesson') {
-        const curSlide = LESSON_SLIDES[slideIndexRef.current];
-        const curMode = modeRef.current;
-        const curCueIdx = activeCueIndexRef.current;
+    const target = LESSON_SLIDES[currentSlideIndex];
+    if (!target) return;
 
-        if (curMode === 'main' && curSlide && curCueIdx < curSlide.cues.length - 1) {
-          const nextCueIdx = curCueIdx + 1;
-          activeCueIndexRef.current = nextCueIdx;
-          setActiveCueIndex(nextCueIdx);
-          setClipProgressPct(0);
-          setCurrentTimeSec(0);
-          setDurationSec(0);
-          startClip(curSlide.cues[nextCueIdx].audio, 'lesson', 'none', false);
-          return;
-        }
+    slideIndexRef.current = currentSlideIndex;
+    activeCueIndexRef.current = 0;
+    modeRef.current = 'main';
+    setMode('main');
+    setActiveCueIndex(0);
+    setClipProgressPct(0);
+    setCurrentTimeSec(0);
+    setDurationSec(0);
+    setQuizAnswer(null);
+    lastScrolledSpotRef.current = null;
 
-        setIsPlaying(false);
-        setClipProgressPct(100);
-
-        if (curMode === 'simple') {
-          setPhase('checking-after-simple');
-          startClip(SYSTEM_AUDIO.checkAfterSimple.filename, 'system', 'none', false);
-        } else {
-          setPhase('checking');
-          startClip(SYSTEM_AUDIO.check.filename, 'system', 'none', false);
-        }
-        return;
+    if (requestTriggered) {
+      unlockAudioContext();
+      if (phaseRef.current === 'onboarding' && !studentName) {
+        onSaveStudentName('Rafiki');
       }
-
-      // System clip ended
-      setIsPlaying(false);
-      const action = systemNextActionRef.current;
-      systemNextActionRef.current = 'none';
-
-      if (action === 'start-slide-1') {
-        const firstSlide = LESSON_SLIDES[0];
-        slideIndexRef.current = 0;
-        activeCueIndexRef.current = 0;
-        modeRef.current = 'main';
-        onChangeSlideIndex(0);
-        setPhase('teaching');
-        setMode('main');
-        setActiveCueIndex(0);
-        setClipProgressPct(0);
-        setCurrentTimeSec(0);
-        setDurationSec(0);
-        setQuizAnswer(null);
-        lastScrolledSpotRef.current = null;
-        if (firstSlide.cues[0]) {
-          startClip(firstSlide.cues[0].audio, 'lesson', 'none', false);
-        }
-      } else if (action === 'next-slide') {
-        const nextIdx = Math.min(slideIndexRef.current + 1, LESSON_SLIDES.length - 1);
-        const nextSlide = LESSON_SLIDES[nextIdx];
-        slideIndexRef.current = nextIdx;
-        activeCueIndexRef.current = 0;
-        modeRef.current = 'main';
-        onChangeSlideIndex(nextIdx);
-        setPhase('teaching');
-        setMode('main');
-        setActiveCueIndex(0);
-        setClipProgressPct(0);
-        setCurrentTimeSec(0);
-        setDurationSec(0);
-        setQuizAnswer(null);
-        lastScrolledSpotRef.current = null;
-        if (nextSlide.cues[0]) {
-          startClip(nextSlide.cues[0].audio, 'lesson', 'none', false);
-        }
+      setPhase('teaching');
+      if (target.cues[0]) {
+        void startClip(target.cues[0].audio, 'lesson', 'none', false);
       }
-    };
+    } else if (phaseRef.current !== 'onboarding') {
+      setPhase('teaching');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSlideIndex, playRequestKey]);
 
-    const handleError = () => {
-      if (!currentRelRef.current) return;
-      const direct = resolveAsset(currentRelRef.current);
-      if (player.src && player.src.startsWith('blob:') && direct !== player.src) {
-        player.src = direct;
-        player.playbackRate = playbackRateRef.current;
-        player.play().catch(() => {
-          setIsPlaying(false);
-          setAudioStatusMsg('Bonyeza kitufe cha Play hapa ili kusikiliza sauti ya Mr. Michael.');
-        });
-        return;
-      }
-      setIsPlaying(false);
-      setAudioStatusMsg('Bonyeza kitufe cha Play hapa ili kujaribu sauti tena.');
-    };
-
-    player.addEventListener('timeupdate', handleTimeUpdate);
-    player.addEventListener('ended', handleEnded);
-    player.addEventListener('error', handleError);
-
+  // Cleanup active playback on unmount (keep shared AudioContext alive across tab switches)
+  useEffect(() => {
     return () => {
-      player.pause();
-      player.removeEventListener('timeupdate', handleTimeUpdate);
-      player.removeEventListener('ended', handleEnded);
-      player.removeEventListener('error', handleError);
+      stopActivePlayback(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -366,64 +545,75 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
       : slide.cues[activeCueIndex]?.audio || slide.cues[0]?.audio || '';
 
   const handleTogglePlay = () => {
+    unlockAudioContext();
     const curPhase = phaseRef.current;
 
     if (curPhase === 'onboarding') {
-      if (isPlaying) {
-        stopPlayback();
-      } else {
-        startClip(SYSTEM_AUDIO.intro.filename, 'system', 'none', true);
-      }
+      if (isPlaying) stopActivePlayback(true);
+      else void startClip(SYSTEM_AUDIO.intro.filename, 'system', 'none', true);
       return;
     }
 
     if (curPhase === 'contact-michael') {
       if (isPlaying) {
-        stopPlayback();
+        stopActivePlayback(true);
       } else {
         const hasNext = currentSlideIndex < LESSON_SLIDES.length - 1;
-        startClip(SYSTEM_AUDIO.contactMichael.filename, 'system', hasNext ? 'next-slide' : 'none', true);
+        void startClip(SYSTEM_AUDIO.contactMichael.filename, 'system', hasNext ? 'next-slide' : 'none', true);
       }
       return;
     }
 
     if (curPhase === 'checking') {
-      if (isPlaying) {
-        stopPlayback();
-      } else {
-        startClip(SYSTEM_AUDIO.check.filename, 'system', 'none', false);
-      }
+      if (isPlaying) stopActivePlayback(true);
+      else void startClip(SYSTEM_AUDIO.check.filename, 'system', 'none', false);
       return;
     }
 
     if (curPhase === 'checking-after-simple') {
-      if (isPlaying) {
-        stopPlayback();
-      } else {
-        startClip(SYSTEM_AUDIO.checkAfterSimple.filename, 'system', 'none', false);
-      }
+      if (isPlaying) stopActivePlayback(true);
+      else void startClip(SYSTEM_AUDIO.checkAfterSimple.filename, 'system', 'none', false);
       return;
     }
 
     if (isPlaying) {
-      stopPlayback();
+      stopActivePlayback(true);
       return;
     }
 
     setPhase('teaching');
-    startClip(currentLessonRel, 'lesson', 'none', true);
+    void startClip(currentLessonRel, 'lesson', 'none', true);
+  };
+
+  const handleSeekPct = (pct: number) => {
+    setClipProgressPct(pct);
+    const dur = durationSec || activeDurationRef.current;
+    if (!dur) return;
+    const newSec = (pct / 100) * dur;
+    setCurrentTimeSec(newSec);
+    if (isPlaying && currentRelRef.current) {
+      unlockAudioContext();
+      void startClip(currentRelRef.current, activeChannelRef.current, systemNextActionRef.current, false, newSec);
+    } else {
+      pausedOffsetRef.current = newSec;
+      if (htmlPlayerRef.current && !Number.isNaN(htmlPlayerRef.current.duration)) {
+        htmlPlayerRef.current.currentTime = newSec;
+      }
+    }
   };
 
   const handleStartWithStudentName = (e: React.FormEvent) => {
     e.preventDefault();
+    unlockAudioContext();
     const cleaned = nameInput.trim();
     if (!cleaned) return;
     onSaveStudentName(cleaned);
     setPhase('readying');
-    startClip(SYSTEM_AUDIO.ready.filename, 'system', 'start-slide-1', false);
+    void startClip(SYSTEM_AUDIO.ready.filename, 'system', 'start-slide-1', false);
   };
 
   const handleSelectSlide = (idx: number, autoPlay = true) => {
+    unlockAudioContext();
     const target = LESSON_SLIDES[idx];
     slideIndexRef.current = idx;
     activeCueIndexRef.current = 0;
@@ -438,41 +628,44 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     setQuizAnswer(null);
     lastScrolledSpotRef.current = null;
     if (autoPlay && target.cues[0]) {
-      startClip(target.cues[0].audio, 'lesson', 'none', false);
+      void startClip(target.cues[0].audio, 'lesson', 'none', false);
     } else {
-      stopPlayback();
+      stopActivePlayback(false);
     }
   };
 
   const handleUnderstood = () => {
+    unlockAudioContext();
     onMarkSlideComplete(slide.id);
     if (currentSlideIndex < LESSON_SLIDES.length - 1) {
       setPhase('readying');
-      startClip(SYSTEM_AUDIO.praise.filename, 'system', 'next-slide', false);
+      void startClip(SYSTEM_AUDIO.praise.filename, 'system', 'next-slide', false);
     } else {
       setPhase('teaching');
-      startClip(SYSTEM_AUDIO.praise.filename, 'system', 'none', false);
+      void startClip(SYSTEM_AUDIO.praise.filename, 'system', 'none', false);
     }
   };
 
   const handleNotUnderstood = () => {
+    unlockAudioContext();
     modeRef.current = 'simple';
     setMode('simple');
     setPhase('teaching');
     setClipProgressPct(0);
     setCurrentTimeSec(0);
     setDurationSec(0);
-    startClip(slide.audioSimple, 'lesson', 'none', false);
+    void startClip(slide.audioSimple, 'lesson', 'none', false);
   };
 
   const handleStillNotUnderstood = () => {
+    unlockAudioContext();
     setPhase('contact-michael');
     const hasNext = currentSlideIndex < LESSON_SLIDES.length - 1;
-    startClip(SYSTEM_AUDIO.contactMichael.filename, 'system', hasNext ? 'next-slide' : 'none', false);
+    void startClip(SYSTEM_AUDIO.contactMichael.filename, 'system', hasNext ? 'next-slide' : 'none', false);
   };
 
   const handleAdvanceAfterContact = () => {
-    stopPlayback();
+    stopActivePlayback(false);
     systemNextActionRef.current = 'none';
     if (currentSlideIndex < LESSON_SLIDES.length - 1) {
       handleSelectSlide(currentSlideIndex + 1, true);
@@ -483,6 +676,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
   };
 
   const handleJumpToCue = (targetId: string) => {
+    unlockAudioContext();
     const idx = slide.cues.findIndex((c) => c.targetId === targetId);
     if (idx === -1) return;
     modeRef.current = 'main';
@@ -493,7 +687,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
     setClipProgressPct(0);
     setCurrentTimeSec(0);
     setDurationSec(0);
-    startClip(slide.cues[idx].audio, 'lesson', 'none', false);
+    void startClip(slide.cues[idx].audio, 'lesson', 'none', false);
   };
 
   const fmtTime = (s: number) => {
@@ -529,7 +723,9 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
                 >
                   {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
                   <span>
-                    {isPlaying
+                    {isLoadingClip
+                      ? 'Inapakia Sauti...'
+                      : isPlaying
                       ? 'Simamisha Sauti ya Utambulisho'
                       : 'Play · Sikiliza Utambulisho wa Mr. Michael'}
                   </span>
@@ -642,7 +838,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    stopPlayback();
+                    stopActivePlayback(false);
                     setPhase('onboarding');
                   }}
                   className="underline hover:text-[var(--teal)] cursor-pointer"
@@ -670,7 +866,9 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
                 <Play className="w-4 h-4 fill-current" />
               )}
               <span>
-                {isPlaying
+                {isLoadingClip
+                  ? 'Inapakia...'
+                  : isPlaying
                   ? 'Simamisha Sauti'
                   : hasStartedAudioOnce
                   ? 'Play · Endelea'
@@ -681,17 +879,18 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
             <button
               type="button"
               onClick={() => {
+                unlockAudioContext();
                 if (mode === 'simple') {
                   setPhase('teaching');
                   setClipProgressPct(0);
-                  startClip(slide.audioSimple, 'lesson', 'none', false);
+                  void startClip(slide.audioSimple, 'lesson', 'none', false);
                 } else {
                   activeCueIndexRef.current = 0;
                   setActiveCueIndex(0);
                   setPhase('teaching');
                   setClipProgressPct(0);
                   if (slide.cues[0]) {
-                    startClip(slide.cues[0].audio, 'lesson', 'none', false);
+                    void startClip(slide.cues[0].audio, 'lesson', 'none', false);
                   }
                 }
               }}
@@ -730,13 +929,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
               step={0.5}
               value={clipProgressPct}
               aria-label="Maendeleo ya kipengele kinachofundishwa"
-              onChange={(e) => {
-                const pct = Number(e.target.value);
-                setClipProgressPct(pct);
-                if (playerRef.current && playerRef.current.duration) {
-                  playerRef.current.currentTime = (pct / 100) * playerRef.current.duration;
-                }
-              }}
+              onChange={(e) => handleSeekPct(Number(e.target.value))}
               className="w-full accent-[var(--teal)] cursor-pointer"
             />
             <span className="font-mono-code text-xs text-[var(--muted)] w-10 text-right">{fmtTime(durationSec)}</span>
@@ -784,7 +977,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
             </span>
           </div>
 
-          {(!hasStartedAudioOnce || audioStatusMsg) && !isPlaying && (
+          {(!hasStartedAudioOnce || audioStatusMsg) && !isPlaying && !isLoadingClip && (
             <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border-2 border-[var(--coral)] bg-[var(--coral-soft)]/35">
               <span className="text-xs font-bold text-[var(--fg)]">
                 {audioStatusMsg ||
@@ -846,6 +1039,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  unlockAudioContext();
                   modeRef.current = 'main';
                   activeCueIndexRef.current = 0;
                   setMode('main');
@@ -853,7 +1047,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
                   setPhase('teaching');
                   setClipProgressPct(0);
                   if (slide.cues[0]) {
-                    startClip(slide.cues[0].audio, 'lesson', 'none', false);
+                    void startClip(slide.cues[0].audio, 'lesson', 'none', false);
                   }
                 }}
                 className="mt-2 text-xs font-bold underline text-[var(--fg)] cursor-pointer"
@@ -1063,7 +1257,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
         </div>
       </div>
 
-      {/* Always-visible floating Play control so user never loses sight of the Play button while reading diagrams */}
+      {/* Floating Play control visible across the entire whiteboard */}
       <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 p-2 rounded-2xl border-2 border-[var(--fg)] bg-[var(--surface)] shadow-[4px_4px_0_var(--fg)]">
         <button
           type="button"
@@ -1072,7 +1266,7 @@ export const ClassroomStage: React.FC<ClassroomStageProps> = ({
           aria-label={isPlaying ? 'Simamisha sauti' : 'Play sauti'}
         >
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
-          <span>{isPlaying ? 'Simamisha' : 'Play'}</span>
+          <span>{isLoadingClip ? 'Inapakia...' : isPlaying ? 'Simamisha' : 'Play'}</span>
         </button>
         <div className="hidden sm:block pr-2 text-[11px] leading-tight max-w-[200px] truncate">
           <div className="font-bold text-[var(--fg)] truncate">
